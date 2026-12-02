@@ -1,19 +1,7 @@
-import { useEffect, useState } from 'react'
-import {
-  ArrowRight,
-  Bookmark,
-  BookOpen,
-  ChevronRight,
-  Clapperboard,
-  Crown,
-  Play,
-  PlayCircle,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react'
+import { ArrowRight, Bookmark, BookOpen, ChevronRight, Clapperboard, Play } from 'lucide-react'
 import { dramas, stories, type Drama, type Episode, type Story } from '../data'
 import type { ReadProgress, WatchProgress } from '../types'
-import { DramaCard, DramaTitle, StoryPosterCard } from '../components/Shared'
+import { DramaCard, StoryPosterCard } from '../components/Shared'
 
 export function HomePage({
   savedDramas,
@@ -40,128 +28,162 @@ export function HomePage({
   onContinueReading: (s: Story, chapterId: string) => void
   go: (path: string) => void
 }) {
-  const heroSlides = dramas.slice(0, 4)
-  const [heroIndex, setHeroIndex] = useState(0)
-  const [heroPaused, setHeroPaused] = useState(false)
-
-  useEffect(() => {
-    if (heroPaused) return
-    const timer = window.setInterval(() => {
-      setHeroIndex((i) => (i + 1) % heroSlides.length)
-    }, 9000)
-    return () => window.clearInterval(timer)
-  }, [heroPaused, heroSlides.length])
-
-  const activeHero = heroSlides[heroIndex] || dramas[0]
-  const heroSaved = savedDramas.includes(activeHero.id)
-
+  const heroDrama = dramas[0]
+  const heroSaved = savedDramas.includes(heroDrama.id)
   const heroResume =
-    watchProgress && watchProgress.dramaId === activeHero.id
-      ? activeHero.episodes.find((e) => e.id === watchProgress.episodeId)
+    watchProgress && watchProgress.dramaId === heroDrama.id
+      ? heroDrama.episodes.find((e) => e.id === watchProgress.episodeId)
       : undefined
 
-  const continueDrama = watchProgress ? dramas.find((d) => d.id === watchProgress.dramaId) : dramas[3]
-  const continueEp = continueDrama
-    ? continueDrama.episodes.find((e) => e.id === watchProgress?.episodeId) || continueDrama.episodes[0]
-    : undefined
+  const selectionDrama = dramas.find((d) => d.id === 'dunes-et-promesses') || dramas[2]
+  const continueDrama = (watchProgress && dramas.find((d) => d.id === watchProgress.dramaId)) || heroDrama
+  const continueEp =
+    continueDrama.episodes.find((e) => e.id === watchProgress?.episodeId) ||
+    continueDrama.episodes[continueDrama.episodes.length - 1]
+  const continuePct = watchProgress?.percent ?? 68
+  const remainingMin = Math.max(1, Math.round(continueEp.durationMinutes * (1 - continuePct / 100)))
 
-  const continueStory = readProgress ? stories.find((s) => s.id === readProgress.storyId) : stories[0]
-  const continueChapter = continueStory
-    ? continueStory.chapters.find((c) => c.id === readProgress?.chapterId) || continueStory.chapters[0]
-    : undefined
+  const continueStory = (readProgress && stories.find((s) => s.id === readProgress.storyId)) || stories[0]
+  const continueChapter =
+    continueStory.chapters.find((c) => c.id === readProgress?.chapterId) || continueStory.chapters[0]
 
-  const trendingDramas = dramas.slice(1, 5)
-  const spotlightDrama = dramas[3] // Minuit à Dakar
-  const curatedThree = [dramas[5], dramas[6], dramas[7]]
+  const miniStories = stories.slice(1, 4)
+  const featuredDramas = dramas.slice(0, 4)
+  const thrillerAndRomanceDramas = dramas.slice(4, 8)
+  const shelfStories = stories.slice(0, 4)
 
   return (
     <main>
-      {/* 1 & 2. Hero Cinéma Vivant */}
-      <section
-        className="hero"
-        onMouseEnter={() => setHeroPaused(true)}
-        onMouseLeave={() => setHeroPaused(false)}
-      >
-        <div
-          key={activeHero.id}
-          className="hero-backdrop"
-          style={{ backgroundImage: `url("${activeHero.banner}")` }}
-        />
-        <div className="hero-inner">
-          <div className="hero-content">
-            <span className="eyebrow eyebrow-rule">{activeHero.subtitle}</span>
-            <h1 className="hero-title">
-              <DramaTitle drama={activeHero} />
-            </h1>
-            <div className="hero-meta">
-              <span>{activeHero.year}</span>
-              <span className="dot">·</span>
-              <span>{activeHero.genre}</span>
-              <span className="dot">·</span>
-              <span>{activeHero.episodes.length} épisodes</span>
-              <span className="quality-tag">{activeHero.qualityBadge}</span>
-            </div>
-            <p className="hero-desc">{activeHero.synopsis}</p>
+      {/* Hero Cinéma Noir & Doré */}
+      <section className="home-hero" style={{ backgroundImage: `url("${heroDrama.banner}")` }}>
+        <div className="home-hero-inner">
+          <div className="home-hero-copy">
+            <h1>{heroDrama.title}</h1>
 
-            <div className="hero-actions">
+            <div className="home-hero-meta-mobile">
+              Série dramatique · {heroDrama.seasonsCount} saisons · {heroDrama.country}
+            </div>
+
+            <p>{heroDrama.synopsis}</p>
+
+            <div className="home-hero-actions">
               <button
-                className="btn btn-gold"
-                onClick={() => onWatchEpisode(activeHero, heroResume || activeHero.episodes[0])}
+                className="btn btn-hero-primary"
+                onClick={() => onWatchEpisode(heroDrama, heroResume || heroDrama.episodes[0])}
               >
                 <Play size={15} fill="currentColor" />
-                {heroResume ? `Reprendre l’épisode ${heroResume.number}` : 'Regarder l’épisode 1'}
+                <span className="desktop-only-block">Regarder</span>
+                <span className="mobile-only-block">{heroResume ? 'Reprendre' : 'Regarder'}</span>
               </button>
 
-              <button className="btn btn-ghost" onClick={() => onOpenTrailer(activeHero)}>
-                <PlayCircle size={16} /> Bande-annonce
+              <button className="btn btn-ghost desktop-only-block" onClick={() => onOpenTrailer(heroDrama)}>
+                Bande-annonce
               </button>
 
               <button
-                className="btn btn-ghost btn-square"
-                style={heroSaved ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
-                onClick={() => onToggleSaveDrama(activeHero.id)}
-                aria-label={heroSaved ? 'Retirer de ma bibliothèque' : 'Ajouter à ma bibliothèque'}
+                className="btn btn-ghost mobile-only-block"
+                onClick={() => onToggleSaveDrama(heroDrama.id)}
               >
-                <Bookmark size={16} fill={heroSaved ? 'currentColor' : 'none'} />
+                <Bookmark size={14} fill={heroSaved ? 'currentColor' : 'none'} />
+                {heroSaved ? 'Dans ma liste' : '+ Ma liste'}
               </button>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="hero-controls" aria-label="Carrousel des séries à la une">
-            <span className="hero-counter">0{heroIndex + 1} / 04</span>
-            <div className="hero-dots">
-              {heroSlides.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  className={idx === heroIndex ? 'active' : ''}
-                  onClick={() => setHeroIndex(idx)}
-                  aria-label={`Afficher ${slide.title} ${slide.titleAccent ?? ''}`}
-                />
+      {/* Bande éditoriale haute */}
+      <section className="home-split-band">
+        <button className="selection-card" onClick={() => onOpenDrama(selectionDrama)}>
+          <div>
+            <span className="kicker">SÉLECTION DE LA RÉDACTION</span>
+            <h2>{selectionDrama.title}</h2>
+            <p>{selectionDrama.synopsis}</p>
+            <span className="selection-link">
+              Découvrir la série <ArrowRight size={14} />
+            </span>
+          </div>
+
+          <div className="selection-thumb">
+            <img src={selectionDrama.image} alt={selectionDrama.title} />
+          </div>
+        </button>
+
+        <div className="right-stack">
+          <div>
+            <div className="block-head">
+              <h3>Continuer le visionnage</h3>
+            </div>
+
+            <button className="continue-inline" onClick={() => onWatchEpisode(continueDrama, continueEp)}>
+              <div className="continue-inline-thumb">
+                <img src={continueEp.image} alt={continueDrama.title} />
+                <span className="continue-inline-play">
+                  <Play size={12} fill="currentColor" style={{ marginLeft: 1 }} />
+                </span>
+              </div>
+
+              <div className="continue-inline-meta">
+                <strong>{continueDrama.title}</strong>
+                <small>Vidéo · S1 Épisode {continueEp.number}</small>
+                <div className="progress-line-row">
+                  <span className="progress-track">
+                    <i style={{ width: `${continuePct}%` }} />
+                  </span>
+                  <span className="desktop-only-block" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                    {Math.round(continuePct)} %
+                  </span>
+                  <span className="mobile-only-block" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                    {remainingMin} min restantes
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div>
+            <div className="block-head">
+              <h3>Lecture en cours &amp; feuilletons</h3>
+              <button onClick={() => go('stories')}>
+                Tout voir <ArrowRight size={13} />
+              </button>
+            </div>
+
+            <div className="stories-mini-row">
+              {miniStories.map((story) => (
+                <button key={story.id} className="story-tile-card" onClick={() => onOpenStory(story)}>
+                  <img src={story.banner} alt={story.title} loading="lazy" />
+                  <span>{story.title}</span>
+                </button>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      <div className="home-body">
-        {/* Tendances (4 affiches 16:9 épurées) */}
+      <div className="home-lower">
+        {/* PARTIE 1 — VIDÉO (Séries & Dramas) */}
         <section>
           <div className="section-head">
-            <div className="section-title-row">
-              <TrendingUp size={18} />
-              <h2>Tendances du moment</h2>
+            <div>
+              <span className="eyebrow">
+                <Clapperboard size={13} /> PARTIE VIDÉO · SÉRIES &amp; DRAMAS
+              </span>
+              <h2 style={{ marginTop: 6 }}>Dramas à la une</h2>
+              <p className="universe-subtitle">
+                Séries originales tournées en HD · Premiers épisodes en accès gratuit.
+              </p>
             </div>
             <button className="view-all-link" onClick={() => go('dramas')}>
-              Toutes les séries <ChevronRight size={15} />
+              Toutes les séries ({dramas.length}) <ChevronRight size={14} />
             </button>
           </div>
 
           <div className="drama-grid-4">
-            {trendingDramas.map((drama) => (
+            {featuredDramas.map((drama) => (
               <DramaCard
                 key={drama.id}
                 drama={drama}
-                compact
                 saved={savedDramas.includes(drama.id)}
                 onToggleSave={() => onToggleSaveDrama(drama.id)}
                 onOpen={() => onOpenDrama(drama)}
@@ -170,108 +192,21 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Spotlight Éditorial Asymétrique (Casse le rythme des grilles) */}
-        <section className="editorial-spotlight">
-          <button
-            className="spotlight-frame"
-            onClick={() => onOpenDrama(spotlightDrama)}
-            aria-label={`Découvrir ${spotlightDrama.title}`}
-          >
-            <img src={spotlightDrama.banner} alt={spotlightDrama.title} loading="lazy" />
-          </button>
-
-          <div className="spotlight-copy">
-            <span className="eyebrow eyebrow-rule">SÉLECTION DE LA SEMAINE</span>
-            <h2>
-              <DramaTitle drama={spotlightDrama} />
-            </h2>
-            <p className="spotlight-quote">« {spotlightDrama.trailerTagline} »</p>
-            <p className="spotlight-synopsis">{spotlightDrama.synopsis}</p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button className="btn btn-gold btn-sm" onClick={() => onWatchEpisode(spotlightDrama, spotlightDrama.episodes[0])}>
-                <Play size={14} fill="currentColor" /> Lancer l’épisode 1
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => onOpenDrama(spotlightDrama)}>
-                Fiche de la série <ArrowRight size={14} />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Reprendre */}
-        {(continueDrama && continueEp) || (continueStory && continueChapter) ? (
-          <section>
-            <div className="section-head">
-              <div className="section-title-row">
-                <PlayCircle size={18} />
-                <h2>Reprendre</h2>
-              </div>
-              <button className="view-all-link" onClick={() => go('library')}>
-                Ma bibliothèque <ChevronRight size={15} />
-              </button>
-            </div>
-
-            <div className="continue-grid">
-              {continueDrama && continueEp && (
-                <button className="resume-card" onClick={() => onWatchEpisode(continueDrama, continueEp)}>
-                  <div className="resume-thumb">
-                    <img src={continueEp.image} alt={continueDrama.title} />
-                    <span className="resume-thumb-play">
-                      <Play size={14} fill="currentColor" style={{ marginLeft: 1 }} />
-                    </span>
-                    <span className="resume-progress-track">
-                      <i style={{ width: `${watchProgress?.percent ?? 42}%` }} />
-                    </span>
-                  </div>
-                  <div className="resume-info">
-                    <span className="eyebrow">ÉPISODE {continueEp.number}</span>
-                    <strong>
-                      <DramaTitle drama={continueDrama} />
-                    </strong>
-                    <span>{continueEp.title}</span>
-                  </div>
-                </button>
-              )}
-
-              {continueStory && continueChapter && (
-                <button
-                  className="resume-card"
-                  onClick={() => onContinueReading(continueStory, continueChapter.id)}
-                >
-                  <div className="resume-thumb">
-                    <img src={continueStory.banner} alt={continueStory.title} />
-                    <span className="resume-thumb-play">
-                      <BookOpen size={14} />
-                    </span>
-                    <span className="resume-progress-track">
-                      <i style={{ width: `${readProgress?.percent ?? 35}%` }} />
-                    </span>
-                  </div>
-                  <div className="resume-info">
-                    <span className="eyebrow">CHAPITRE {continueChapter.number}</span>
-                    <strong>{continueStory.title}</strong>
-                    <span>{continueChapter.title}</span>
-                  </div>
-                </button>
-              )}
-            </div>
-          </section>
-        ) : null}
-
-        {/* Sélection 3 colonnes panoramiques */}
         <section>
           <div className="section-head">
-            <div className="section-title-row">
-              <Clapperboard size={18} />
-              <h2>Acclamées par la critique</h2>
+            <div>
+              <span className="eyebrow">
+                <Clapperboard size={13} /> POLARS, THRILLERS &amp; ROMANCES
+              </span>
+              <h2 style={{ marginTop: 6 }}>Nouvelles créations vidéo</h2>
             </div>
             <button className="view-all-link" onClick={() => go('dramas')}>
-              Explorer le catalogue <ChevronRight size={15} />
+              Explorer le catalogue <ChevronRight size={14} />
             </button>
           </div>
 
-          <div className="drama-grid-3">
-            {curatedThree.map((drama) => (
+          <div className="drama-grid-4">
+            {thrillerAndRomanceDramas.map((drama) => (
               <DramaCard
                 key={drama.id}
                 drama={drama}
@@ -283,51 +218,53 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Étagère Littéraire (20-30% — Couvertures plein format sans boîtes grises) */}
-        <section>
+        {/* PARTIE 2 — ÉCRITURE (Romans & Feuilletons littéraires) */}
+        <section className="literary-band">
           <div className="section-head">
-            <div className="section-title-row">
-              <BookOpen size={18} />
-              <h2>Histoires en feuilleton</h2>
+            <div>
+              <span className="eyebrow">
+                <BookOpen size={13} /> PARTIE ÉCRITURE · FEUILLETONS LITTÉRAIRES
+              </span>
+              <h2 style={{ marginTop: 6 }}>Histoires à lire</h2>
+              <p className="universe-subtitle">
+                Romans en chapitres sur papier ivoire · 3 premiers chapitres gratuits par œuvre.
+              </p>
             </div>
-            <button className="view-all-link" onClick={() => go('stories')}>
-              Toutes les histoires <ChevronRight size={15} />
-            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+              <button
+                className="btn btn-outline-accent btn-sm"
+                onClick={() => onContinueReading(continueStory, continueChapter.id)}
+              >
+                <BookOpen size={13} /> Reprendre : Ch. {continueChapter.number}
+              </button>
+              <button className="view-all-link" onClick={() => go('stories')}>
+                Toutes les histoires ({stories.length}) <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
 
-          <div className="stories-shelf-grid">
-            {stories.slice(0, 4).map((story) => (
+          <div className="stories-catalog-grid">
+            {shelfStories.map((story) => (
               <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
             ))}
           </div>
         </section>
 
-        {/* Bandeau Pass AUREA */}
+        {/* Abonnement sobre Noir & Doré */}
         <section className="pass-banner">
           <div>
-            <span className="eyebrow">
-              <Crown size={12} /> {hasPass ? 'PASS AUREA ACTIF' : 'ABONNEMENT'}
-            </span>
-            <h2>
-              Toutes vos séries et histoires avec le <em>Pass AUREA</em>
-            </h2>
+            <span className="kicker">{hasPass ? 'MEMBRE PREMIUM' : 'ABONNEMENT'}</span>
+            <h2>Toutes vos séries et histoires sans limite</h2>
             <p>
-              Streaming illimité en 4K HDR et romans en intégralité — ou déblocage à l’unité via Wave et Orange Money.
+              Séries vidéo en HD et feuilletons littéraires intégraux. Paiement simple via Wave et Orange Money.
             </p>
           </div>
 
           <div className="pass-banner-actions">
-            <button className="btn btn-gold" onClick={() => go('premium')}>
-              <Sparkles size={15} /> {hasPass ? 'Gérer mon Pass' : 'Découvrir le Pass · 3 500 FCFA'}
+            <button className="btn btn-coral" onClick={() => go('premium')}>
+              {hasPass ? 'Gérer mon abonnement' : 'Découvrir le Pass · 3 000 FCFA'}
             </button>
-            <div className="payment-badges-inline">
-              <span className="provider-chip">
-                <i className="provider-dot wave" /> Wave
-              </span>
-              <span className="provider-chip">
-                <i className="provider-dot orange" /> Orange Money
-              </span>
-            </div>
           </div>
         </section>
       </div>

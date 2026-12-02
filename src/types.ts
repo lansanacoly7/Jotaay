@@ -4,6 +4,7 @@ export type Page =
   | 'home'
   | 'dramas'
   | 'drama'
+  | 'episodes'
   | 'watch'
   | 'stories'
   | 'story'
@@ -56,7 +57,7 @@ export type CheckoutIntent =
 export type UserPreferences = {
   defaultQuality: VideoQuality
   autoPlayNext: boolean
-  readerTheme: 'obsidian' | 'charcoal' | 'sepia'
-  readerFont: 'serif' | 'sans'
+  readerTheme: 'ivory' | 'dark' | 'sepia'
+  readerSpacing: 'compact' | 'normal' | 'airy'
   readerSize: number
 }
