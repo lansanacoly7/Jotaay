@@ -219,7 +219,7 @@ export const dramas: Drama[] = [
     cast: ['Cheikh Ndiaye', 'Aïssatou Touré', 'Abdoulaye Diop', 'Ndèye Fatou Seck', 'Pape Sarr'],
     director: 'Amina Mbengue',
     image: ARTWORK.bloodAndGold,
-    banner: ARTWORK.poidsHeritages,
+    banner: ARTWORK.bloodAndGold,
     badge: 'Original',
     exclusive: true,
     trailerDuration: '1:55',
