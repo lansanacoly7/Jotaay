@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Bookmark, BookOpen, ChevronLeft, ChevronRight, Clapperboard, Play } from 'lucide-react'
+import { ArrowRight, Bookmark, BookOpen, ChevronRight, Clapperboard, Play } from 'lucide-react'
 import { dramas, stories, type Drama, type Episode, type Story } from '../data'
 import type { ReadProgress, WatchProgress } from '../types'
 import { DramaCard, StoryPosterCard } from '../components/Shared'
@@ -87,9 +87,6 @@ export function HomePage({
         />
         <div className="home-hero-inner">
           <div className="home-hero-copy">
-            <span className="kicker" style={{ marginBottom: 12 }}>
-              EN VOGUE · {heroDrama.genre} · {heroDrama.country}
-            </span>
             <h1>{heroDrama.title}</h1>
 
             <div className="home-hero-meta-mobile">
@@ -104,8 +101,7 @@ export function HomePage({
                 onClick={() => onWatchEpisode(heroDrama, heroResume || heroDrama.episodes[0])}
               >
                 <Play size={15} fill="currentColor" />
-                <span className="desktop-only-block">{heroResume ? 'Reprendre' : 'Regarder'}</span>
-                <span className="mobile-only-block">{heroResume ? 'Reprendre' : 'Regarder'}</span>
+                <span>{heroResume ? 'Reprendre' : 'Regarder'}</span>
               </button>
 
               <button className="btn btn-ghost desktop-only-block" onClick={() => onOpenTrailer(heroDrama)}>
@@ -122,46 +118,17 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="hero-trending-bar" aria-label="Vidéos en vogue">
-            <div className="hero-trending-meta">
-              <span>
-                EN VOGUE · 0{heroIndex + 1} / 0{trendingHeroDramas.length}
-              </span>
-              <div className="hero-arrows">
-                <button
-                  type="button"
-                  aria-label="Série en vogue précédente"
-                  onClick={() =>
-                    setHeroIndex((i) => (i - 1 + trendingHeroDramas.length) % trendingHeroDramas.length)
-                  }
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Série en vogue suivante"
-                  onClick={() => setHeroIndex((i) => (i + 1) % trendingHeroDramas.length)}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-
-            <div className="hero-trending-tabs">
-              {trendingHeroDramas.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`hero-trending-tab ${idx === heroIndex ? 'active' : ''}`}
-                  onClick={() => setHeroIndex(idx)}
-                  aria-label={`Afficher ${item.title}`}
-                >
-                  <span className="hero-tab-line" />
-                  <small>0{idx + 1}</small>
-                  <strong>{item.title}</strong>
-                </button>
-              ))}
-            </div>
+          <div className="hero-dots-minimal" aria-label="Séries en vogue">
+            {trendingHeroDramas.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                className={idx === heroIndex ? 'active' : ''}
+                onClick={() => setHeroIndex(idx)}
+                title={item.title}
+                aria-label={`Afficher ${item.title}`}
+              />
+            ))}
           </div>
         </div>
       </section>
