@@ -262,15 +262,16 @@ export function StoryPosterCard({ story, onOpen }: { story: Story; onOpen: () =>
       <div
         className="story-poster-cover"
         style={{
-          backgroundImage: `linear-gradient(160deg, ${story.accent}b8, rgba(7,7,9,0.94)), url("${story.cover}")`,
+          backgroundImage: `linear-gradient(160deg, ${story.accent}66, rgba(6,6,8,0.94)), url("${story.cover}")`,
         }}
       >
+        <span className="story-cover-frame" aria-hidden="true" />
         {story.badge && (
-          <span className="pill-badge gold" style={{ position: 'absolute', top: 12, left: 12 }}>
+          <span className="pill-badge gold" style={{ position: 'absolute', top: 16, left: 16 }}>
             {story.badge}
           </span>
         )}
-        <span className="pill-badge" style={{ position: 'absolute', top: 12, right: 12 }}>
+        <span className="pill-badge" style={{ position: 'absolute', top: 16, right: 16 }}>
           <Star size={10} fill="currentColor" style={{ color: 'var(--gold)' }} /> {story.rating}
         </span>
         <div className="story-poster-title">{story.title}</div>

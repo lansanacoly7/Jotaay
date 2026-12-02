@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
+  ArrowRight,
   Bookmark,
   BookOpen,
   ChevronRight,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react'
 import { dramas, stories, type Drama, type Episode, type Story } from '../data'
 import type { ReadProgress, WatchProgress } from '../types'
-import { DramaCard, DramaTitle, StoryShowcaseCard } from '../components/Shared'
+import { DramaCard, DramaTitle, StoryPosterCard } from '../components/Shared'
 
 export function HomePage({
   savedDramas,
@@ -41,6 +42,16 @@ export function HomePage({
 }) {
   const heroSlides = dramas.slice(0, 4)
   const [heroIndex, setHeroIndex] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+
+  useEffect(() => {
+    if (heroPaused) return
+    const timer = window.setInterval(() => {
+      setHeroIndex((i) => (i + 1) % heroSlides.length)
+    }, 9000)
+    return () => window.clearInterval(timer)
+  }, [heroPaused, heroSlides.length])
+
   const activeHero = heroSlides[heroIndex] || dramas[0]
   const heroSaved = savedDramas.includes(activeHero.id)
 
@@ -60,12 +71,22 @@ export function HomePage({
     : undefined
 
   const trendingDramas = dramas.slice(1, 5)
-  const originalsDramas = [dramas[0], dramas[5], dramas[6], dramas[7]]
+  const spotlightDrama = dramas[3] // Minuit à Dakar
+  const curatedThree = [dramas[5], dramas[6], dramas[7]]
 
   return (
     <main>
-      {/* 1 & 2. Hero cinématographique épuré */}
-      <section className="hero" style={{ backgroundImage: `url("${activeHero.banner}")` }}>
+      {/* 1 & 2. Hero Cinéma Vivant */}
+      <section
+        className="hero"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
+        <div
+          key={activeHero.id}
+          className="hero-backdrop"
+          style={{ backgroundImage: `url("${activeHero.banner}")` }}
+        />
         <div className="hero-inner">
           <div className="hero-content">
             <span className="eyebrow eyebrow-rule">{activeHero.subtitle}</span>
@@ -123,7 +144,7 @@ export function HomePage({
       </section>
 
       <div className="home-body">
-        {/* Tendances (4 cartes 16:9 épurées) */}
+        {/* Tendances (4 affiches 16:9 épurées) */}
         <section>
           <div className="section-head">
             <div className="section-title-row">
@@ -149,7 +170,35 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Reprendre (Duo minimaliste) */}
+        {/* Spotlight Éditorial Asymétrique (Casse le rythme des grilles) */}
+        <section className="editorial-spotlight">
+          <button
+            className="spotlight-frame"
+            onClick={() => onOpenDrama(spotlightDrama)}
+            aria-label={`Découvrir ${spotlightDrama.title}`}
+          >
+            <img src={spotlightDrama.banner} alt={spotlightDrama.title} loading="lazy" />
+          </button>
+
+          <div className="spotlight-copy">
+            <span className="eyebrow eyebrow-rule">SÉLECTION DE LA SEMAINE</span>
+            <h2>
+              <DramaTitle drama={spotlightDrama} />
+            </h2>
+            <p className="spotlight-quote">« {spotlightDrama.trailerTagline} »</p>
+            <p className="spotlight-synopsis">{spotlightDrama.synopsis}</p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button className="btn btn-gold btn-sm" onClick={() => onWatchEpisode(spotlightDrama, spotlightDrama.episodes[0])}>
+                <Play size={14} fill="currentColor" /> Lancer l’épisode 1
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => onOpenDrama(spotlightDrama)}>
+                Fiche de la série <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Reprendre */}
         {(continueDrama && continueEp) || (continueStory && continueChapter) ? (
           <section>
             <div className="section-head">
@@ -209,24 +258,23 @@ export function HomePage({
           </section>
         ) : null}
 
-        {/* Créations Originales */}
+        {/* Sélection 3 colonnes panoramiques */}
         <section>
           <div className="section-head">
             <div className="section-title-row">
               <Clapperboard size={18} />
-              <h2>Créations AUREA</h2>
+              <h2>Acclamées par la critique</h2>
             </div>
             <button className="view-all-link" onClick={() => go('dramas')}>
               Explorer le catalogue <ChevronRight size={15} />
             </button>
           </div>
 
-          <div className="drama-grid-4">
-            {originalsDramas.map((drama) => (
+          <div className="drama-grid-3">
+            {curatedThree.map((drama) => (
               <DramaCard
                 key={drama.id}
                 drama={drama}
-                compact
                 saved={savedDramas.includes(drama.id)}
                 onToggleSave={() => onToggleSaveDrama(drama.id)}
                 onOpen={() => onOpenDrama(drama)}
@@ -235,7 +283,7 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Histoires en feuilleton (20-30%) */}
+        {/* Étagère Littéraire (20-30% — Couvertures plein format sans boîtes grises) */}
         <section>
           <div className="section-head">
             <div className="section-title-row">
@@ -247,9 +295,9 @@ export function HomePage({
             </button>
           </div>
 
-          <div className="stories-showcase-grid">
+          <div className="stories-shelf-grid">
             {stories.slice(0, 4).map((story) => (
-              <StoryShowcaseCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
+              <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
             ))}
           </div>
         </section>

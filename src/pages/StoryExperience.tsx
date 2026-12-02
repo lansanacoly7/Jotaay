@@ -56,9 +56,10 @@ export function StoryDetailPage({
           <div
             className="story-detail-cover"
             style={{
-              backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(7,7,9,0.94)), url("${story.cover}")`,
+              backgroundImage: `linear-gradient(155deg, ${story.accent}66, rgba(6,6,8,0.94)), url("${story.cover}")`,
             }}
           >
+            <span className="story-cover-frame" aria-hidden="true" />
             <div className="story-poster-title">{story.title}</div>
             <div className="story-poster-author">{story.author}</div>
           </div>
@@ -254,20 +255,29 @@ export function ReaderPage({
           >
             <Type size={13} /> {prefs.readerFont === 'serif' ? 'Sérif' : 'Sans'}
           </button>
-          <button
-            className="reader-ctrl-pill"
-            onClick={() => {
-              const order: UserPreferences['readerTheme'][] = ['obsidian', 'charcoal', 'sepia']
-              const nextTheme = order[(order.indexOf(prefs.readerTheme) + 1) % order.length]
-              onUpdatePrefs({ readerTheme: nextTheme })
-            }}
-          >
-            {prefs.readerTheme === 'obsidian'
-              ? 'Obsidienne'
-              : prefs.readerTheme === 'charcoal'
-                ? 'Anthracite'
-                : 'Sépia'}
-          </button>
+          <div className="theme-swatches" role="group" aria-label="Ambiance de lecture">
+            <button
+              className={`theme-swatch ${prefs.readerTheme === 'obsidian' ? 'active' : ''}`}
+              style={{ background: '#070709' }}
+              title="Obsidienne"
+              aria-label="Thème Obsidienne"
+              onClick={() => onUpdatePrefs({ readerTheme: 'obsidian' })}
+            />
+            <button
+              className={`theme-swatch ${prefs.readerTheme === 'charcoal' ? 'active' : ''}`}
+              style={{ background: '#171720' }}
+              title="Anthracite"
+              aria-label="Thème Anthracite"
+              onClick={() => onUpdatePrefs({ readerTheme: 'charcoal' })}
+            />
+            <button
+              className={`theme-swatch ${prefs.readerTheme === 'sepia' ? 'active' : ''}`}
+              style={{ background: '#261e15' }}
+              title="Sépia nocturne"
+              aria-label="Thème Sépia nocturne"
+              onClick={() => onUpdatePrefs({ readerTheme: 'sepia' })}
+            />
+          </div>
         </div>
       </div>
 
