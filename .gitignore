@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.env
+.env.local
+.*.swp
+.DS_Store
+tsconfig.tsbuildinfo
