@@ -13,19 +13,19 @@ export function DramasPage({
   onOpenDrama: (d: Drama) => void
 }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
-  const [tier, setTier] = useState<'All' | 'Originals' | 'New' | 'Free Start'>('All')
+  const [category, setCategory] = useState('Tout')
+  const [tier, setTier] = useState<'Tout' | 'Originaux' | 'Nouveautés' | 'Début gratuit'>('Tout')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return dramas.filter((d) => {
       const matchQuery = `${d.title} ${d.titleAccent ?? ''} ${d.genre} ${d.synopsis}`.toLowerCase().includes(q)
-      const matchCat = category === 'All' || d.category === category
+      const matchCat = category === 'Tout' || d.category === category
       const matchTier =
-        tier === 'All' ||
-        (tier === 'Originals' && d.exclusive) ||
-        (tier === 'New' && d.badge === 'New') ||
-        (tier === 'Free Start' && d.episodes.some((e) => e.free))
+        tier === 'Tout' ||
+        (tier === 'Originaux' && d.exclusive) ||
+        (tier === 'Nouveautés' && d.badge === 'Nouveau') ||
+        (tier === 'Début gratuit' && d.episodes.some((e) => e.free))
       return matchQuery && matchCat && matchTier
     })
   }, [query, category, tier])
@@ -33,24 +33,23 @@ export function DramasPage({
   return (
     <main className="page-container">
       <div className="page-header">
-        <span className="eyebrow eyebrow-rule">VIDEO DRAMAS · 75% CORE EXPERIENCE</span>
+        <span className="eyebrow eyebrow-rule">SÉRIES DRAMATIQUES</span>
         <h1>
-          Prestige stories for <em>the screen.</em>
+          Le cinéma pensé pour <em>l’écran.</em>
         </h1>
         <p>
-          High-stakes family dynasties, coastal noir, and Dakar romance. Stream opening episodes free and unlock
-          premium chapters anytime.
+          Dynasties familiales, polars côtiers et romances dakaroises. Premiers épisodes gratuits.
         </p>
       </div>
 
       <div className="filter-toolbar">
         <label className="inline-search">
           <Search size={16} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter dramas, cast, genres…" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une série, un genre…" />
         </label>
 
         <div className="chip-group">
-          {(['All', 'Originals', 'New', 'Free Start'] as const).map((item) => (
+          {(['Tout', 'Originaux', 'Nouveautés', 'Début gratuit'] as const).map((item) => (
             <button key={item} className={`chip-btn ${tier === item ? 'active' : ''}`} onClick={() => setTier(item)}>
               {item}
             </button>
@@ -58,7 +57,7 @@ export function DramasPage({
         </div>
       </div>
 
-      <div className="chip-group" style={{ marginBottom: 26 }}>
+      <div className="chip-group" style={{ marginBottom: 34 }}>
         {dramaCategories.map((cat) => (
           <button key={cat} className={`chip-btn ${category === cat ? 'active' : ''}`} onClick={() => setCategory(cat)}>
             {cat}
@@ -79,17 +78,17 @@ export function DramasPage({
           ))}
         </div>
       ) : (
-        <div style={{ textAlign: 'center', padding: '64px 16px', color: 'var(--text-muted)' }}>
-          <p>No dramas match your current filters.</p>
+        <div style={{ textAlign: 'center', padding: '72px 16px', color: 'var(--text-muted)' }}>
+          <p>Aucune série ne correspond à votre recherche.</p>
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => {
               setQuery('')
-              setCategory('All')
-              setTier('All')
+              setCategory('Tout')
+              setTier('Tout')
             }}
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         </div>
       )}
@@ -99,13 +98,13 @@ export function DramasPage({
 
 export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
+  const [category, setCategory] = useState('Tout')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return stories.filter((s) => {
       const matchQuery = `${s.title} ${s.author} ${s.genre} ${s.synopsis}`.toLowerCase().includes(q)
-      const matchCat = category === 'All' || s.category === category
+      const matchCat = category === 'Tout' || s.category === category
       return matchQuery && matchCat
     })
   }, [query, category])
@@ -114,21 +113,20 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
     <main className="page-container">
       <div className="page-header">
         <span className="eyebrow eyebrow-rule">
-          <BookOpen size={12} /> WRITTEN STORIES · SERIALIZED FICTION
+          <BookOpen size={12} /> HISTOIRES EN FEUILLETON
         </span>
         <h1>
-          Worlds crafted <em>chapter by chapter.</em>
+          Des univers tissés <em>chapitre par chapitre.</em>
         </h1>
         <p>
-          Read original serialized fiction and companion novellas to AUREA dramas, with generous free previews and
-          comfortable night typography.
+          Fictions originales et romans compagnons des séries AUREA, avec aperçus gratuits.
         </p>
       </div>
 
       <div className="filter-toolbar">
         <label className="inline-search">
           <Search size={16} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search stories or authors…" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une histoire ou un auteur…" />
         </label>
 
         <div className="chip-group">
@@ -145,13 +143,13 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
           display: 'flex',
           alignItems: 'center',
           gap: 10,
-          marginBottom: 24,
+          marginBottom: 30,
           fontSize: 12.5,
           color: 'var(--text-secondary)',
         }}
       >
         <Sparkles size={14} style={{ color: 'var(--gold)' }} />
-        <span>Chapters 1 &amp; 2 of every series are free. Premium chapters include a free opening preview.</span>
+        <span>Les deux premiers chapitres sont gratuits. Chaque chapitre premium inclut un extrait offert.</span>
       </div>
 
       <div className="stories-catalog-grid">

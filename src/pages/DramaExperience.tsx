@@ -70,10 +70,9 @@ export function DramaDetailPage({
 
   return (
     <main>
-      {/* 3. Drama Detail Hero */}
       <section className="detail-hero" style={{ backgroundImage: `url("${drama.banner}")` }}>
         <button className="back-btn" onClick={() => go('dramas')}>
-          <ArrowLeft size={15} /> Back to Dramas
+          <ArrowLeft size={15} /> Séries
         </button>
 
         <div className="detail-hero-copy">
@@ -91,7 +90,7 @@ export function DramaDetailPage({
             <span className="dot">·</span>
             <span>{drama.genre}</span>
             <span className="dot">·</span>
-            <span>{drama.episodes.length} episodes</span>
+            <span>{drama.episodes.length} épisodes</span>
             <span className="quality-tag">{drama.qualityBadge}</span>
           </div>
 
@@ -99,21 +98,21 @@ export function DramaDetailPage({
 
           <div className="detail-credits">
             <span>
-              Director: <b>{drama.director}</b>
+              Réalisation : <b>{drama.director}</b>
             </span>
             <span>
-              Starring: <b>{drama.cast.join(', ')}</b>
+              Avec : <b>{drama.cast.join(', ')}</b>
             </span>
           </div>
 
           <div className="hero-actions">
             <button className="btn btn-gold" onClick={() => onSelectEpisode(drama, resumeEp || drama.episodes[0])}>
               <Play size={15} fill="currentColor" />
-              {resumeEp ? `Resume Episode ${resumeEp.number}` : 'Watch Episode 1'}
+              {resumeEp ? `Reprendre l’épisode ${resumeEp.number}` : 'Regarder l’épisode 1'}
             </button>
 
             <button className="btn btn-ghost" onClick={() => onOpenTrailer(drama)}>
-              <PlayCircle size={16} /> Watch Trailer ({drama.trailerDuration})
+              <PlayCircle size={16} /> Bande-annonce ({drama.trailerDuration})
             </button>
 
             <button
@@ -122,12 +121,12 @@ export function DramaDetailPage({
               onClick={() => onToggleSaveDrama(drama.id)}
             >
               <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />
-              {saved ? 'In My Library' : 'Save'}
+              {saved ? 'Enregistrée' : 'Ma liste'}
             </button>
 
             {companionStory && (
               <button className="btn btn-outline-gold" onClick={() => go(`story/${companionStory.id}`)}>
-                <BookOpen size={15} /> Companion Story
+                <BookOpen size={15} /> Lire le roman lié
               </button>
             )}
           </div>
@@ -135,12 +134,11 @@ export function DramaDetailPage({
       </section>
 
       <div className="detail-body">
-        {/* 5. Episode Selection Interface */}
         <section>
           <div className="episode-selector-head">
             <div>
-              <span className="eyebrow">SEASON 1 · {drama.episodes.length} EPISODES</span>
-              <h2>Select an episode</h2>
+              <span className="eyebrow">SAISON 1 · {drama.episodes.length} ÉPISODES</span>
+              <h2>Épisodes</h2>
             </div>
 
             <div className="chip-group">
@@ -150,7 +148,7 @@ export function DramaDetailPage({
                   className={`chip-btn ${filterMode === tab ? 'active' : ''}`}
                   onClick={() => setFilterMode(tab)}
                 >
-                  {tab === 'all' ? 'All Episodes' : tab === 'free' ? 'Free Episodes' : 'Premium Locked'}
+                  {tab === 'all' ? 'Tous' : tab === 'free' ? 'Gratuits' : 'Premium'}
                 </button>
               ))}
             </div>
@@ -188,15 +186,15 @@ export function DramaDetailPage({
                   <div className="episode-row-meta">
                     <span className="episode-duration">{ep.duration}</span>
                     {ep.free ? (
-                      <span className="pill-badge free">FREE</span>
+                      <span className="pill-badge free">GRATUIT</span>
                     ) : isUnlocked ? (
                       <span className="pill-badge gold">
                         {hasPass ? <Crown size={11} /> : <Check size={11} />}
-                        {hasPass ? 'PASS' : 'UNLOCKED'}
+                        {hasPass ? 'PASS' : 'DÉBLOQUÉ'}
                       </span>
                     ) : (
                       <span className="pill-badge gold">
-                        <LockKeyhole size={11} /> {ep.price} Coins
+                        <LockKeyhole size={11} /> {ep.price} pièces
                       </span>
                     )}
                     <ArrowRight size={15} style={{ color: 'var(--text-muted)' }} />
@@ -209,10 +207,7 @@ export function DramaDetailPage({
 
         <section>
           <div className="section-head">
-            <div>
-              <h2>More dramas you may love</h2>
-              <p className="section-sub">Handpicked from the AUREA catalog</p>
-            </div>
+            <h2>À découvrir ensuite</h2>
           </div>
           <div className="drama-grid-4">
             {dramas
@@ -222,6 +217,7 @@ export function DramaDetailPage({
                 <DramaCard
                   key={d.id}
                   drama={d}
+                  compact
                   saved={savedDramas.includes(d.id)}
                   onToggleSave={() => onToggleSaveDrama(d.id)}
                   onOpen={() => onOpenDrama(d)}
@@ -289,7 +285,6 @@ export function WatchPage({
     setQualityMenuOpen(false)
   }, [drama.id, episode.id, isUnlocked])
 
-  // Automatic playback progress saving while watching
   useEffect(() => {
     if (!playing || !isUnlocked) return
     const interval = window.setInterval(() => {
@@ -344,14 +339,13 @@ export function WatchPage({
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="pill-badge gold">Progress auto-saved</span>
+          <span className="pill-badge gold">Sauvegarde auto</span>
           <span className="quality-tag">{quality}</span>
         </div>
       </div>
 
       <div className="watch-layout">
         <div>
-          {/* 4. Cinematic Video Player */}
           <div className="player-stage" ref={stageRef}>
             <div
               className={`player-visual ${playing && isUnlocked ? 'is-playing' : ''} ${!isUnlocked ? 'is-locked' : ''}`}
@@ -361,7 +355,7 @@ export function WatchPage({
 
             <div className="player-hud-top">
               <span className="pill-badge">
-                EP {episode.number} · {episode.title}
+                ÉP {episode.number} · {episode.title}
               </span>
               {isUnlocked && (
                 <button
@@ -369,7 +363,7 @@ export function WatchPage({
                   style={{ cursor: 'pointer' }}
                   onClick={() => setCaptionsOn((v) => !v)}
                 >
-                  CC {captionsOn ? 'ON' : 'OFF'}
+                  Sous-titres {captionsOn ? 'ON' : 'OFF'}
                 </button>
               )}
             </div>
@@ -378,8 +372,8 @@ export function WatchPage({
               <div className="player-lock-gate">
                 <span
                   style={{
-                    width: 52,
-                    height: 52,
+                    width: 54,
+                    height: 54,
                     borderRadius: '50%',
                     background: 'var(--gold-tint)',
                     border: '1px solid var(--gold-border)',
@@ -391,13 +385,13 @@ export function WatchPage({
                   <LockKeyhole size={22} />
                 </span>
                 <h2>
-                  Episode {episode.number}: {episode.title}
+                  Épisode {episode.number} : {episode.title}
                 </h2>
                 <p>
-                  This premium episode is {episode.price} Coins—or stream every AUREA series unlimited with AUREA Pass.
+                  Débloquez cet épisode pour {episode.price} pièces — ou profitez de tout le catalogue avec le Pass AUREA.
                 </p>
                 <button className="btn btn-gold" onClick={() => onRequestUnlock(drama, episode)}>
-                  <Coins size={16} /> Unlock Episode ({episode.price} Coins)
+                  <Coins size={16} /> Débloquer ({episode.price} pièces)
                 </button>
               </div>
             ) : (
@@ -405,7 +399,7 @@ export function WatchPage({
                 <button
                   className="player-center-btn"
                   onClick={() => setPlaying((p) => !p)}
-                  aria-label={playing ? 'Pause episode' : 'Play episode'}
+                  aria-label={playing ? 'Mettre en pause' : 'Lire l’épisode'}
                 >
                   {playing ? (
                     <Pause size={26} fill="currentColor" />
@@ -418,23 +412,23 @@ export function WatchPage({
 
                 {showUpNext && (
                   <div className="up-next-overlay">
-                    <span className="eyebrow">NEXT EPISODE RECOMMENDATION</span>
+                    <span className="eyebrow">ÉPISODE SUIVANT</span>
                     <strong>
-                      Ep {nextEp.number} · {nextEp.title}
+                      Ép. {nextEp.number} · {nextEp.title}
                     </strong>
                     <small>
                       {nextEp.free || hasPass || unlockedIds.includes(nextEp.id)
                         ? autoPlayNext
-                          ? 'Ready to stream immediately'
-                          : 'Up next in queue'
-                        : `Premium · ${nextEp.price} Coins`}
+                          ? 'Prêt à lancer immédiatement'
+                          : 'À suivre dans la saison'
+                        : `Premium · ${nextEp.price} pièces`}
                     </small>
                     <button
                       className="btn btn-gold btn-sm"
                       style={{ width: '100%' }}
                       onClick={() => onSelectEpisode(drama, nextEp)}
                     >
-                      <SkipForward size={14} /> Watch Episode {nextEp.number}
+                      <SkipForward size={14} /> Regarder l’épisode {nextEp.number}
                     </button>
                   </div>
                 )}
@@ -457,17 +451,17 @@ export function WatchPage({
                       <button
                         className="player-icon-btn"
                         onClick={() => setPlaying((p) => !p)}
-                        aria-label={playing ? 'Pause' : 'Play'}
+                        aria-label={playing ? 'Pause' : 'Lecture'}
                       >
                         {playing ? <Pause size={16} /> : <Play size={16} />}
                       </button>
-                      <button className="player-icon-btn" onClick={() => jumpSeconds(-15)} aria-label="Rewind 15s">
+                      <button className="player-icon-btn" onClick={() => jumpSeconds(-15)} aria-label="Reculer 15s">
                         <RotateCcw size={15} />
                       </button>
-                      <button className="player-icon-btn" onClick={() => jumpSeconds(15)} aria-label="Forward 15s">
+                      <button className="player-icon-btn" onClick={() => jumpSeconds(15)} aria-label="Avancer 15s">
                         <RotateCw size={15} />
                       </button>
-                      <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Toggle mute">
+                      <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Couper le son">
                         {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
                       </button>
                       <span className="player-time">
@@ -480,7 +474,7 @@ export function WatchPage({
                         <button
                           className="quality-trigger"
                           onClick={() => setQualityMenuOpen((o) => !o)}
-                          aria-label="Video quality"
+                          aria-label="Qualité vidéo"
                         >
                           <Settings2 size={13} style={{ color: 'var(--gold)' }} />
                           {quality}
@@ -504,7 +498,7 @@ export function WatchPage({
                         )}
                       </div>
 
-                      <button className="player-icon-btn" onClick={toggleFullscreen} aria-label="Fullscreen">
+                      <button className="player-icon-btn" onClick={toggleFullscreen} aria-label="Plein écran">
                         {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
                       </button>
                     </div>
@@ -520,15 +514,15 @@ export function WatchPage({
               justifyContent: 'space-between',
               alignItems: 'flex-start',
               gap: 20,
-              padding: '20px 2px',
+              padding: '24px 2px',
               flexWrap: 'wrap',
             }}
           >
             <div>
               <span className="eyebrow">
-                <DramaTitle drama={drama} /> · EPISODE {episode.number}
+                <DramaTitle drama={drama} /> · ÉPISODE {episode.number}
               </span>
-              <h1 style={{ fontFamily: 'var(--serif)', fontSize: 26, margin: '6px 0' }}>{episode.title}</h1>
+              <h1 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '8px 0' }}>{episode.title}</h1>
               <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', maxWidth: 640 }}>
                 {episode.synopsis}
               </p>
@@ -540,25 +534,24 @@ export function WatchPage({
                 disabled={!prevEp}
                 onClick={() => prevEp && onSelectEpisode(drama, prevEp)}
               >
-                <SkipBack size={14} /> Previous
+                <SkipBack size={14} /> Précédent
               </button>
               <button
                 className="btn btn-outline-gold btn-sm"
                 disabled={!nextEp}
                 onClick={() => nextEp && onSelectEpisode(drama, nextEp)}
               >
-                Next Episode <SkipForward size={14} />
+                Suivant <SkipForward size={14} />
               </button>
             </div>
           </div>
         </div>
 
-        {/* 5. In-Player Episode Selection Panel */}
         <aside className="watch-sidebar">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <span className="eyebrow">EPISODES</span>
-              <h2 style={{ fontFamily: 'var(--serif)', fontSize: 21, margin: '4px 0 0' }}>Season 1</h2>
+              <span className="eyebrow">ÉPISODES</span>
+              <h2 style={{ fontFamily: 'var(--serif)', fontSize: 21, margin: '4px 0 0' }}>Saison 1</h2>
             </div>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
               {episode.number} / {drama.episodes.length}
@@ -583,7 +576,7 @@ export function WatchPage({
                       {String(ep.number).padStart(2, '0')} · {ep.title}
                     </b>
                     <small>
-                      {ep.duration} · {ep.free ? 'Free' : epUnlocked ? 'Unlocked' : `${ep.price} Coins`}
+                      {ep.duration} · {ep.free ? 'Gratuit' : epUnlocked ? 'Débloqué' : `${ep.price} pièces`}
                     </small>
                   </div>
                   {!epUnlocked && <LockKeyhole size={14} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
@@ -595,23 +588,23 @@ export function WatchPage({
           {nextEp && (
             <div
               style={{
-                marginTop: 16,
-                paddingTop: 14,
+                marginTop: 18,
+                paddingTop: 16,
                 borderTop: '1px solid var(--border)',
               }}
             >
               <span className="eyebrow" style={{ fontSize: 9.5 }}>
-                UP NEXT
+                À SUIVRE
               </span>
-              <p style={{ margin: '6px 0 10px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                Ep {nextEp.number}: {nextEp.title} ({nextEp.duration})
+              <p style={{ margin: '6px 0 12px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                Ép. {nextEp.number} : {nextEp.title} ({nextEp.duration})
               </p>
               <button
                 className="btn btn-gold btn-sm"
                 style={{ width: '100%' }}
                 onClick={() => onSelectEpisode(drama, nextEp)}
               >
-                Play Next Episode <ArrowRight size={14} />
+                Lancer l’épisode suivant <ArrowRight size={14} />
               </button>
             </div>
           )}

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  ArrowRight,
   Bookmark,
   BookOpen,
   ChevronRight,
@@ -61,11 +60,11 @@ export function HomePage({
     : undefined
 
   const trendingDramas = dramas.slice(1, 5)
-  const moreDramas = [dramas[0], dramas[5], dramas[6], dramas[7]]
+  const originalsDramas = [dramas[0], dramas[5], dramas[6], dramas[7]]
 
   return (
     <main>
-      {/* 1 & 2. Desktop & Mobile Cinematic Hero */}
+      {/* 1 & 2. Hero cinématographique épuré */}
       <section className="hero" style={{ backgroundImage: `url("${activeHero.banner}")` }}>
         <div className="hero-inner">
           <div className="hero-content">
@@ -78,7 +77,7 @@ export function HomePage({
               <span className="dot">·</span>
               <span>{activeHero.genre}</span>
               <span className="dot">·</span>
-              <span>{activeHero.episodes.length} episodes</span>
+              <span>{activeHero.episodes.length} épisodes</span>
               <span className="quality-tag">{activeHero.qualityBadge}</span>
             </div>
             <p className="hero-desc">{activeHero.synopsis}</p>
@@ -89,25 +88,25 @@ export function HomePage({
                 onClick={() => onWatchEpisode(activeHero, heroResume || activeHero.episodes[0])}
               >
                 <Play size={15} fill="currentColor" />
-                {heroResume ? `Resume episode ${heroResume.number}` : 'Watch episode 1'}
+                {heroResume ? `Reprendre l’épisode ${heroResume.number}` : 'Regarder l’épisode 1'}
               </button>
 
               <button className="btn btn-ghost" onClick={() => onOpenTrailer(activeHero)}>
-                <PlayCircle size={16} /> Trailer
+                <PlayCircle size={16} /> Bande-annonce
               </button>
 
               <button
-                className={`btn btn-ghost btn-square`}
+                className="btn btn-ghost btn-square"
                 style={heroSaved ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
                 onClick={() => onToggleSaveDrama(activeHero.id)}
-                aria-label={heroSaved ? 'Remove from My Library' : 'Save to My Library'}
+                aria-label={heroSaved ? 'Retirer de ma bibliothèque' : 'Ajouter à ma bibliothèque'}
               >
                 <Bookmark size={16} fill={heroSaved ? 'currentColor' : 'none'} />
               </button>
             </div>
           </div>
 
-          <div className="hero-controls" aria-label="Featured dramas carousel">
+          <div className="hero-controls" aria-label="Carrousel des séries à la une">
             <span className="hero-counter">0{heroIndex + 1} / 04</span>
             <div className="hero-dots">
               {heroSlides.map((slide, idx) => (
@@ -115,7 +114,7 @@ export function HomePage({
                   key={slide.id}
                   className={idx === heroIndex ? 'active' : ''}
                   onClick={() => setHeroIndex(idx)}
-                  aria-label={`Show ${slide.title} ${slide.titleAccent ?? ''}`}
+                  aria-label={`Afficher ${slide.title} ${slide.titleAccent ?? ''}`}
                 />
               ))}
             </div>
@@ -124,18 +123,15 @@ export function HomePage({
       </section>
 
       <div className="home-body">
-        {/* Primary Video Drama Showcase (75% platform focus) */}
+        {/* Tendances (4 cartes 16:9 épurées) */}
         <section>
           <div className="section-head">
-            <div>
-              <div className="section-title-row">
-                <TrendingUp size={18} />
-                <h2>Trending dramas</h2>
-              </div>
-              <p className="section-sub">Most watched prestige series from Dakar this week</p>
+            <div className="section-title-row">
+              <TrendingUp size={18} />
+              <h2>Tendances du moment</h2>
             </div>
             <button className="view-all-link" onClick={() => go('dramas')}>
-              View all dramas <ChevronRight size={15} />
+              Toutes les séries <ChevronRight size={15} />
             </button>
           </div>
 
@@ -144,6 +140,7 @@ export function HomePage({
               <DramaCard
                 key={drama.id}
                 drama={drama}
+                compact
                 saved={savedDramas.includes(drama.id)}
                 onToggleSave={() => onToggleSaveDrama(drama.id)}
                 onOpen={() => onOpenDrama(drama)}
@@ -152,19 +149,16 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Seamless Resume Watching & Reading */}
+        {/* Reprendre (Duo minimaliste) */}
         {(continueDrama && continueEp) || (continueStory && continueChapter) ? (
           <section>
             <div className="section-head">
-              <div>
-                <div className="section-title-row">
-                  <PlayCircle size={18} />
-                  <h2>Pick up where you left off</h2>
-                </div>
-                <p className="section-sub">Automatic playback and reading progress synced across screens</p>
+              <div className="section-title-row">
+                <PlayCircle size={18} />
+                <h2>Reprendre</h2>
               </div>
               <button className="view-all-link" onClick={() => go('library')}>
-                My Library <ChevronRight size={15} />
+                Ma bibliothèque <ChevronRight size={15} />
               </button>
             </div>
 
@@ -181,14 +175,11 @@ export function HomePage({
                     </span>
                   </div>
                   <div className="resume-info">
-                    <span className="eyebrow">EPISODE {continueEp.number} · {continueEp.duration}</span>
+                    <span className="eyebrow">ÉPISODE {continueEp.number}</span>
                     <strong>
                       <DramaTitle drama={continueDrama} />
                     </strong>
                     <span>{continueEp.title}</span>
-                    <small>
-                      Resume watching <ArrowRight size={13} />
-                    </small>
                   </div>
                 </button>
               )}
@@ -208,12 +199,9 @@ export function HomePage({
                     </span>
                   </div>
                   <div className="resume-info">
-                    <span className="eyebrow">CHAPTER {continueChapter.number} · {continueChapter.minutes} MIN</span>
+                    <span className="eyebrow">CHAPITRE {continueChapter.number}</span>
                     <strong>{continueStory.title}</strong>
                     <span>{continueChapter.title}</span>
-                    <small>
-                      Continue reading <ArrowRight size={13} />
-                    </small>
                   </div>
                 </button>
               )}
@@ -221,26 +209,24 @@ export function HomePage({
           </section>
         ) : null}
 
-        {/* Second Video Drama Rail */}
+        {/* Créations Originales */}
         <section>
           <div className="section-head">
-            <div>
-              <div className="section-title-row">
-                <Clapperboard size={18} />
-                <h2>Originals &amp; acclaimed series</h2>
-              </div>
-              <p className="section-sub">First episodes free to stream · Unlock anytime with Coins or Pass</p>
+            <div className="section-title-row">
+              <Clapperboard size={18} />
+              <h2>Créations AUREA</h2>
             </div>
             <button className="view-all-link" onClick={() => go('dramas')}>
-              Explore dramas <ChevronRight size={15} />
+              Explorer le catalogue <ChevronRight size={15} />
             </button>
           </div>
 
           <div className="drama-grid-4">
-            {moreDramas.map((drama) => (
+            {originalsDramas.map((drama) => (
               <DramaCard
                 key={drama.id}
                 drama={drama}
+                compact
                 saved={savedDramas.includes(drama.id)}
                 onToggleSave={() => onToggleSaveDrama(drama.id)}
                 onOpen={() => onOpenDrama(drama)}
@@ -249,18 +235,15 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Written Content Spotlight (20-30% platform focus) */}
+        {/* Histoires en feuilleton (20-30%) */}
         <section>
           <div className="section-head">
-            <div>
-              <div className="section-title-row">
-                <BookOpen size={18} />
-                <h2>Serialized stories</h2>
-              </div>
-              <p className="section-sub">Companion novellas and original fiction with free opening chapters</p>
+            <div className="section-title-row">
+              <BookOpen size={18} />
+              <h2>Histoires en feuilleton</h2>
             </div>
             <button className="view-all-link" onClick={() => go('stories')}>
-              View all stories <ChevronRight size={15} />
+              Toutes les histoires <ChevronRight size={15} />
             </button>
           </div>
 
@@ -271,27 +254,25 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Seamless Free -> Premium Conversion Banner */}
+        {/* Bandeau Pass AUREA */}
         <section className="pass-banner">
           <div>
             <span className="eyebrow">
-              <Crown size={12} /> {hasPass ? 'AUREA PASS ACTIVE' : 'SEAMLESS ACCESS'}
+              <Crown size={12} /> {hasPass ? 'PASS AUREA ACTIF' : 'ABONNEMENT'}
             </span>
             <h2>
-              Unlock every drama &amp; story with <em>AUREA Pass</em>
+              Toutes vos séries et histoires avec le <em>Pass AUREA</em>
             </h2>
             <p>
-              Watch all Originals in 4K HDR, read every serialized chapter, or top up your Credit Wallet on demand with
-              Wave and Orange Money.
+              Streaming illimité en 4K HDR et romans en intégralité — ou déblocage à l’unité via Wave et Orange Money.
             </p>
           </div>
 
           <div className="pass-banner-actions">
             <button className="btn btn-gold" onClick={() => go('premium')}>
-              <Sparkles size={15} /> {hasPass ? 'Manage Membership & Coins' : 'Explore Premium · 3,500 FCFA/mo'}
+              <Sparkles size={15} /> {hasPass ? 'Gérer mon Pass' : 'Découvrir le Pass · 3 500 FCFA'}
             </button>
             <div className="payment-badges-inline">
-              <span>Pay seamlessly with</span>
               <span className="provider-chip">
                 <i className="provider-dot wave" /> Wave
               </span>

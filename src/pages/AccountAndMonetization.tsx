@@ -31,7 +31,7 @@ import type {
 } from '../types'
 import { DramaCard, DramaTitle, StoryPosterCard } from '../components/Shared'
 
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n)
+const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
 export function PremiumWalletPage({
   coins,
@@ -46,28 +46,26 @@ export function PremiumWalletPage({
 }) {
   return (
     <main className="page-container">
-      {/* 7. Payment Interface & Monetization Hub */}
       <div className="page-header">
-        <span className="eyebrow eyebrow-rule">PREMIUM &amp; CREDIT WALLET</span>
+        <span className="eyebrow eyebrow-rule">PREMIUM &amp; PORTEFEUILLE</span>
         <h1>
-          Stream &amp; read <em>without limits.</em>
+          Regardez et lisez <em>sans limites.</em>
         </h1>
         <p>
-          Subscribe to AUREA Pass for unlimited access, or top up AUREA Coins to unlock individual episodes and
-          chapters—powered by Wave and Orange Money.
+          Abonnez-vous au Pass AUREA ou rechargez vos pièces à la carte via Wave et Orange Money.
         </p>
       </div>
 
       <section className="wallet-hero-card">
         <div>
-          <span className="eyebrow">CREDIT WALLET &amp; MEMBERSHIP</span>
+          <span className="eyebrow">PORTEFEUILLE &amp; STATUT</span>
           <div className="wallet-balance-num">
-            {fmt(coins)} <span>Coins available</span>
+            {fmt(coins)} <span>pièces disponibles</span>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-            Membership status:{' '}
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+            Formule actuelle :{' '}
             <strong style={{ color: hasPass ? 'var(--gold-bright)' : 'var(--text)' }}>
-              {hasPass ? 'AUREA Pass Active (All Content Unlocked)' : 'Free Tier · Pay-per-episode or Pass'}
+              {hasPass ? 'Pass AUREA Actif (Accès intégral)' : 'Accès libre · À l’épisode ou Pass'}
             </strong>
           </p>
         </div>
@@ -75,24 +73,21 @@ export function PremiumWalletPage({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span className="provider-chip">
-              <i className="provider-dot wave" /> Wave Ready
+              <i className="provider-dot wave" /> Wave
             </span>
             <span className="provider-chip">
-              <i className="provider-dot orange" /> Orange Money Ready
+              <i className="provider-dot orange" /> Orange Money
             </span>
           </div>
-          <small style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-            Instant FCFA mobile confirmation · Zero hidden fees
+          <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            Validation mobile instantanée en FCFA · Sans frais cachés
           </small>
         </div>
       </section>
 
-      <section style={{ marginBottom: 46 }}>
+      <section style={{ marginBottom: 60 }}>
         <div className="section-head">
-          <div>
-            <h2>Monthly &amp; Annual Subscriptions</h2>
-            <p className="section-sub">Unlock 100% of Video Dramas and Serialized Stories</p>
-          </div>
+          <h2>Abonnements</h2>
         </div>
 
         <div className="plans-grid">
@@ -130,11 +125,11 @@ export function PremiumWalletPage({
               >
                 {hasPass ? (
                   <>
-                    <Check size={15} /> Active on your account
+                    <Check size={15} /> Actif sur votre compte
                   </>
                 ) : (
                   <>
-                    Subscribe with Wave / Orange Money <ArrowRight size={15} />
+                    S’abonner avec Wave / Orange Money <ArrowRight size={15} />
                   </>
                 )}
               </button>
@@ -143,42 +138,39 @@ export function PremiumWalletPage({
         </div>
       </section>
 
-      <section style={{ marginBottom: 46 }}>
+      <section style={{ marginBottom: 60 }}>
         <div className="section-head">
-          <div>
-            <h2>Credit Wallet Top-Up Packs</h2>
-            <p className="section-sub">Unlock individual episodes (15–20 Coins) or chapters (10–15 Coins)</p>
-          </div>
+          <h2>Recharges de pièces</h2>
         </div>
 
         <div className="packs-grid">
           {coinPacks.map((pack) => (
             <article key={pack.id} className={`pack-card ${pack.popular ? 'popular' : ''}`}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>{pack.label}</span>
-                {pack.popular && <span className="pill-badge gold">Popular</span>}
+                {pack.popular && <span className="pill-badge gold">Populaire</span>}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
                 <Coins size={20} style={{ color: 'var(--gold)' }} />
                 <strong style={{ fontFamily: 'var(--serif)', fontSize: 32 }}>{pack.coins}</strong>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Coins</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>pièces</span>
               </div>
 
               {pack.bonus ? (
-                <span style={{ fontSize: 11.5, color: 'var(--green)', marginBottom: 14 }}>{pack.bonus}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--green)', marginBottom: 16 }}>{pack.bonus}</span>
               ) : (
-                <span style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 14 }}>Instant credit</span>
+                <span style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 16 }}>Crédit immédiat</span>
               )}
 
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{fmt(pack.price)} FCFA</div>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 18 }}>{fmt(pack.price)} FCFA</div>
 
               <button
                 className={`btn btn-sm ${pack.popular ? 'btn-gold' : 'btn-ghost'}`}
                 style={{ marginTop: 'auto', width: '100%' }}
                 onClick={() => onStartCheckout({ kind: 'pack', pack })}
               >
-                Top up now <ArrowRight size={14} />
+                Choisir <ArrowRight size={14} />
               </button>
             </article>
           ))}
@@ -187,13 +179,10 @@ export function PremiumWalletPage({
 
       <section>
         <div className="section-head">
-          <div>
-            <h2>Recent Payment &amp; Unlock Activity</h2>
-            <p className="section-sub">Your Wave, Orange Money, and Credit Wallet history</p>
-          </div>
+          <h2>Historique récent</h2>
         </div>
 
-        <div className="settings-card" style={{ padding: '6px 22px' }}>
+        <div className="episode-list">
           {transactions.map((tx) => (
             <div
               key={tx.id}
@@ -202,11 +191,11 @@ export function PremiumWalletPage({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 14,
-                padding: '15px 0',
+                padding: '18px 8px',
                 borderBottom: '1px solid var(--border)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <span
                   style={{
                     width: 36,
@@ -214,14 +203,14 @@ export function PremiumWalletPage({
                     borderRadius: '50%',
                     display: 'grid',
                     placeItems: 'center',
-                    background: tx.kind === 'debit' ? 'rgba(255,255,255,0.06)' : 'var(--gold-tint)',
+                    background: tx.kind === 'debit' ? 'rgba(255,255,255,0.05)' : 'var(--gold-tint)',
                     color: tx.kind === 'debit' ? 'var(--text-secondary)' : 'var(--gold)',
                   }}
                 >
                   {tx.kind === 'subscription' ? <Crown size={16} /> : <Coins size={16} />}
                 </span>
                 <div>
-                  <strong style={{ display: 'block', fontSize: 13.5 }}>{tx.title}</strong>
+                  <strong style={{ display: 'block', fontSize: 14 }}>{tx.title}</strong>
                   <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {tx.detail} · {tx.date}
                   </small>
@@ -282,40 +271,37 @@ export function LibraryPage({
 
   return (
     <main className="page-container">
-      {/* 10a. User Library */}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <span className="eyebrow eyebrow-rule">MY LIBRARY</span>
+          <span className="eyebrow eyebrow-rule">MA BIBLIOTHÈQUE</span>
           <h1>
-            Your cinema &amp; <em>reading room.</em>
+            Votre salon de <em>cinéma et lecture.</em>
           </h1>
-          <p>Resume watching, pick up chapters, and access every title you saved or unlocked.</p>
+          <p>Reprenez vos séries en cours, vos lectures et vos titres favoris.</p>
         </div>
         <button className="btn btn-outline-gold btn-sm" onClick={() => go('profile')}>
-          Open User Profile <ArrowRight size={14} />
+          Mon profil <ArrowRight size={14} />
         </button>
       </div>
 
-      <div className="chip-group" style={{ marginBottom: 30 }}>
+      <div className="chip-group" style={{ marginBottom: 40 }}>
         {(['all', 'dramas', 'stories', 'unlocked'] as const).map((t) => (
           <button key={t} className={`chip-btn ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {t === 'all'
-              ? 'All Activity'
+              ? 'Tout'
               : t === 'dramas'
-                ? `Saved Dramas (${myDramas.length})`
+                ? `Séries (${myDramas.length})`
                 : t === 'stories'
-                  ? `Saved Stories (${myStories.length})`
-                  : `Unlocked (${unlockedIds.length})`}
+                  ? `Histoires (${myStories.length})`
+                  : `Débloqués (${unlockedIds.length})`}
           </button>
         ))}
       </div>
 
       {tab === 'all' && (
-        <section style={{ marginBottom: 46 }}>
+        <section style={{ marginBottom: 60 }}>
           <div className="section-head">
-            <div>
-              <h2>Continue watching &amp; reading</h2>
-            </div>
+            <h2>Reprendre</h2>
           </div>
           <div className="continue-grid">
             {resumeDrama && resumeEp && (
@@ -330,14 +316,11 @@ export function LibraryPage({
                   </span>
                 </div>
                 <div className="resume-info">
-                  <span className="eyebrow">VIDEO DRAMA · EP {resumeEp.number}</span>
+                  <span className="eyebrow">SÉRIE · ÉP. {resumeEp.number}</span>
                   <strong>
                     <DramaTitle drama={resumeDrama} />
                   </strong>
                   <span>{resumeEp.title}</span>
-                  <small>
-                    Resume watching <ArrowRight size={13} />
-                  </small>
                 </div>
               </button>
             )}
@@ -354,12 +337,9 @@ export function LibraryPage({
                   </span>
                 </div>
                 <div className="resume-info">
-                  <span className="eyebrow">WRITTEN STORY · CH {resumeCh.number}</span>
+                  <span className="eyebrow">HISTOIRE · CH. {resumeCh.number}</span>
                   <strong>{resumeStory.title}</strong>
                   <span>{resumeCh.title}</span>
-                  <small>
-                    Continue reading <ArrowRight size={13} />
-                  </small>
                 </div>
               </button>
             )}
@@ -368,12 +348,9 @@ export function LibraryPage({
       )}
 
       {(tab === 'all' || tab === 'dramas') && (
-        <section style={{ marginBottom: 46 }}>
+        <section style={{ marginBottom: 60 }}>
           <div className="section-head">
-            <div>
-              <h2>Saved video dramas</h2>
-              <p className="section-sub">{myDramas.length} bookmarked series</p>
-            </div>
+            <h2>Séries enregistrées</h2>
           </div>
           {myDramas.length > 0 ? (
             <div className="drama-grid-4">
@@ -381,6 +358,7 @@ export function LibraryPage({
                 <DramaCard
                   key={d.id}
                   drama={d}
+                  compact
                   saved
                   onToggleSave={() => onToggleSaveDrama(d.id)}
                   onOpen={() => onOpenDrama(d)}
@@ -388,22 +366,15 @@ export function LibraryPage({
               ))}
             </div>
           ) : (
-            <div className="settings-card">
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                No saved dramas yet. Bookmark any series to keep it here.
-              </p>
-            </div>
+            <p style={{ color: 'var(--text-muted)' }}>Aucune série enregistrée pour le moment.</p>
           )}
         </section>
       )}
 
       {(tab === 'all' || tab === 'stories') && (
-        <section style={{ marginBottom: 46 }}>
+        <section style={{ marginBottom: 60 }}>
           <div className="section-head">
-            <div>
-              <h2>Saved serialized stories</h2>
-              <p className="section-sub">{myStories.length} bookmarked stories</p>
-            </div>
+            <h2>Histoires enregistrées</h2>
           </div>
           {myStories.length > 0 ? (
             <div className="stories-catalog-grid">
@@ -412,11 +383,7 @@ export function LibraryPage({
               ))}
             </div>
           ) : (
-            <div className="settings-card">
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                No saved stories yet. Bookmark any written story to read later.
-              </p>
-            </div>
+            <p style={{ color: 'var(--text-muted)' }}>Aucune histoire enregistrée pour le moment.</p>
           )}
         </section>
       )}
@@ -424,13 +391,10 @@ export function LibraryPage({
       {tab === 'unlocked' && (
         <section>
           <div className="section-head">
-            <div>
-              <h2>Unlocked premium items</h2>
-              <p className="section-sub">Episodes and chapters permanently unlocked on your account</p>
-            </div>
+            <h2>Contenus débloqués</h2>
           </div>
           {unlockedIds.length > 0 ? (
-            <div className="settings-card">
+            <div className="episode-list">
               {dramas.flatMap((d) =>
                 d.episodes
                   .filter((e) => unlockedIds.includes(e.id))
@@ -443,9 +407,9 @@ export function LibraryPage({
                       <Clapperboard size={16} style={{ color: 'var(--gold)' }} />
                       <div className="episode-row-body">
                         <strong>
-                          {d.title} {d.titleAccent ?? ''} — Ep {e.number}: {e.title}
+                          {d.title} {d.titleAccent ?? ''} — Ép. {e.number} : {e.title}
                         </strong>
-                        <p>{e.duration} · Unlocked Episode</p>
+                        <p>{e.duration} · Épisode débloqué</p>
                       </div>
                       <ArrowRight size={15} />
                     </button>
@@ -463,9 +427,9 @@ export function LibraryPage({
                       <BookOpen size={16} style={{ color: 'var(--gold)' }} />
                       <div className="episode-row-body">
                         <strong>
-                          {s.title} — Ch {c.number}: {c.title}
+                          {s.title} — Ch. {c.number} : {c.title}
                         </strong>
-                        <p>{c.minutes} min read · Unlocked Chapter</p>
+                        <p>{c.minutes} min · Chapitre débloqué</p>
                       </div>
                       <ArrowRight size={15} />
                     </button>
@@ -473,10 +437,10 @@ export function LibraryPage({
               )}
             </div>
           ) : (
-            <div className="settings-card" style={{ textAlign: 'center', padding: 36 }}>
+            <div className="settings-card" style={{ textAlign: 'center', padding: 40 }}>
               <Bookmark size={24} style={{ color: 'var(--gold)', margin: '0 auto' }} />
               <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-                You haven’t unlocked individual premium items yet. Explore Dramas or subscribe to AUREA Pass.
+                Aucun épisode ou chapitre premium débloqué à l’unité pour le moment.
               </p>
             </div>
           )}
@@ -505,68 +469,67 @@ export function ProfilePage({
 }) {
   return (
     <main className="page-container">
-      {/* 10b. User Profile */}
       <section className="profile-hero">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <span className="avatar-circle lg" style={{ width: 64, height: 64, fontSize: 26 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+          <span className="avatar-circle lg" style={{ width: 66, height: 66, fontSize: 26 }}>
             A
           </span>
           <div>
-            <span className="eyebrow">AUREA MEMBER · DAKAR</span>
-            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, margin: '6px 0 4px' }}>Aminata Diop</h1>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-              aminata.diop@aurea.sn · Member since 2025
+            <span className="eyebrow">MEMBRE AUREA · DAKAR</span>
+            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 36, margin: '6px 0 4px' }}>Aminata Diop</h1>
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              aminata.diop@aurea.sn · Membre depuis 2025
             </p>
           </div>
         </div>
 
         <button className="btn btn-gold" onClick={() => go('premium')}>
-          <Sparkles size={15} /> {hasPass ? 'AUREA Pass Active' : 'Upgrade to AUREA Pass'}
+          <Sparkles size={15} /> {hasPass ? 'Pass AUREA Actif' : 'Passer au Pass AUREA'}
         </button>
       </section>
 
       <section className="stats-grid-3">
         <button className="stat-tile" onClick={() => go('premium')}>
           <span className="eyebrow">
-            <Coins size={12} /> CREDIT WALLET
+            <Coins size={12} /> PORTEFEUILLE
           </span>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 700, margin: '10px 0 4px' }}>
-            {fmt(coins)} <small style={{ fontSize: 14, color: 'var(--gold)' }}>Coins</small>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 600, margin: '12px 0 4px' }}>
+            {fmt(coins)} <small style={{ fontSize: 14, color: 'var(--gold)' }}>pièces</small>
           </div>
-          <small style={{ color: 'var(--text-muted)' }}>Top up via Wave or Orange Money →</small>
+          <small style={{ color: 'var(--text-muted)' }}>Recharger avec Wave ou Orange Money →</small>
         </button>
 
         <button className="stat-tile" onClick={() => go('library')}>
           <span className="eyebrow">
-            <Bookmark size={12} /> SAVED TITLES
+            <Bookmark size={12} /> MA LISTE
           </span>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 700, margin: '10px 0 4px' }}>
-            {savedCount} <small style={{ fontSize: 14, color: 'var(--gold)' }}>Dramas &amp; Stories</small>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 600, margin: '12px 0 4px' }}>
+            {savedCount} <small style={{ fontSize: 14, color: 'var(--gold)' }}>titres</small>
           </div>
-          <small style={{ color: 'var(--text-muted)' }}>Open My Library →</small>
+          <small style={{ color: 'var(--text-muted)' }}>Ouvrir ma bibliothèque →</small>
         </button>
 
         <button className="stat-tile" onClick={() => go('premium')}>
           <span className="eyebrow">
-            <ShieldCheck size={12} /> MEMBERSHIP
+            <ShieldCheck size={12} /> ABONNEMENT
           </span>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 700, margin: '10px 0 4px' }}>
-            {hasPass ? 'Pass' : 'Free'} <small style={{ fontSize: 14, color: 'var(--gold)' }}>{unlockedCount} unlocked</small>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 600, margin: '12px 0 4px' }}>
+            {hasPass ? 'Pass' : 'Libre'} <small style={{ fontSize: 14, color: 'var(--gold)' }}>{unlockedCount} débloqués</small>
           </div>
-          <small style={{ color: 'var(--text-muted)' }}>Manage subscription &amp; billing →</small>
+          <small style={{ color: 'var(--text-muted)' }}>Gérer mon abonnement →</small>
         </button>
       </section>
 
       <section className="settings-card">
         <div>
-          <span className="eyebrow">STREAMING &amp; READING PREFERENCES</span>
-          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 24, margin: '6px 0 0' }}>Playback &amp; Typography</h2>
+          <span className="eyebrow">PRÉFÉRENCES</span>
+          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 24, margin: '6px 0 0' }}>Lecture vidéo &amp; typographie</h2>
         </div>
 
         <div className="setting-row">
           <div>
-            <strong style={{ display: 'block', fontSize: 14 }}>Default Video Quality</strong>
-            <small style={{ color: 'var(--text-muted)' }}>Applied automatically when starting any drama</small>
+            <strong style={{ display: 'block', fontSize: 14 }}>Qualité vidéo par défaut</strong>
+            <small style={{ color: 'var(--text-muted)' }}>Appliquée automatiquement à chaque série</small>
           </div>
           <div className="chip-group">
             {videoQualities.map((q: VideoQuality) => (
@@ -583,34 +546,34 @@ export function ProfilePage({
 
         <div className="setting-row">
           <div>
-            <strong style={{ display: 'block', fontSize: 14 }}>Auto-Play Next Episode</strong>
-            <small style={{ color: 'var(--text-muted)' }}>Show instant next-episode recommendation overlay</small>
+            <strong style={{ display: 'block', fontSize: 14 }}>Enchaînement épisode suivant</strong>
+            <small style={{ color: 'var(--text-muted)' }}>Afficher la recommandation en fin d’épisode</small>
           </div>
           <button
             className={`chip-btn ${prefs.autoPlayNext ? 'active' : ''}`}
             onClick={() => onUpdatePrefs({ autoPlayNext: !prefs.autoPlayNext })}
           >
-            {prefs.autoPlayNext ? 'Enabled' : 'Disabled'}
+            {prefs.autoPlayNext ? 'Activé' : 'Désactivé'}
           </button>
         </div>
 
         <div className="setting-row">
           <div>
-            <strong style={{ display: 'block', fontSize: 14 }}>Reader Typography</strong>
-            <small style={{ color: 'var(--text-muted)' }}>Default typeface for serialized stories</small>
+            <strong style={{ display: 'block', fontSize: 14 }}>Typographie de lecture</strong>
+            <small style={{ color: 'var(--text-muted)' }}>Style par défaut pour les histoires</small>
           </div>
           <div className="chip-group">
             <button
               className={`chip-btn ${prefs.readerFont === 'serif' ? 'active' : ''}`}
               onClick={() => onUpdatePrefs({ readerFont: 'serif' })}
             >
-              Editorial Serif
+              Sérif littéraire
             </button>
             <button
               className={`chip-btn ${prefs.readerFont === 'sans' ? 'active' : ''}`}
               onClick={() => onUpdatePrefs({ readerFont: 'sans' })}
             >
-              Clean Sans
+              Sans-sérif épuré
             </button>
           </div>
         </div>

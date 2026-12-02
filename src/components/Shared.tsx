@@ -1,12 +1,15 @@
+import { useEffect, useState, type FormEvent } from 'react'
 import {
+  ArrowRight,
   Bookmark,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   Clapperboard,
   Coins,
   Crown,
-  Film,
+  Globe,
   Home,
   Layers,
   Library,
@@ -65,8 +68,17 @@ export function Header({
   onOpenSearch: () => void
   go: (path: string) => void
 }) {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <header className="topbar">
+    <header className={`topbar ${scrolled ? 'is-scrolled' : ''}`}>
       <a
         className="brand"
         href="#/"
@@ -74,51 +86,51 @@ export function Header({
           e.preventDefault()
           go('home')
         }}
-        aria-label="AUREA Home"
+        aria-label="Accueil AUREA"
       >
         <AureaLogo />
         <span>AUREA</span>
       </a>
 
-      <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+      <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Navigation principale">
         <button className={page === 'home' ? 'active' : ''} onClick={() => go('home')}>
-          Home
+          Accueil
         </button>
         <button
           className={page === 'dramas' || page === 'drama' || page === 'watch' ? 'active' : ''}
           onClick={() => go('dramas')}
         >
-          Dramas
+          Séries
         </button>
         <button
           className={page === 'stories' || page === 'story' || page === 'read' ? 'active' : ''}
           onClick={() => go('stories')}
         >
-          Stories
+          Histoires
         </button>
         <button className={page === 'premium' ? 'active' : ''} onClick={() => go('premium')}>
           Premium
         </button>
         <button className={page === 'library' ? 'active' : ''} onClick={() => go('library')}>
-          My Library
+          Ma bibliothèque
         </button>
       </nav>
 
       <div className="nav-actions">
-        <button className="icon-btn" aria-label="Search dramas and stories" onClick={onOpenSearch}>
+        <button className="icon-btn" aria-label="Rechercher une série ou une histoire" onClick={onOpenSearch}>
           <Search size={18} />
         </button>
 
-        <button className="wallet-pill" onClick={() => go('premium')} aria-label="Credit wallet and Premium">
+        <button className="wallet-pill" onClick={() => go('premium')} aria-label="Portefeuille et Pass Premium">
           <Coins size={14} />
           <span>{coins}</span>
-          {hasPass ? <span className="pass-tag">PASS</span> : <span className="wallet-word">Coins</span>}
+          {hasPass ? <span className="pass-tag">PASS</span> : <span className="wallet-word">pièces</span>}
         </button>
 
         <div className="profile-wrap">
           <button
             className="avatar-btn"
-            aria-label="User profile menu"
+            aria-label="Menu du profil utilisateur"
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen(!profileOpen)}
           >
@@ -132,17 +144,17 @@ export function Header({
                 <span className="avatar-circle lg">A</span>
                 <div>
                   <strong>Aminata Diop</strong>
-                  <small>{hasPass ? 'AUREA Pass Active' : `${coins} Coins · Free Tier`}</small>
+                  <small>{hasPass ? 'Pass AUREA Actif' : `${coins} pièces`}</small>
                 </div>
               </div>
               <button onClick={() => go('profile')}>
-                <User size={15} /> User Profile
+                <User size={15} /> Mon profil
               </button>
               <button onClick={() => go('library')}>
-                <Library size={15} /> My Library
+                <Library size={15} /> Ma bibliothèque
               </button>
               <button onClick={() => go('premium')}>
-                <Crown size={15} /> Premium & Wallet
+                <Crown size={15} /> Premium &amp; Portefeuille
               </button>
             </div>
           )}
@@ -150,7 +162,7 @@ export function Header({
 
         <button
           className="mobile-menu-btn"
-          aria-label="Toggle navigation menu"
+          aria-label="Ouvrir le menu"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -163,17 +175,23 @@ export function Header({
 export function DramaCard({
   drama,
   saved,
+  compact = false,
   onToggleSave,
   onOpen,
 }: {
   drama: Drama
   saved: boolean
+  compact?: boolean
   onToggleSave: () => void
   onOpen: () => void
 }) {
   return (
     <article className="drama-card">
-      <button className="drama-card-trigger" onClick={onOpen} aria-label={`Open ${drama.title} ${drama.titleAccent ?? ''}`}>
+      <button
+        className="drama-card-trigger"
+        onClick={onOpen}
+        aria-label={`Découvrir ${drama.title} ${drama.titleAccent ?? ''}`}
+      >
         <div className="drama-thumb">
           <img src={drama.image} alt={`${drama.title} ${drama.titleAccent ?? ''}`.trim()} loading="lazy" />
           <div className="drama-thumb-gradient" />
@@ -186,7 +204,7 @@ export function DramaCard({
           )}
 
           <span className="drama-ep-br">
-            <Layers size={11} /> {drama.episodes.length} EP
+            <Layers size={11} /> {drama.episodes.length} ÉP
           </span>
 
           <span className="drama-hover-play">
@@ -198,13 +216,7 @@ export function DramaCard({
           <h3>
             <DramaTitle drama={drama} />
           </h3>
-          <p>
-            <span>{drama.genre}</span>
-            <span>·</span>
-            <span className="star-inline">
-              <Star size={11} fill="currentColor" /> {drama.rating}
-            </span>
-          </p>
+          {!compact && <p>{drama.genre}</p>}
         </div>
       </button>
 
@@ -214,7 +226,7 @@ export function DramaCard({
           e.stopPropagation()
           onToggleSave()
         }}
-        aria-label={saved ? 'Remove from My Library' : 'Save to My Library'}
+        aria-label={saved ? 'Retirer de ma bibliothèque' : 'Ajouter à ma bibliothèque'}
       >
         <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
       </button>
@@ -223,29 +235,22 @@ export function DramaCard({
 }
 
 export function StoryShowcaseCard({ story, onOpen }: { story: Story; onOpen: () => void }) {
-  const freeCount = story.chapters.filter((c) => c.free).length
   return (
     <button className="story-card" onClick={onOpen}>
       <div
         className="story-cover-mini"
         style={{
-          backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(8,8,11,0.92)), url("${story.cover}")`,
+          backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(7,7,9,0.92)), url("${story.cover}")`,
         }}
       >
         <span>{story.title}</span>
       </div>
       <div className="story-card-copy">
-        <span className="tag">{story.badge || 'Serialized'}</span>
         <h3>{story.title}</h3>
-        <span className="author">by {story.author}</span>
-        <div className="stats">
-          <span>
-            {story.chapters.length} ch · {freeCount} free
-          </span>
-          <span style={{ color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-            Read <ChevronRight size={13} />
-          </span>
-        </div>
+        <span className="author">{story.author}</span>
+        <span className="read-cta">
+          Lire le récit <ChevronRight size={13} />
+        </span>
       </div>
     </button>
   )
@@ -257,7 +262,7 @@ export function StoryPosterCard({ story, onOpen }: { story: Story; onOpen: () =>
       <div
         className="story-poster-cover"
         style={{
-          backgroundImage: `linear-gradient(160deg, ${story.accent}b8, rgba(8,8,11,0.94)), url("${story.cover}")`,
+          backgroundImage: `linear-gradient(160deg, ${story.accent}b8, rgba(7,7,9,0.94)), url("${story.cover}")`,
         }}
       >
         {story.badge && (
@@ -274,7 +279,7 @@ export function StoryPosterCard({ story, onOpen }: { story: Story; onOpen: () =>
       <div className="story-poster-footer">
         <strong>{story.title}</strong>
         <small>
-          {story.genre} · {story.chapters.length} chapters
+          {story.author} · {story.chapters.length} chapitres
         </small>
       </div>
     </button>
@@ -283,24 +288,24 @@ export function StoryPosterCard({ story, onOpen }: { story: Story; onOpen: () =>
 
 export function MobileBottomNav({ page, go }: { page: Page; go: (p: string) => void }) {
   return (
-    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+    <nav className="mobile-bottom-nav" aria-label="Navigation mobile">
       <button className={page === 'home' ? 'active' : ''} onClick={() => go('home')}>
         <Home size={19} />
-        <span>Home</span>
+        <span>Accueil</span>
       </button>
       <button
         className={page === 'dramas' || page === 'drama' || page === 'watch' ? 'active' : ''}
         onClick={() => go('dramas')}
       >
         <Clapperboard size={19} />
-        <span>Dramas</span>
+        <span>Séries</span>
       </button>
       <button
         className={page === 'stories' || page === 'story' || page === 'read' ? 'active' : ''}
         onClick={() => go('stories')}
       >
         <BookOpen size={19} />
-        <span>Stories</span>
+        <span>Histoires</span>
       </button>
       <button className={page === 'premium' ? 'active' : ''} onClick={() => go('premium')}>
         <Sparkles size={19} />
@@ -308,61 +313,133 @@ export function MobileBottomNav({ page, go }: { page: Page; go: (p: string) => v
       </button>
       <button className={page === 'library' || page === 'profile' ? 'active' : ''} onClick={() => go('library')}>
         <Library size={19} />
-        <span>Library</span>
+        <span>Liste</span>
       </button>
     </nav>
   )
 }
 
-export function Footer({ go }: { go: (path: string) => void }) {
+export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?: (msg: string) => void }) {
+  const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
+
+  const handleDispatch = (e: FormEvent) => {
+    e.preventDefault()
+    if (!email.trim()) return
+    setSubscribed(true)
+    setEmail('')
+    onNotify?.('Inscription confirmée à la lettre AUREA')
+    window.setTimeout(() => setSubscribed(false), 3600)
+  }
+
   return (
     <footer className="site-footer">
-      <div className="footer-grid">
-        <div>
-          <div className="brand" style={{ marginBottom: 12 }}>
-            <AureaLogo />
-            <span>AUREA</span>
+      <div className="footer-inner">
+        <div className="footer-top-band">
+          <div>
+            <div className="brand">
+              <AureaLogo />
+              <span>AUREA</span>
+            </div>
+            <p className="footer-manifesto">
+              Des récits africains, filmés avec la <em>plus haute exigence du cinéma.</em>
+            </p>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', maxWidth: 320, lineHeight: 1.65 }}>
-            A prestige African entertainment house pairing cinematic video dramas with serialized fiction—built in Dakar
-            with seamless Wave &amp; Orange Money access.
-          </p>
+
+          <div className="footer-dispatch">
+            <label htmlFor="aurea-dispatch-email">Avant-premières</label>
+            <p>Recevez chaque vendredi nos nouvelles séries et chapitres inédits.</p>
+            <form className="footer-newsletter-bar" onSubmit={handleDispatch}>
+              <input
+                id="aurea-dispatch-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="vous@domaine.com"
+                aria-label="Adresse e-mail pour les avant-premières AUREA"
+              />
+              <button type="submit" aria-label="S’inscrire">
+                {subscribed ? <Check size={16} /> : <ArrowRight size={16} />}
+              </button>
+            </form>
+          </div>
         </div>
-        <div className="footer-col">
-          <h4>Watch &amp; Read</h4>
-          <button onClick={() => go('dramas')}>All Video Dramas</button>
-          <button onClick={() => go('stories')}>Serialized Stories</button>
-          <button onClick={() => go('drama/house-of-silk')}>House of Silk</button>
-          <button onClick={() => go('story/the-silk-heirloom')}>The Silk Heirloom</button>
+
+        <div className="footer-columns">
+          <div className="footer-col">
+            <h4>Regarder</h4>
+            <button onClick={() => go('dramas')}>Toutes les séries</button>
+            <button onClick={() => go('drama/house-of-silk')}>La Maison de Soie</button>
+            <button onClick={() => go('drama/blood-and-gold')}>Sang &amp; Or</button>
+            <button onClick={() => go('drama/midnight-in-dakar')}>Minuit à Dakar</button>
+          </div>
+
+          <div className="footer-col">
+            <h4>Lire</h4>
+            <button onClick={() => go('stories')}>Histoires en feuilleton</button>
+            <button onClick={() => go('story/the-silk-heirloom')}>L’Héritage de Soie</button>
+            <button onClick={() => go('story/under-the-dakar-sun')}>Sous le Soleil de Dakar</button>
+            <button onClick={() => go('story/letters-from-plateau')}>Lettres du Plateau</button>
+          </div>
+
+          <div className="footer-col">
+            <h4>Abonnement</h4>
+            <button onClick={() => go('premium')}>Pass AUREA</button>
+            <button onClick={() => go('premium')}>Portefeuille de pièces</button>
+            <button onClick={() => go('premium')}>Wave &amp; Orange Money</button>
+            <button onClick={() => go('library')}>Ma bibliothèque</button>
+          </div>
+
+          <div className="footer-col">
+            <h4>Maison</h4>
+            <button onClick={() => go('profile')}>Mon profil</button>
+            <button onClick={() => onNotify?.('Studios AUREA · Almadies, Dakar')}>Studio Dakar</button>
+            <button onClick={() => onNotify?.('Appels à projets ouverts chaque trimestre')}>Créateurs &amp; Auteurs</button>
+            <button onClick={() => onNotify?.('Service membres · care@aurea.sn')}>Assistance membres</button>
+          </div>
         </div>
-        <div className="footer-col">
-          <h4>Membership</h4>
-          <button onClick={() => go('premium')}>AUREA Pass</button>
-          <button onClick={() => go('premium')}>Credit Wallet</button>
-          <button onClick={() => go('premium')}>Wave &amp; Orange Money</button>
+
+        <div className="footer-bottom">
+          <div className="footer-meta-group">
+            <span>© 2026 AUREA Studios</span>
+            <span>·</span>
+            <span>Dakar, Sénégal</span>
+            <span>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Globe size={12} /> FR · XOF (FCFA)
+            </span>
+          </div>
+
+          <div className="footer-meta-group">
+            <span className="provider-chip">
+              <i className="provider-dot wave" /> Wave
+            </span>
+            <span className="provider-chip">
+              <i className="provider-dot orange" /> Orange Money
+            </span>
+
+            <div className="footer-socials" aria-label="Réseaux sociaux">
+              <button aria-label="Instagram" onClick={() => onNotify?.('Suivez @aurea.studios sur Instagram')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                  <rect x="2" y="2" width="20" height="20" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+              <button aria-label="X" onClick={() => onNotify?.('Suivez @aureastudios sur X')}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25h6.83l4.713 6.231 5.447-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
+                </svg>
+              </button>
+              <button aria-label="YouTube" onClick={() => onNotify?.('Bandes-annonces AUREA sur YouTube')}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="footer-col">
-          <h4>Account</h4>
-          <button onClick={() => go('library')}>My Library</button>
-          <button onClick={() => go('profile')}>User Profile</button>
-          <button onClick={() => go('profile')}>Playback Quality</button>
-        </div>
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 12,
-          paddingTop: 20,
-          fontSize: 12,
-          color: 'var(--text-muted)',
-        }}
-      >
-        <span>© 2026 AUREA Studios · Dakar</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <Film size={13} style={{ color: 'var(--gold)' }} /> 75% Prestige Video Dramas · 25% Serialized Stories
-        </span>
       </div>
     </footer>
   )

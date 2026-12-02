@@ -42,7 +42,7 @@ const parseRoute = (): RouteState => {
   return { page: 'home' }
 }
 
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n)
+const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>(parseRoute)
@@ -76,13 +76,13 @@ export default function App() {
     })
   )
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
-    readStore('aurea-transactions', [
+    readStore('aurea-transactions-fr', [
       {
         id: 'tx-welcome',
-        title: 'Welcome Credit Bonus',
-        detail: 'AUREA Member Gift',
-        date: 'Today',
-        amountLabel: '+20 Coins',
+        title: 'Bonus de bienvenue',
+        detail: 'Crédit offert AUREA',
+        date: 'Aujourd’hui',
+        amountLabel: '+20 pièces',
         kind: 'credit',
         provider: 'wallet',
       },
@@ -141,7 +141,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem('aurea-watch-progress', JSON.stringify(watchProgress)) }, [watchProgress])
   useEffect(() => { localStorage.setItem('aurea-ep-progress', JSON.stringify(episodeProgressMap)) }, [episodeProgressMap])
   useEffect(() => { localStorage.setItem('aurea-read-progress', JSON.stringify(readProgress)) }, [readProgress])
-  useEffect(() => { localStorage.setItem('aurea-transactions', JSON.stringify(transactions)) }, [transactions])
+  useEffect(() => { localStorage.setItem('aurea-transactions-fr', JSON.stringify(transactions)) }, [transactions])
   useEffect(() => { localStorage.setItem('aurea-prefs', JSON.stringify(prefs)) }, [prefs])
 
   useEffect(() => {
@@ -159,13 +159,13 @@ export default function App() {
   const toggleSaveDrama = (id: string) => {
     const exists = savedDramas.includes(id)
     setSavedDramas((prev) => (exists ? prev.filter((x) => x !== id) : [...prev, id]))
-    setToast(exists ? 'Removed from My Library' : 'Saved to My Library')
+    setToast(exists ? 'Retirée de votre bibliothèque' : 'Ajoutée à votre bibliothèque')
   }
 
   const toggleSaveStory = (id: string) => {
     const exists = savedStories.includes(id)
     setSavedStories((prev) => (exists ? prev.filter((x) => x !== id) : [...prev, id]))
-    setToast(exists ? 'Story removed from My Library' : 'Story saved to My Library')
+    setToast(exists ? 'Histoire retirée de votre liste' : 'Histoire enregistrée dans votre liste')
   }
 
   const handleSelectEpisode = (drama: Drama, episode: Episode = drama.episodes[0]) => {
@@ -208,20 +208,20 @@ export default function App() {
     setTransactions((prev) => [
       {
         id: `tx-${Date.now()}`,
-        title: target.kind === 'episode' ? 'Episode Unlocked' : 'Chapter Unlocked',
+        title: target.kind === 'episode' ? 'Épisode débloqué' : 'Chapitre débloqué',
         detail:
           target.kind === 'episode'
-            ? `${target.drama.title} ${target.drama.titleAccent ?? ''} · Ep ${target.episode.number}`
-            : `${target.story.title} · Ch ${target.chapter.number}`,
-        date: 'Just now',
-        amountLabel: `−${price} Coins`,
+            ? `${target.drama.title} ${target.drama.titleAccent ?? ''} · Ép. ${target.episode.number}`
+            : `${target.story.title} · Ch. ${target.chapter.number}`,
+        date: 'À l’instant',
+        amountLabel: `−${price} pièces`,
         kind: 'debit',
         provider: 'wallet',
       },
       ...prev,
     ])
     setUnlockTarget(null)
-    setToast('Unlocked! Enjoy streaming.')
+    setToast('Débloqué ! Bonne séance.')
 
     if (target.kind === 'episode') {
       go(`watch/${target.drama.id}/${target.episode.id}`)
@@ -238,16 +238,16 @@ export default function App() {
       setTransactions((prev) => [
         {
           id: `tx-${Date.now()}`,
-          title: `${gained} AUREA Coins Top-Up`,
+          title: `Recharge ${gained} pièces`,
           detail: `${providerLabel} (${phone}) · ${fmt(intent.pack.price)} FCFA`,
-          date: 'Just now',
-          amountLabel: `+${gained} Coins`,
+          date: 'À l’instant',
+          amountLabel: `+${gained} pièces`,
           kind: 'credit',
           provider,
         },
         ...prev,
       ])
-      setToast(`${gained} Coins added via ${providerLabel}`)
+      setToast(`${gained} pièces créditées via ${providerLabel}`)
     } else {
       setHasPass(true)
       setTransactions((prev) => [
@@ -255,14 +255,14 @@ export default function App() {
           id: `tx-${Date.now()}`,
           title: intent.plan.name,
           detail: `${providerLabel} (${phone}) · ${fmt(intent.plan.price)} FCFA`,
-          date: 'Just now',
-          amountLabel: 'Pass Active',
+          date: 'À l’instant',
+          amountLabel: 'Pass Actif',
           kind: 'subscription',
           provider,
         },
         ...prev,
       ])
-      setToast(`Welcome to AUREA Pass via ${providerLabel}!`)
+      setToast(`Bienvenue sur le Pass AUREA via ${providerLabel} !`)
     }
 
     setCheckoutIntent(null)
@@ -421,7 +421,7 @@ export default function App() {
         />
       )}
 
-      {route.page !== 'watch' && route.page !== 'read' && <Footer go={go} />}
+      {route.page !== 'watch' && route.page !== 'read' && <Footer go={go} onNotify={setToast} />}
       <MobileBottomNav page={route.page} go={go} />
 
       <SearchModal
@@ -449,7 +449,7 @@ export default function App() {
           const target = unlockTarget
           setPendingUnlockAfterCheckout(target)
           setUnlockTarget(null)
-          setCheckoutIntent({ kind: 'pack', pack: { id: 'pack-popular', coins: 75, price: 1000, label: 'Most Popular', popular: true } })
+          setCheckoutIntent({ kind: 'pack', pack: { id: 'pack-popular', coins: 75, price: 1000, label: 'Populaire', popular: true } })
         }}
         onChooseMonthlyPass={() => {
           const target = unlockTarget
@@ -459,10 +459,10 @@ export default function App() {
             kind: 'subscription',
             plan: {
               id: 'monthly',
-              name: 'AUREA Pass Monthly',
+              name: 'Pass AUREA Mensuel',
               price: 3500,
-              period: 'month',
-              badge: 'RECOMMENDED',
+              period: 'mois',
+              badge: 'RECOMMANDÉ',
               perks: [],
             },
           })
@@ -485,7 +485,7 @@ export default function App() {
           <button
             onClick={() => setToast('')}
             style={{ background: 'none', border: 0, padding: 0, display: 'grid', color: 'var(--text-muted)' }}
-            aria-label="Dismiss notification"
+            aria-label="Fermer la notification"
           >
             <X size={15} />
           </button>

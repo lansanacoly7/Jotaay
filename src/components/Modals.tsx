@@ -20,7 +20,7 @@ import { dramas, stories, subscriptionPlans, type Drama, type Story } from '../d
 import type { CheckoutIntent, PaymentProvider, UnlockTarget } from '../types'
 import { DramaTitle } from './Shared'
 
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n)
+const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
 export function UnlockModal({
   target,
@@ -46,25 +46,25 @@ export function UnlockModal({
     ? `${target.drama.title} ${target.drama.titleAccent ?? ''}`.trim()
     : target.story.title
   const itemLabel = isEpisode
-    ? `Episode ${target.episode.number} · ${target.episode.title}`
-    : `Chapter ${target.chapter.number} · ${target.chapter.title}`
+    ? `Épisode ${target.episode.number} · ${target.episode.title}`
+    : `Chapitre ${target.chapter.number} · ${target.chapter.title}`
   const thumb = isEpisode ? target.episode.image : target.story.banner
   const monthlyPlan = subscriptionPlans[0]
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Unlock premium content">
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Débloquer le contenu">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close modal">
+        <button className="modal-close" onClick={onClose} aria-label="Fermer">
           <X size={17} />
         </button>
 
         <span className="eyebrow">
-          <LockKeyhole size={12} /> PREMIUM {isEpisode ? 'EPISODE' : 'CHAPTER'}
+          <LockKeyhole size={12} /> {isEpisode ? 'ÉPISODE PREMIUM' : 'CHAPITRE PREMIUM'}
         </span>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '10px 0 6px' }}>
-          Continue <em>{title}</em>
+        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '12px 0 6px' }}>
+          Poursuivre <em>{title}</em>
         </h2>
-        <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--text-secondary)' }}>{itemLabel}</p>
+        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'var(--text-secondary)' }}>{itemLabel}</p>
 
         <div
           style={{
@@ -73,9 +73,9 @@ export function UnlockModal({
             alignItems: 'center',
             padding: 12,
             borderRadius: 'var(--radius)',
-            background: 'var(--surface)',
+            background: 'rgba(255,255,255,0.03)',
             border: '1px solid var(--border)',
-            marginBottom: 20,
+            marginBottom: 22,
           }}
         >
           <img
@@ -84,69 +84,69 @@ export function UnlockModal({
             style={{ width: 92, height: 56, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
           />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 12, color: 'var(--gold)', fontWeight: 700 }}>
-              {isEpisode ? `${target.episode.duration} · HD Stream` : `${target.chapter.minutes} min read`}
+            <div style={{ fontSize: 12, color: 'var(--gold)', fontWeight: 600 }}>
+              {isEpisode ? `${target.episode.duration} · Streaming HD` : `${target.chapter.minutes} min de lecture`}
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 3 }}>
-              Instant permanent unlock in your AUREA library.
+              Déblocage définitif dans votre bibliothèque.
             </div>
           </div>
         </div>
 
         <div
           style={{
-            padding: 16,
+            padding: 18,
             borderRadius: 'var(--radius)',
-            background: '#17161e',
+            background: '#16151d',
             border: '1px solid var(--gold-border)',
-            marginBottom: 12,
+            marginBottom: 14,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div>
               <strong style={{ display: 'block', fontSize: 14.5 }}>
-                Unlock this {isEpisode ? 'episode' : 'chapter'}
+                Débloquer cet {isEpisode ? 'épisode' : 'chapitre'}
               </strong>
               <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Wallet balance: <b style={{ color: 'var(--gold-bright)' }}>{coins} Coins</b>
+                Votre solde : <b style={{ color: 'var(--gold-bright)' }}>{coins} pièces</b>
               </small>
             </div>
             <span className="pill-badge gold" style={{ fontSize: 12 }}>
-              <Coins size={12} /> {price} Coins
+              <Coins size={12} /> {price} pièces
             </span>
           </div>
 
           {enoughCoins ? (
             <button className="btn btn-gold" style={{ width: '100%' }} onClick={() => onUnlockWithCoins(target)}>
-              <Coins size={16} /> Unlock Now · {price} Coins
+              <Coins size={16} /> Débloquer maintenant · {price} pièces
             </button>
           ) : (
             <button className="btn btn-gold" style={{ width: '100%' }} onClick={onOpenTopUp}>
-              Top Up Coins via Wave / Orange Money <ArrowRight size={15} />
+              Recharger via Wave / Orange Money <ArrowRight size={15} />
             </button>
           )}
         </div>
 
         <div
           style={{
-            padding: 16,
+            padding: 18,
             borderRadius: 'var(--radius)',
-            background: 'var(--surface)',
+            background: 'rgba(255,255,255,0.02)',
             border: '1px solid var(--border)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
               <span className="eyebrow" style={{ fontSize: 9.5 }}>
-                <Crown size={11} /> UNLIMITED ACCESS
+                <Crown size={11} /> ACCÈS ILLIMITÉ
               </span>
               <strong style={{ display: 'block', fontSize: 14.5, marginTop: 4 }}>{monthlyPlan.name}</strong>
               <small style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                All dramas &amp; stories unlocked · {fmt(monthlyPlan.price)} FCFA/mo
+                Tout le catalogue débloqué · {fmt(monthlyPlan.price)} FCFA/mois
               </small>
             </div>
             <button className="btn btn-outline-gold btn-sm" onClick={onChooseMonthlyPass}>
-              Subscribe
+              S’abonner
             </button>
           </div>
         </div>
@@ -179,7 +179,7 @@ export function CheckoutModal({
   const amount = intent.kind === 'pack' ? intent.pack.price : intent.plan.price
   const label =
     intent.kind === 'pack'
-      ? `${intent.pack.coins} AUREA Coins (${intent.pack.label})`
+      ? `${intent.pack.coins} pièces AUREA (${intent.pack.label})`
       : `${intent.plan.name} (${intent.plan.period})`
 
   const handleConfirm = () => {
@@ -195,17 +195,17 @@ export function CheckoutModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Mobile money checkout">
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Paiement Mobile Money">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close payment modal">
+        <button className="modal-close" onClick={onClose} aria-label="Fermer">
           <X size={17} />
         </button>
 
         <span className="eyebrow">
-          <ShieldCheck size={12} /> INSTANT MOBILE CHECKOUT
+          <ShieldCheck size={12} /> PAIEMENT MOBILE INSTANTANÉ
         </span>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '10px 0 6px' }}>
-          Complete your <em>payment</em>
+        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '12px 0 6px' }}>
+          Finaliser votre <em>règlement</em>
         </h2>
         <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--text-secondary)' }}>{label}</p>
 
@@ -218,7 +218,7 @@ export function CheckoutModal({
             <span className="provider-logo wave">W</span>
             <div>
               <strong style={{ display: 'block', fontSize: 13.5 }}>Wave</strong>
-              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>Instant app approval</small>
+              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>Validation instantanée</small>
             </div>
           </button>
 
@@ -230,14 +230,14 @@ export function CheckoutModal({
             <span className="provider-logo orange">OM</span>
             <div>
               <strong style={{ display: 'block', fontSize: 13.5 }}>Orange Money</strong>
-              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>#144# or Max it push</small>
+              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>Confirmation #144# / Max it</small>
             </div>
           </button>
         </div>
 
         <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 7 }}>
           <Smartphone size={13} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          Mobile Money Phone Number
+          Numéro Mobile Money
         </label>
         <input
           className="phone-field"
@@ -252,13 +252,13 @@ export function CheckoutModal({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '14px 0',
-            marginTop: 16,
+            padding: '16px 0',
+            marginTop: 18,
             borderTop: '1px solid var(--border)',
             borderBottom: '1px solid var(--border)',
           }}
         >
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Total due</span>
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Total à régler</span>
           <strong style={{ fontFamily: 'var(--serif)', fontSize: 24, color: 'var(--gold-bright)' }}>
             {fmt(amount)} <small style={{ fontFamily: 'var(--sans)', fontSize: 12 }}>FCFA</small>
           </strong>
@@ -266,25 +266,25 @@ export function CheckoutModal({
 
         <button
           className="btn btn-gold"
-          style={{ width: '100%', marginTop: 18 }}
+          style={{ width: '100%', marginTop: 20 }}
           disabled={processing || done || !phone.trim()}
           onClick={handleConfirm}
         >
           {done ? (
             <>
-              <Check size={16} /> Payment Confirmed
+              <Check size={16} /> Paiement confirmé
             </>
           ) : processing ? (
-            <>Sending {provider === 'wave' ? 'Wave' : 'Orange Money'} prompt…</>
+            <>Envoi de la demande {provider === 'wave' ? 'Wave' : 'Orange Money'}…</>
           ) : (
             <>
-              Pay {fmt(amount)} FCFA with {provider === 'wave' ? 'Wave' : 'Orange Money'}
+              Payer {fmt(amount)} FCFA avec {provider === 'wave' ? 'Wave' : 'Orange Money'}
             </>
           )}
         </button>
 
-        <p style={{ margin: '12px 0 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
-          Interactive checkout preview · simulated confirmation, no real charge made.
+        <p style={{ margin: '14px 0 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
+          Aperçu interactif · simulation sans débit réel.
         </p>
       </div>
     </div>
@@ -320,7 +320,7 @@ export function TrailerModal({
   if (!drama) return null
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Official trailer">
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Bande-annonce officielle">
       <div className="modal-card wide" style={{ padding: 0, overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
         <div
           style={{
@@ -338,9 +338,9 @@ export function TrailerModal({
 
           <div className="player-hud-top">
             <span className="pill-badge gold">
-              <Sparkles size={11} /> OFFICIAL TRAILER · {drama.trailerDuration}
+              <Sparkles size={11} /> BANDE-ANNONCE · {drama.trailerDuration}
             </span>
-            <button className="modal-close" style={{ position: 'static' }} onClick={onClose} aria-label="Close trailer">
+            <button className="modal-close" style={{ position: 'static' }} onClick={onClose} aria-label="Fermer">
               <X size={16} />
             </button>
           </div>
@@ -348,12 +348,12 @@ export function TrailerModal({
           <button
             className="player-center-btn"
             onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? 'Pause trailer' : 'Play trailer'}
+            aria-label={playing ? 'Mettre en pause' : 'Lire'}
           >
             {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
           </button>
 
-          <div className="player-cue-caption">“{drama.trailerTagline}”</div>
+          <div className="player-cue-caption">« {drama.trailerTagline} »</div>
 
           <div className="player-controls">
             <div
@@ -367,18 +367,18 @@ export function TrailerModal({
             </div>
             <div className="player-controls-row">
               <div className="player-ctrl-group">
-                <button className="player-icon-btn" onClick={() => setPlaying((p) => !p)} aria-label="Play or pause">
+                <button className="player-icon-btn" onClick={() => setPlaying((p) => !p)} aria-label="Lecture / Pause">
                   {playing ? <Pause size={15} /> : <Play size={15} />}
                 </button>
-                <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Mute">
+                <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Son">
                   {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </button>
                 <span className="player-time">
-                  <DramaTitle drama={drama} /> · Trailer
+                  <DramaTitle drama={drama} /> · Bande-annonce
                 </span>
               </div>
               <button className="btn btn-gold btn-sm" onClick={() => onWatchEpisodeOne(drama)}>
-                <Play size={13} fill="currentColor" /> Watch Episode 1
+                <Play size={13} fill="currentColor" /> Regarder l’épisode 1
               </button>
             </div>
           </div>
@@ -417,7 +417,7 @@ export function SearchModal({
   if (!open) return null
 
   return (
-    <div className="search-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Search AUREA">
+    <div className="search-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Rechercher sur AUREA">
       <div className="search-panel" onClick={(e) => e.stopPropagation()}>
         <div className="search-input-bar">
           <Search size={19} style={{ color: 'var(--gold)' }} />
@@ -425,30 +425,30 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search video dramas, serialized stories, actors, genres…"
+            placeholder="Rechercher une série, une histoire, un acteur ou un genre…"
           />
-          <button className="icon-btn" onClick={onClose} aria-label="Close search">
+          <button className="icon-btn" onClick={onClose} aria-label="Fermer la recherche">
             <X size={18} />
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, padding: '12px 20px 0' }}>
+        <div style={{ display: 'flex', gap: 8, padding: '14px 22px 0' }}>
           {(['all', 'dramas', 'stories'] as const).map((tab) => (
             <button
               key={tab}
               className={`chip-btn ${scope === tab ? 'active' : ''}`}
               onClick={() => setScope(tab)}
             >
-              {tab === 'all' ? 'All Results' : tab === 'dramas' ? 'Dramas (75%)' : 'Stories (25%)'}
+              {tab === 'all' ? 'Tout' : tab === 'dramas' ? 'Séries' : 'Histoires'}
             </button>
           ))}
         </div>
 
         <div className="search-results-body">
           {scope !== 'stories' && matchedDramas.length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <span className="eyebrow" style={{ marginBottom: 8 }}>
-                VIDEO DRAMAS ({matchedDramas.length})
+            <div style={{ marginBottom: 18 }}>
+              <span className="eyebrow" style={{ marginBottom: 10 }}>
+                SÉRIES ({matchedDramas.length})
               </span>
               {matchedDramas.slice(0, 5).map((d) => (
                 <button
@@ -465,10 +465,10 @@ export function SearchModal({
                       <DramaTitle drama={d} />
                     </strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      {d.genre} · {d.episodes.length} episodes
+                      {d.genre} · {d.episodes.length} épisodes
                     </small>
                   </div>
-                  <span className="pill-badge gold">Drama</span>
+                  <span className="pill-badge gold">Série</span>
                 </button>
               ))}
             </div>
@@ -476,8 +476,8 @@ export function SearchModal({
 
           {scope !== 'dramas' && matchedStories.length > 0 && (
             <div>
-              <span className="eyebrow" style={{ marginBottom: 8 }}>
-                WRITTEN STORIES ({matchedStories.length})
+              <span className="eyebrow" style={{ marginBottom: 10 }}>
+                HISTOIRES ({matchedStories.length})
               </span>
               {matchedStories.slice(0, 4).map((s) => (
                 <button
@@ -492,11 +492,11 @@ export function SearchModal({
                   <div style={{ flex: 1 }}>
                     <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 16 }}>{s.title}</strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      by {s.author} · {s.chapters.length} chapters
+                      par {s.author} · {s.chapters.length} chapitres
                     </small>
                   </div>
                   <span className="pill-badge">
-                    <BookOpen size={10} /> Story
+                    <BookOpen size={10} /> Histoire
                   </span>
                 </button>
               ))}
@@ -504,8 +504,8 @@ export function SearchModal({
           )}
 
           {matchedDramas.length === 0 && matchedStories.length === 0 && (
-            <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '26px 0' }}>
-              No dramas or stories matched “{query}”.
+            <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '28px 0' }}>
+              Aucun résultat pour « {query} ».
             </p>
           )}
         </div>

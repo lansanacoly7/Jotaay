@@ -47,17 +47,16 @@ export function StoryDetailPage({
 
   return (
     <main>
-      {/* 8. Written Story Detail Page */}
       <section className="story-detail-hero" style={{ backgroundImage: `url("${story.banner}")` }}>
         <button className="back-btn" onClick={() => go('stories')}>
-          <ArrowLeft size={15} /> Back to Stories
+          <ArrowLeft size={15} /> Histoires
         </button>
 
         <div className="story-detail-grid">
           <div
             className="story-detail-cover"
             style={{
-              backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(8,8,11,0.94)), url("${story.cover}")`,
+              backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(7,7,9,0.94)), url("${story.cover}")`,
             }}
           >
             <div className="story-poster-title">{story.title}</div>
@@ -66,12 +65,12 @@ export function StoryDetailPage({
 
           <div style={{ flex: 1, minWidth: 0 }}>
             <span className="eyebrow eyebrow-rule">
-              {story.exclusive ? 'AUREA ORIGINAL FICTION' : 'SERIALIZED STORY'}
+              {story.exclusive ? 'CRÉATION LITTÉRAIRE AUREA' : 'FEUILLETON'}
             </span>
-            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(34px, 4.4vw, 54px)', margin: '10px 0 8px' }}>
+            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(36px, 4.4vw, 56px)', margin: '12px 0 8px' }}>
               {story.title}
             </h1>
-            <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--gold-bright)' }}>by {story.author}</p>
+            <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--gold-bright)' }}>par {story.author}</p>
 
             <div className="hero-meta">
               <span style={{ color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -80,9 +79,9 @@ export function StoryDetailPage({
               <span className="dot">·</span>
               <span>{story.genre}</span>
               <span className="dot">·</span>
-              <span>{story.reads} reads</span>
+              <span>{story.reads} lectures</span>
               <span className="dot">·</span>
-              <span>{story.chapters.length} chapters</span>
+              <span>{story.chapters.length} chapitres</span>
             </div>
 
             <p className="hero-desc">{story.synopsis}</p>
@@ -93,7 +92,7 @@ export function StoryDetailPage({
                 onClick={() => onSelectChapter(story, resumeCh || story.chapters[0])}
               >
                 <BookOpen size={15} />
-                {resumeCh ? `Continue Chapter ${resumeCh.number}` : 'Start Free Chapter 1'}
+                {resumeCh ? `Reprendre au chapitre ${resumeCh.number}` : 'Lire le chapitre 1 (gratuit)'}
               </button>
 
               <button
@@ -102,12 +101,12 @@ export function StoryDetailPage({
                 onClick={() => onToggleSaveStory(story.id)}
               >
                 <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />
-                {saved ? 'Saved' : 'Save Story'}
+                {saved ? 'Enregistrée' : 'Ma liste'}
               </button>
 
               {story.dramaId && (
                 <button className="btn btn-outline-gold" onClick={() => go(`drama/${story.dramaId}`)}>
-                  <Clapperboard size={15} /> Watch Companion Drama
+                  <Clapperboard size={15} /> Voir la série liée
                 </button>
               )}
             </div>
@@ -119,10 +118,10 @@ export function StoryDetailPage({
         <section>
           <div className="episode-selector-head">
             <div>
-              <span className="eyebrow">TABLE OF CONTENTS</span>
-              <h2>Chapters</h2>
+              <span className="eyebrow">SOMMAIRE</span>
+              <h2>Chapitres</h2>
             </div>
-            <span className="pill-badge free">Free preview included on all locked chapters</span>
+            <span className="pill-badge free">Extrait gratuit sur tous les chapitres premium</span>
           </div>
 
           <div className="episode-list">
@@ -136,17 +135,17 @@ export function StoryDetailPage({
                     <p>{ch.previewLine}</p>
                   </div>
                   <div className="episode-row-meta">
-                    <span className="episode-duration">{ch.minutes} min read</span>
+                    <span className="episode-duration">{ch.minutes} min</span>
                     {ch.free ? (
-                      <span className="pill-badge free">FREE</span>
+                      <span className="pill-badge free">GRATUIT</span>
                     ) : unlocked ? (
                       <span className="pill-badge gold">
                         {hasPass ? <Crown size={11} /> : <Check size={11} />}
-                        {hasPass ? 'PASS' : 'UNLOCKED'}
+                        {hasPass ? 'PASS' : 'DÉBLOQUÉ'}
                       </span>
                     ) : (
                       <span className="pill-badge gold">
-                        <LockKeyhole size={11} /> {ch.price} Coins
+                        <LockKeyhole size={11} /> {ch.price} pièces
                       </span>
                     )}
                     <ArrowRight size={15} style={{ color: 'var(--text-muted)' }} />
@@ -159,10 +158,7 @@ export function StoryDetailPage({
 
         <section>
           <div className="section-head">
-            <div>
-              <h2>More serialized stories</h2>
-              <p className="section-sub">Curated literary fiction from West Africa</p>
-            </div>
+            <h2>Autres histoires à lire</h2>
           </div>
           <div className="stories-catalog-grid">
             {stories
@@ -226,7 +222,6 @@ export function ReaderPage({
 
   return (
     <main className={`reader-shell theme-${prefs.readerTheme}`}>
-      {/* 9. Reading Interface */}
       <div className="reader-progress-bar">
         <i style={{ width: `${scrollPct}%` }} />
       </div>
@@ -240,14 +235,14 @@ export function ReaderPage({
           <button
             className="reader-ctrl-pill"
             onClick={() => onUpdatePrefs({ readerSize: Math.max(16, prefs.readerSize - 1) })}
-            aria-label="Decrease text size"
+            aria-label="Réduire la taille du texte"
           >
             A−
           </button>
           <button
             className="reader-ctrl-pill"
             onClick={() => onUpdatePrefs({ readerSize: Math.min(25, prefs.readerSize + 1) })}
-            aria-label="Increase text size"
+            aria-label="Agrandir la taille du texte"
           >
             A+
           </button>
@@ -257,7 +252,7 @@ export function ReaderPage({
               onUpdatePrefs({ readerFont: prefs.readerFont === 'serif' ? 'sans' : 'serif' })
             }
           >
-            <Type size={13} /> {prefs.readerFont === 'serif' ? 'Serif' : 'Sans'}
+            <Type size={13} /> {prefs.readerFont === 'serif' ? 'Sérif' : 'Sans'}
           </button>
           <button
             className="reader-ctrl-pill"
@@ -268,10 +263,10 @@ export function ReaderPage({
             }}
           >
             {prefs.readerTheme === 'obsidian'
-              ? 'Obsidian'
+              ? 'Obsidienne'
               : prefs.readerTheme === 'charcoal'
-                ? 'Charcoal'
-                : 'Sepia'}
+                ? 'Anthracite'
+                : 'Sépia'}
           </button>
         </div>
       </div>
@@ -280,11 +275,11 @@ export function ReaderPage({
         <article className="reader-article">
           <header className="reader-article-head">
             <span className="eyebrow">
-              {story.title} · CHAPTER {chapter.number}
+              {story.title} · CHAPITRE {chapter.number}
             </span>
             <h1>{chapter.title}</h1>
             <small style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              by {story.author} · {chapter.minutes} min read · {scrollPct}% read
+              par {story.author} · {chapter.minutes} min de lecture · {scrollPct} %
             </small>
           </header>
 
@@ -298,7 +293,7 @@ export function ReaderPage({
                   {paragraph}
                 </p>
               ))}
-              <div style={{ textAlign: 'center', color: 'var(--gold)', margin: '28px 0 12px', letterSpacing: '0.4em' }}>
+              <div style={{ textAlign: 'center', color: 'var(--gold)', margin: '32px 0 12px', letterSpacing: '0.4em' }}>
                 ✦ ✦ ✦
               </div>
             </div>
@@ -314,15 +309,15 @@ export function ReaderPage({
 
               <div className="chapter-paywall-card">
                 <span className="eyebrow">
-                  <LockKeyhole size={12} /> FREE PREVIEW ENDED
+                  <LockKeyhole size={12} /> FIN DE L’APERÇU GRATUIT
                 </span>
-                <h2>Unlock Chapter {chapter.number}</h2>
+                <h2>Débloquer le chapitre {chapter.number}</h2>
                 <p>
-                  Continue reading <em>{story.title}</em> instantly with {chapter.price} Coins or unlock the entire
-                  library with AUREA Pass.
+                  Poursuivez la lecture de <em>{story.title}</em> immédiatement avec {chapter.price} pièces ou avec le
+                  Pass AUREA.
                 </p>
                 <button className="btn btn-gold" onClick={() => onRequestUnlock(story, chapter)}>
-                  <Coins size={16} /> Unlock Chapter · {chapter.price} Coins
+                  <Coins size={16} /> Débloquer · {chapter.price} pièces
                 </button>
               </div>
             </>
@@ -333,8 +328,8 @@ export function ReaderPage({
               display: 'flex',
               justifyContent: 'space-between',
               gap: 12,
-              marginTop: 42,
-              paddingTop: 22,
+              marginTop: 44,
+              paddingTop: 24,
               borderTop: '1px solid var(--border)',
             }}
           >
@@ -343,20 +338,20 @@ export function ReaderPage({
               disabled={!prev}
               onClick={() => prev && onSelectChapter(story, prev)}
             >
-              <SkipBack size={14} /> Previous Chapter
+              <SkipBack size={14} /> Chapitre précédent
             </button>
             <button
               className="btn btn-outline-gold btn-sm"
               disabled={!next}
               onClick={() => next && onSelectChapter(story, next)}
             >
-              Next Chapter <SkipForward size={14} />
+              Chapitre suivant <SkipForward size={14} />
             </button>
           </div>
         </article>
 
         <aside className="watch-sidebar">
-          <span className="eyebrow">CHAPTERS</span>
+          <span className="eyebrow">CHAPITRES</span>
           <h2 style={{ fontFamily: 'var(--serif)', fontSize: 20, margin: '4px 0 0' }}>{story.title}</h2>
           <div className="watch-sidebar-list">
             {story.chapters.map((ch) => {
@@ -372,7 +367,7 @@ export function ReaderPage({
                       {String(ch.number).padStart(2, '0')} · {ch.title}
                     </b>
                     <small>
-                      {ch.minutes} min · {ch.free ? 'Free' : chUnlocked ? 'Unlocked' : `${ch.price} Coins`}
+                      {ch.minutes} min · {ch.free ? 'Gratuit' : chUnlocked ? 'Débloqué' : `${ch.price} pièces`}
                     </small>
                   </div>
                   {!chUnlocked && <LockKeyhole size={14} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
