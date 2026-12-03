@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
   Bookmark,
@@ -30,6 +30,49 @@ export function AureaLogo({ className = '' }: { className?: string }) {
       <path d="M11.5 2L2 22H6.4L11.5 10.6L16.6 22H21L11.5 2Z" fill="currentColor" />
       <path d="M16.8 6.5L13.8 13.2H15.8L17.4 9.5L22.5 22H26.4L19.1 6.5H16.8Z" fill="currentColor" opacity="0.88" />
     </svg>
+  )
+}
+
+export function Reveal({
+  children,
+  className = '',
+  delay = 0,
+  once = true,
+}: {
+  children: React.ReactNode
+  className?: string
+  delay?: number
+  once?: boolean
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true)
+          if (once) observer.disconnect()
+        } else if (!once) {
+          setVisible(false)
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -90px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [once])
+
+  return (
+    <div
+      ref={ref}
+      className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}
+      style={{ transitionDelay: delay ? `${delay}s` : undefined }}
+    >
+      {children}
+    </div>
   )
 }
 

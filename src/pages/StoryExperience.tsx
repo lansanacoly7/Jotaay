@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { stories, type Chapter, type Story } from '../data'
 import type { ReadProgress, UserPreferences } from '../types'
-import { StoryPosterCard } from '../components/Shared'
+import { StoryPosterCard, Reveal } from '../components/Shared'
 
 export function StoryDetailPage({
   story,
@@ -47,6 +47,7 @@ export function StoryDetailPage({
 
   return (
     <main>
+      <Reveal delay={0.05}>
       <section className="story-detail-hero" style={{ backgroundImage: `url("${story.banner}")` }}>
         <button className="back-btn" onClick={() => go('stories')}>
           <ArrowLeft size={15} /> Histoires
@@ -89,7 +90,7 @@ export function StoryDetailPage({
 
             <div className="hero-actions">
               <button
-                className="btn btn-gold"
+                className="btn btn-gold btn-shine"
                 onClick={() => onSelectChapter(story, resumeCh || story.chapters[0])}
               >
                 <BookOpen size={15} />
@@ -112,10 +113,12 @@ export function StoryDetailPage({
               )}
             </div>
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
+      </Reveal>
 
       <div className="detail-body">
+        <Reveal delay={0.16}>
         <section>
           <div className="episode-selector-head">
             <div>
@@ -125,7 +128,7 @@ export function StoryDetailPage({
             <span className="pill-badge free">Extrait gratuit sur tous les chapitres premium</span>
           </div>
 
-          <div className="episode-list">
+          <div className="episode-list reveal-stagger">
             {story.chapters.map((ch) => {
               const unlocked = hasPass || ch.free || unlockedIds.includes(ch.id)
               return (
@@ -156,12 +159,14 @@ export function StoryDetailPage({
             })}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal delay={0.3}>
         <section>
           <div className="section-head">
             <h2>Autres histoires à lire</h2>
           </div>
-          <div className="stories-catalog-grid">
+          <div className="stories-catalog-grid reveal-stagger">
             {stories
               .filter((s) => s.id !== story.id)
               .slice(0, 5)
@@ -170,6 +175,7 @@ export function StoryDetailPage({
               ))}
           </div>
         </section>
+        </Reveal>
       </div>
     </main>
   )
@@ -326,7 +332,7 @@ export function ReaderPage({
                   Poursuivez la lecture de <em>{story.title}</em> immédiatement avec {chapter.price} pièces ou avec le
                   Pass AUREA.
                 </p>
-                <button className="btn btn-gold" onClick={() => onRequestUnlock(story, chapter)}>
+                <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(story, chapter)}>
                   <Coins size={16} /> Débloquer · {chapter.price} pièces
                 </button>
               </div>

@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 import { dramas, stories, videoQualities, type Drama, type Episode, type VideoQuality } from '../data'
 import type { WatchProgress } from '../types'
-import { DramaCard, DramaTitle } from '../components/Shared'
+import { DramaCard, DramaTitle, Reveal } from '../components/Shared'
 
 export function DramaDetailPage({
   drama,
@@ -70,6 +70,7 @@ export function DramaDetailPage({
 
   return (
     <main>
+      <Reveal delay={0.05}>
       <section className="detail-hero" style={{ backgroundImage: `url("${drama.banner}")` }}>
         <button className="back-btn" onClick={() => go('dramas')}>
           <ArrowLeft size={15} /> Séries
@@ -106,7 +107,7 @@ export function DramaDetailPage({
           </div>
 
           <div className="hero-actions">
-            <button className="btn btn-gold" onClick={() => onSelectEpisode(drama, resumeEp || drama.episodes[0])}>
+            <button className="btn btn-gold btn-shine" onClick={() => onSelectEpisode(drama, resumeEp || drama.episodes[0])}>
               <Play size={15} fill="currentColor" />
               {resumeEp ? `Reprendre l’épisode ${resumeEp.number}` : 'Regarder l’épisode 1'}
             </button>
@@ -132,8 +133,10 @@ export function DramaDetailPage({
           </div>
         </div>
       </section>
+      </Reveal>
 
       <div className="detail-body">
+        <Reveal delay={0.16}>
         <section>
           <div className="episode-selector-head">
             <div>
@@ -154,7 +157,7 @@ export function DramaDetailPage({
             </div>
           </div>
 
-          <div className="episode-list">
+          <div className="episode-list reveal-stagger">
             {filteredEpisodes.map((ep) => {
               const isUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
               const pct = episodeProgressMap[ep.id] || 0
@@ -204,12 +207,14 @@ export function DramaDetailPage({
             })}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal delay={0.3}>
         <section>
           <div className="section-head">
             <h2>À découvrir ensuite</h2>
           </div>
-          <div className="drama-grid-4">
+          <div className="drama-grid-4 reveal-stagger">
             {dramas
               .filter((d) => d.id !== drama.id)
               .slice(0, 4)
@@ -225,6 +230,7 @@ export function DramaDetailPage({
               ))}
           </div>
         </section>
+        </Reveal>
       </div>
     </main>
   )
@@ -390,7 +396,7 @@ export function WatchPage({
                 <p>
                   Débloquez cet épisode pour {episode.price} pièces — ou profitez de tout le catalogue avec le Pass AUREA.
                 </p>
-                <button className="btn btn-gold" onClick={() => onRequestUnlock(drama, episode)}>
+                <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(drama, episode)}>
                   <Coins size={16} /> Débloquer ({episode.price} pièces)
                 </button>
               </div>
@@ -424,7 +430,7 @@ export function WatchPage({
                         : `Premium · ${nextEp.price} pièces`}
                     </small>
                     <button
-                      className="btn btn-gold btn-sm"
+                      className="btn btn-gold btn-shine btn-sm"
                       style={{ width: '100%' }}
                       onClick={() => onSelectEpisode(drama, nextEp)}
                     >
@@ -508,6 +514,7 @@ export function WatchPage({
             )}
           </div>
 
+          <Reveal delay={0.2}>
           <div
             style={{
               display: 'flex',
@@ -545,9 +552,11 @@ export function WatchPage({
               </button>
             </div>
           </div>
+          </Reveal>
         </div>
 
         <aside className="watch-sidebar">
+          <Reveal delay={0.3}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <span className="eyebrow">ÉPISODES</span>
@@ -600,7 +609,7 @@ export function WatchPage({
                 Ép. {nextEp.number} : {nextEp.title} ({nextEp.duration})
               </p>
               <button
-                className="btn btn-gold btn-sm"
+                className="btn btn-gold btn-shine btn-sm"
                 style={{ width: '100%' }}
                 onClick={() => onSelectEpisode(drama, nextEp)}
               >
@@ -608,6 +617,7 @@ export function WatchPage({
               </button>
             </div>
           )}
+        </Reveal>
         </aside>
       </div>
     </main>

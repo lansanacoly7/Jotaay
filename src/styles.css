@@ -102,6 +102,94 @@ main {
   }
 }
 
+/* ===== Scroll Reveal (IntersectionObserver) ===== */
+.reveal {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Staggered children visible by default; is-visible triggers the staggered entry */
+.reveal-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stagger.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Staggered delays applied via inline style on children */
+
+/* ===== Button Shine (micro-interaction) ===== */
+@keyframes shine {
+  0% {
+    transform: translateX(-120%) skewX(-25deg);
+  }
+  40% {
+    transform: translateX(-20%) skewX(-25deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-25deg);
+  }
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-25deg);
+  pointer-events: none;
+}
+
+.btn-shine:not(:disabled):hover::after,
+.btn-shine:not(:disabled):focus-visible::after {
+  animation: shine 1.6s var(--ease);
+}
+
+/* ===== Ambient Glow ===== */
+.ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== Pulsing Badge ===== */
+@keyframes pulse-soft {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.pulse-badge {
+  animation: pulse-soft 4s ease-in-out infinite;
+}
+
 /* ===== Top Navigation (Floating Glass Precision) ===== */
 .topbar {
   height: 82px;

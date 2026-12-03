@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { BookOpen, Search, Sparkles } from 'lucide-react'
 import { dramaCategories, dramas, stories, storyCategories, type Drama, type Story } from '../data'
-import { DramaCard, StoryPosterCard } from '../components/Shared'
+import { DramaCard, StoryPosterCard, Reveal } from '../components/Shared'
 
 export function DramasPage({
   savedDramas,
@@ -32,6 +32,7 @@ export function DramasPage({
 
   return (
     <main className="page-container">
+      <Reveal delay={0.05}>
       <div className="page-header">
         <span className="eyebrow eyebrow-rule">SÉRIES DRAMATIQUES</span>
         <h1>
@@ -41,7 +42,9 @@ export function DramasPage({
           Dynasties familiales, polars côtiers et romances dakaroises. Premiers épisodes gratuits.
         </p>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.16}>
       <div className="filter-toolbar">
         <label className="inline-search">
           <Search size={16} />
@@ -56,7 +59,9 @@ export function DramasPage({
           ))}
         </div>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.28}>
       <div className="chip-group" style={{ marginBottom: 34 }}>
         {dramaCategories.map((cat) => (
           <button key={cat} className={`chip-btn ${category === cat ? 'active' : ''}`} onClick={() => setCategory(cat)}>
@@ -64,8 +69,10 @@ export function DramasPage({
           </button>
         ))}
       </div>
+      </Reveal>
 
       {filtered.length > 0 ? (
+        <Reveal delay={0.4} className="reveal-stagger">
         <div className="drama-grid-4">
           {filtered.map((drama) => (
             <DramaCard
@@ -77,11 +84,16 @@ export function DramasPage({
             />
           ))}
         </div>
+        </Reveal>
       ) : (
-        <div style={{ textAlign: 'center', padding: '72px 16px', color: 'var(--text-muted)' }}>
-          <p>Aucune série ne correspond à votre recherche.</p>
+        <div style={{ textAlign: 'center', padding: '96px 16px', color: 'var(--text-muted)' }}>
+          <Sparkles size={40} style={{ color: 'var(--gold-dim)', marginBottom: 18, display: 'block' }} />
+          <h3 style={{ fontFamily: 'var(--serif)', fontSize: 20, margin: '0 0 10px', color: 'var(--text)' }}>Aucune série ne correspond.</h3>
+          <p style={{ margin: '0 0 22px', maxWidth: 320, marginLeft: 'auto', marginRight: 'auto' }}>
+            Essayez d’assouplir les filtres ou de découvrir les nouveautés.
+          </p>
           <button
-            className="btn btn-ghost btn-sm"
+            className="btn btn-gold btn-shine"
             onClick={() => {
               setQuery('')
               setCategory('Tout')
@@ -111,6 +123,7 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
 
   return (
     <main className="page-container">
+      <Reveal delay={0.05}>
       <div className="page-header">
         <span className="eyebrow eyebrow-rule">
           <BookOpen size={12} /> HISTOIRES EN FEUILLETON
@@ -122,7 +135,9 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
           Fictions originales et romans compagnons des séries AUREA, avec aperçus gratuits.
         </p>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.16}>
       <div className="filter-toolbar">
         <label className="inline-search">
           <Search size={16} />
@@ -137,7 +152,9 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
           ))}
         </div>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.28}>
       <div
         style={{
           display: 'flex',
@@ -151,12 +168,15 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
         <Sparkles size={14} style={{ color: 'var(--gold)' }} />
         <span>Les deux premiers chapitres sont gratuits. Chaque chapitre premium inclut un extrait offert.</span>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.4} className="reveal-stagger">
       <div className="stories-catalog-grid">
         {filtered.map((story) => (
           <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
         ))}
       </div>
+      </Reveal>
     </main>
   )
 }

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { dramas, stories, type Drama, type Episode, type Story } from '../data'
 import type { ReadProgress, WatchProgress } from '../types'
-import { DramaCard, DramaTitle, StoryPosterCard } from '../components/Shared'
+import { DramaCard, DramaTitle, StoryPosterCard, Reveal } from '../components/Shared'
 
 export function HomePage({
   savedDramas,
@@ -77,19 +77,22 @@ export function HomePage({
   return (
     <main>
       {/* 1 & 2. Hero Cinéma Vivant */}
-      <section
-        className="hero"
-        onMouseEnter={() => setHeroPaused(true)}
-        onMouseLeave={() => setHeroPaused(false)}
-      >
-        <div
-          key={activeHero.id}
-          className="hero-backdrop"
-          style={{ backgroundImage: `url("${activeHero.banner}")` }}
-        />
-        <div className="hero-inner">
-          <div className="hero-content">
-            <span className="eyebrow eyebrow-rule">{activeHero.subtitle}</span>
+      <Reveal delay={0.05} className="reveal-hero">
+        <section
+          className="hero"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+        >
+          <div
+            key={activeHero.id}
+            className="hero-backdrop"
+            style={{ backgroundImage: `url("${activeHero.banner}")` }}
+          />
+          <div className="ambient-glow" style={{ top: '-12%', left: '-10%', width: '520px', height: '520px', background: 'radial-gradient(circle, rgba(214, 178, 101, 0.18), transparent 70%)' }} />
+          <div className="ambient-glow" style={{ bottom: '-8%', right: '-14%', width: '640px', height: '640px', background: 'radial-gradient(circle, rgba(41, 197, 255, 0.12), transparent 70%)' }} />
+          <div className="hero-inner">
+            <div className="hero-content">
+              <span className="eyebrow eyebrow-rule pulse-badge">{activeHero.subtitle}</span>
             <h1 className="hero-title">
               <DramaTitle drama={activeHero} />
             </h1>
@@ -105,7 +108,7 @@ export function HomePage({
 
             <div className="hero-actions">
               <button
-                className="btn btn-gold"
+                className="btn btn-gold btn-shine"
                 onClick={() => onWatchEpisode(activeHero, heroResume || activeHero.episodes[0])}
               >
                 <Play size={15} fill="currentColor" />
@@ -140,11 +143,13 @@ export function HomePage({
               ))}
             </div>
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
+      </Reveal>
 
       <div className="home-body">
         {/* Tendances (4 affiches 16:9 épurées) */}
+        <Reveal delay={0.18} className="reveal-section">
         <section>
           <div className="section-head">
             <div className="section-title-row">
@@ -156,7 +161,7 @@ export function HomePage({
             </button>
           </div>
 
-          <div className="drama-grid-4">
+          <div className="drama-grid-4 reveal-stagger">
             {trendingDramas.map((drama) => (
               <DramaCard
                 key={drama.id}
@@ -169,8 +174,10 @@ export function HomePage({
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* Spotlight Éditorial Asymétrique (Casse le rythme des grilles) */}
+        <Reveal delay={0.32} className="reveal-section">
         <section className="editorial-spotlight">
           <button
             className="spotlight-frame"
@@ -188,18 +195,20 @@ export function HomePage({
             <p className="spotlight-quote">« {spotlightDrama.trailerTagline} »</p>
             <p className="spotlight-synopsis">{spotlightDrama.synopsis}</p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button className="btn btn-gold btn-sm" onClick={() => onWatchEpisode(spotlightDrama, spotlightDrama.episodes[0])}>
+              <button className="btn btn-gold btn-shine btn-sm" onClick={() => onWatchEpisode(spotlightDrama, spotlightDrama.episodes[0])}>
                 <Play size={14} fill="currentColor" /> Lancer l’épisode 1
               </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => onOpenDrama(spotlightDrama)}>
-                Fiche de la série <ArrowRight size={14} />
-              </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onOpenDrama(spotlightDrama)}>
+              Fiche de la série <ArrowRight size={14} />
+            </button>
             </div>
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* Reprendre */}
         {(continueDrama && continueEp) || (continueStory && continueChapter) ? (
+          <Reveal delay={0.44} className="reveal-section">
           <section>
             <div className="section-head">
               <div className="section-title-row">
@@ -211,7 +220,7 @@ export function HomePage({
               </button>
             </div>
 
-            <div className="continue-grid">
+            <div className="continue-grid reveal-stagger">
               {continueDrama && continueEp && (
                 <button className="resume-card" onClick={() => onWatchEpisode(continueDrama, continueEp)}>
                   <div className="resume-thumb">
@@ -256,9 +265,11 @@ export function HomePage({
               )}
             </div>
           </section>
+          </Reveal>
         ) : null}
 
         {/* Sélection 3 colonnes panoramiques */}
+        <Reveal delay={0.56} className="reveal-section">
         <section>
           <div className="section-head">
             <div className="section-title-row">
@@ -270,7 +281,7 @@ export function HomePage({
             </button>
           </div>
 
-          <div className="drama-grid-3">
+          <div className="drama-grid-3 reveal-stagger">
             {curatedThree.map((drama) => (
               <DramaCard
                 key={drama.id}
@@ -282,8 +293,10 @@ export function HomePage({
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* Étagère Littéraire (20-30% — Couvertures plein format sans boîtes grises) */}
+        <Reveal delay={0.68} className="reveal-section">
         <section>
           <div className="section-head">
             <div className="section-title-row">
@@ -295,14 +308,16 @@ export function HomePage({
             </button>
           </div>
 
-          <div className="stories-shelf-grid">
+          <div className="stories-shelf-grid reveal-stagger">
             {stories.slice(0, 4).map((story) => (
               <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* Bandeau Pass AUREA */}
+        <Reveal delay={0.8} className="reveal-section">
         <section className="pass-banner">
           <div>
             <span className="eyebrow">
@@ -317,7 +332,7 @@ export function HomePage({
           </div>
 
           <div className="pass-banner-actions">
-            <button className="btn btn-gold" onClick={() => go('premium')}>
+            <button className="btn btn-gold btn-shine" onClick={() => go('premium')}>
               <Sparkles size={15} /> {hasPass ? 'Gérer mon Pass' : 'Découvrir le Pass · 3 500 FCFA'}
             </button>
             <div className="payment-badges-inline">
@@ -328,8 +343,9 @@ export function HomePage({
                 <i className="provider-dot orange" /> Orange Money
               </span>
             </div>
-          </div>
-        </section>
+            </div>
+          </section>
+        </Reveal>
       </div>
     </main>
   )

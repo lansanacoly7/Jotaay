@@ -29,7 +29,7 @@ import type {
   UserPreferences,
   WatchProgress,
 } from '../types'
-import { DramaCard, DramaTitle, StoryPosterCard } from '../components/Shared'
+import { DramaCard, DramaTitle, StoryPosterCard, Reveal } from '../components/Shared'
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
@@ -46,6 +46,7 @@ export function PremiumWalletPage({
 }) {
   return (
     <main className="page-container">
+      <Reveal delay={0.05}>
       <div className="page-header">
         <span className="eyebrow eyebrow-rule">PREMIUM &amp; PORTEFEUILLE</span>
         <h1>
@@ -55,7 +56,9 @@ export function PremiumWalletPage({
           Abonnez-vous au Pass AUREA ou rechargez vos pièces à la carte via Wave et Orange Money.
         </p>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.16}>
       <section className="wallet-hero-card">
         <div>
           <span className="eyebrow">PORTEFEUILLE &amp; STATUT</span>
@@ -84,7 +87,9 @@ export function PremiumWalletPage({
           </small>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal delay={0.28}>
       <section style={{ marginBottom: 60 }}>
         <div className="section-head">
           <h2>Abonnements</h2>
@@ -118,7 +123,7 @@ export function PremiumWalletPage({
               </ul>
 
               <button
-                className={`btn ${plan.badge ? 'btn-gold' : 'btn-outline-gold'}`}
+                className={`btn ${plan.badge ? 'btn-gold btn-shine' : 'btn-outline-gold'}`}
                 style={{ marginTop: 'auto' }}
                 disabled={hasPass}
                 onClick={() => onStartCheckout({ kind: 'subscription', plan })}
@@ -137,7 +142,9 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
+      </Reveal>
 
+      <Reveal delay={0.4}>
       <section style={{ marginBottom: 60 }}>
         <div className="section-head">
           <h2>Recharges de pièces</h2>
@@ -166,7 +173,7 @@ export function PremiumWalletPage({
               <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 18 }}>{fmt(pack.price)} FCFA</div>
 
               <button
-                className={`btn btn-sm ${pack.popular ? 'btn-gold' : 'btn-ghost'}`}
+                className={`btn btn-sm ${pack.popular ? 'btn-gold btn-shine' : 'btn-ghost'}`}
                 style={{ marginTop: 'auto', width: '100%' }}
                 onClick={() => onStartCheckout({ kind: 'pack', pack })}
               >
@@ -176,7 +183,9 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
+      </Reveal>
 
+      <Reveal delay={0.52}>
       <section>
         <div className="section-head">
           <h2>Historique récent</h2>
@@ -228,6 +237,7 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
+      </Reveal>
     </main>
   )
 }
@@ -271,6 +281,7 @@ export function LibraryPage({
 
   return (
     <main className="page-container">
+      <Reveal delay={0.05}>
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <span className="eyebrow eyebrow-rule">MA BIBLIOTHÈQUE</span>
@@ -283,7 +294,9 @@ export function LibraryPage({
           Mon profil <ArrowRight size={14} />
         </button>
       </div>
+      </Reveal>
 
+      <Reveal delay={0.16}>
       <div className="chip-group" style={{ marginBottom: 40 }}>
         {(['all', 'dramas', 'stories', 'unlocked'] as const).map((t) => (
           <button key={t} className={`chip-btn ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
@@ -297,13 +310,15 @@ export function LibraryPage({
           </button>
         ))}
       </div>
+      </Reveal>
 
       {tab === 'all' && (
+        <Reveal delay={0.28}>
         <section style={{ marginBottom: 60 }}>
           <div className="section-head">
             <h2>Reprendre</h2>
           </div>
-          <div className="continue-grid">
+          <div className="continue-grid reveal-stagger">
             {resumeDrama && resumeEp && (
               <button className="resume-card" onClick={() => onWatchEpisode(resumeDrama, resumeEp)}>
                 <div className="resume-thumb">
@@ -345,15 +360,17 @@ export function LibraryPage({
             )}
           </div>
         </section>
+        </Reveal>
       )}
 
       {(tab === 'all' || tab === 'dramas') && (
+        <Reveal delay={0.4}>
         <section style={{ marginBottom: 60 }}>
           <div className="section-head">
             <h2>Séries enregistrées</h2>
           </div>
           {myDramas.length > 0 ? (
-            <div className="drama-grid-4">
+            <div className="drama-grid-4 reveal-stagger">
               {myDramas.map((d) => (
                 <DramaCard
                   key={d.id}
@@ -369,15 +386,17 @@ export function LibraryPage({
             <p style={{ color: 'var(--text-muted)' }}>Aucune série enregistrée pour le moment.</p>
           )}
         </section>
+        </Reveal>
       )}
 
       {(tab === 'all' || tab === 'stories') && (
+        <Reveal delay={0.4}>
         <section style={{ marginBottom: 60 }}>
           <div className="section-head">
             <h2>Histoires enregistrées</h2>
           </div>
           {myStories.length > 0 ? (
-            <div className="stories-catalog-grid">
+            <div className="stories-catalog-grid reveal-stagger">
               {myStories.map((s) => (
                 <StoryPosterCard key={s.id} story={s} onOpen={() => onOpenStory(s)} />
               ))}
@@ -386,9 +405,11 @@ export function LibraryPage({
             <p style={{ color: 'var(--text-muted)' }}>Aucune histoire enregistrée pour le moment.</p>
           )}
         </section>
+        </Reveal>
       )}
 
       {tab === 'unlocked' && (
+        <Reveal delay={0.52}>
         <section>
           <div className="section-head">
             <h2>Contenus débloqués</h2>
@@ -445,6 +466,7 @@ export function LibraryPage({
             </div>
           )}
         </section>
+        </Reveal>
       )}
     </main>
   )
@@ -469,6 +491,7 @@ export function ProfilePage({
 }) {
   return (
     <main className="page-container">
+      <Reveal delay={0.05}>
       <section className="profile-hero">
         <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
           <span className="avatar-circle lg" style={{ width: 66, height: 66, fontSize: 26 }}>
@@ -483,12 +506,14 @@ export function ProfilePage({
           </div>
         </div>
 
-        <button className="btn btn-gold" onClick={() => go('premium')}>
+        <button className="btn btn-gold btn-shine" onClick={() => go('premium')}>
           <Sparkles size={15} /> {hasPass ? 'Pass AUREA Actif' : 'Passer au Pass AUREA'}
         </button>
       </section>
+      </Reveal>
 
-      <section className="stats-grid-3">
+      <Reveal delay={0.16}>
+      <section className="stats-grid-3 reveal-stagger">
         <button className="stat-tile" onClick={() => go('premium')}>
           <span className="eyebrow">
             <Coins size={12} /> PORTEFEUILLE
@@ -519,7 +544,9 @@ export function ProfilePage({
           <small style={{ color: 'var(--text-muted)' }}>Gérer mon abonnement →</small>
         </button>
       </section>
+      </Reveal>
 
+      <Reveal delay={0.3}>
       <section className="settings-card">
         <div>
           <span className="eyebrow">PRÉFÉRENCES</span>
@@ -578,6 +605,7 @@ export function ProfilePage({
           </div>
         </div>
       </section>
+      </Reveal>
     </main>
   )
 }
