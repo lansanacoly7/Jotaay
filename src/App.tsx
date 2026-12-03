@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, X } from 'lucide-react'
-import { dramas, stories, type Chapter, type Drama, type Episode, type Story } from './data'
+import { coinPacks, dramas, stories, subscriptionPlans, type Chapter, type Drama, type Episode, type Story } from './data'
 import type {
   CheckoutIntent,
   Page,
@@ -16,7 +16,7 @@ import { Footer, Header, MobileBottomNav } from './components/Shared'
 import { CheckoutModal, SearchModal, TrailerModal, UnlockModal } from './components/Modals'
 import { HomePage } from './pages/HomePage'
 import { DramasPage, StoriesPage } from './pages/CatalogPages'
-import { DramaDetailPage, WatchPage } from './pages/DramaExperience'
+import { DramaDetailPage, DramaEpisodesPage, WatchPage } from './pages/DramaExperience'
 import { ReaderPage, StoryDetailPage } from './pages/StoryExperience'
 import { LibraryPage, PremiumWalletPage, ProfilePage } from './pages/AccountAndMonetization'
 
@@ -33,6 +33,7 @@ const parseRoute = (): RouteState => {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
   const [head, id, subId] = parts
   if (head === 'drama' && id) return { page: 'drama', id }
+  if (head === 'episodes' && id) return { page: 'episodes', id }
   if (head === 'watch' && id) return { page: 'watch', id, subId }
   if (head === 'story' && id) return { page: 'story', id }
   if (head === 'read' && id) return { page: 'read', id, subId }
@@ -48,55 +49,64 @@ export default function App() {
   const [route, setRoute] = useState<RouteState>(parseRoute)
   const [coins, setCoins] = useState<number>(() => readStore('aurea-coins', 20))
   const [hasPass, setHasPass] = useState<boolean>(() => readStore('aurea-pass', false))
-  const [savedDramas, setSavedDramas] = useState<string[]>(() =>
-    readStore('aurea-saved-dramas', ['house-of-silk', 'midnight-in-dakar'])
-  )
-  const [savedStories, setSavedStories] = useState<string[]>(() =>
-    readStore('aurea-saved-stories', ['the-silk-heirloom'])
-  )
+  const [savedDramas, setSavedDramas] = useState<string[]>(() => {
+    const stored = readStore<string[]>('aurea-saved-dramas', [])
+    const valid = stored.filter((id) => dramas.some((d) => d.id === id))
+    return valid.length > 0 ? valid : ['le-poids-des-heritages', 'les-heritiers-de-dakar', 'sang-de-freres']
+  })
+  const [savedStories, setSavedStories] = useState<string[]>(() => {
+    const stored = readStore<string[]>('aurea-saved-stories', [])
+    const valid = stored.filter((id) => stories.some((s) => s.id === id))
+    return valid.length > 0 ? valid : ['les-lettres-de-saint-louis', 'carnets-de-lagos']
+  })
   const [unlockedIds, setUnlockedIds] = useState<string[]>(() => readStore('aurea-unlocked', []))
-  const [watchProgress, setWatchProgress] = useState<WatchProgress | null>(() =>
-    readStore('aurea-watch-progress', {
-      dramaId: 'midnight-in-dakar',
-      episodeId: 'mid-e1',
-      percent: 44,
-      seconds: 540,
+  const [watchProgress, setWatchProgress] = useState<WatchProgress | null>(() => {
+    const stored = readStore<WatchProgress | null>('aurea-watch-progress', null)
+    if (stored && dramas.some((d) => d.id === stored.dramaId)) return stored
+    return {
+      dramaId: 'le-poids-des-heritages',
+      episodeId: 'pdh-e4',
+      percent: 68,
+      seconds: 2040,
       updatedAt: Date.now(),
-    })
-  )
+    }
+  })
   const [episodeProgressMap, setEpisodeProgressMap] = useState<Record<string, number>>(() =>
-    readStore('aurea-ep-progress', { 'mid-e1': 44 })
+    readStore('aurea-ep-progress', { 'pdh-e1': 50, 'pdh-e2': 100, 'pdh-e4': 68, 'hdd-e1': 34, 'hdd-e2': 100 })
   )
-  const [readProgress, setReadProgress] = useState<ReadProgress | null>(() =>
-    readStore('aurea-read-progress', {
-      storyId: 'the-silk-heirloom',
-      chapterId: 'the-silk-heirloom-c1',
-      percent: 38,
+  const [readProgress, setReadProgress] = useState<ReadProgress | null>(() => {
+    const stored = readStore<ReadProgress | null>('aurea-read-progress', null)
+    if (stored && stories.some((s) => s.id === stored.storyId)) return stored
+    return {
+      storyId: 'les-lettres-de-saint-louis',
+      chapterId: 'les-lettres-de-saint-louis-c3',
+      percent: 70,
       updatedAt: Date.now(),
-    })
-  )
+    }
+  })
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     readStore('aurea-transactions-fr', [
       {
         id: 'tx-welcome',
-        title: 'Bonus de bienvenue',
-        detail: 'Crédit offert AUREA',
+        title: 'Crédits de bienvenue',
+        detail: 'Offert à la création du compte AUREA',
         date: 'Aujourd’hui',
-        amountLabel: '+20 pièces',
+        amountLabel: '+20 crédits',
         kind: 'credit',
         provider: 'wallet',
       },
     ])
   )
-  const [prefs, setPrefs] = useState<UserPreferences>(() =>
-    readStore('aurea-prefs', {
-      defaultQuality: 'Auto (1080p)',
-      autoPlayNext: true,
-      readerTheme: 'obsidian',
-      readerFont: 'serif',
-      readerSize: 19,
-    })
-  )
+  const [prefs, setPrefs] = useState<UserPreferences>(() => {
+    const stored = readStore<Partial<UserPreferences>>('aurea-prefs-v2', {})
+    return {
+      defaultQuality: stored.defaultQuality ?? 'Auto (1080p)',
+      autoPlayNext: stored.autoPlayNext ?? true,
+      readerTheme: stored.readerTheme && ['ivory', 'dark', 'sepia'].includes(stored.readerTheme) ? stored.readerTheme : 'ivory',
+      readerSpacing: stored.readerSpacing && ['compact', 'normal', 'airy'].includes(stored.readerSpacing) ? stored.readerSpacing : 'normal',
+      readerSize: stored.readerSize ?? 19,
+    }
+  })
 
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -142,7 +152,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem('aurea-ep-progress', JSON.stringify(episodeProgressMap)) }, [episodeProgressMap])
   useEffect(() => { localStorage.setItem('aurea-read-progress', JSON.stringify(readProgress)) }, [readProgress])
   useEffect(() => { localStorage.setItem('aurea-transactions-fr', JSON.stringify(transactions)) }, [transactions])
-  useEffect(() => { localStorage.setItem('aurea-prefs', JSON.stringify(prefs)) }, [prefs])
+  useEffect(() => { localStorage.setItem('aurea-prefs-v2', JSON.stringify(prefs)) }, [prefs])
 
   useEffect(() => {
     if (!toast) return
@@ -199,7 +209,7 @@ export default function App() {
     if (coins < price) {
       setPendingUnlockAfterCheckout(target)
       setUnlockTarget(null)
-      go('premium')
+      setCheckoutIntent({ kind: 'pack', pack: coinPacks[1] })
       return
     }
 
@@ -211,10 +221,10 @@ export default function App() {
         title: target.kind === 'episode' ? 'Épisode débloqué' : 'Chapitre débloqué',
         detail:
           target.kind === 'episode'
-            ? `${target.drama.title} ${target.drama.titleAccent ?? ''} · Ép. ${target.episode.number}`
+            ? `${target.drama.title} · Ép. ${target.episode.number}`
             : `${target.story.title} · Ch. ${target.chapter.number}`,
         date: 'À l’instant',
-        amountLabel: `−${price} pièces`,
+        amountLabel: `−${price} crédits`,
         kind: 'debit',
         provider: 'wallet',
       },
@@ -238,16 +248,16 @@ export default function App() {
       setTransactions((prev) => [
         {
           id: `tx-${Date.now()}`,
-          title: `Recharge ${gained} pièces`,
+          title: `Recharge ${gained} crédits`,
           detail: `${providerLabel} (${phone}) · ${fmt(intent.pack.price)} FCFA`,
           date: 'À l’instant',
-          amountLabel: `+${gained} pièces`,
+          amountLabel: `+${gained} crédits`,
           kind: 'credit',
           provider,
         },
         ...prev,
       ])
-      setToast(`${gained} pièces créditées via ${providerLabel}`)
+      setToast(`${gained} crédits ajoutés via ${providerLabel}`)
     } else {
       setHasPass(true)
       setTransactions((prev) => [
@@ -256,13 +266,13 @@ export default function App() {
           title: intent.plan.name,
           detail: `${providerLabel} (${phone}) · ${fmt(intent.plan.price)} FCFA`,
           date: 'À l’instant',
-          amountLabel: 'Pass Actif',
+          amountLabel: 'Premium Actif',
           kind: 'subscription',
           provider,
         },
         ...prev,
       ])
-      setToast(`Bienvenue sur le Pass AUREA via ${providerLabel} !`)
+      setToast(`Accès mensuel activé via ${providerLabel} !`)
     }
 
     setCheckoutIntent(null)
@@ -294,6 +304,7 @@ export default function App() {
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         onOpenSearch={() => setSearchOpen(true)}
+        onNotify={setToast}
         go={go}
       />
 
@@ -335,6 +346,18 @@ export default function App() {
           onSelectEpisode={handleSelectEpisode}
           onOpenTrailer={(d) => setTrailerDrama(d)}
           onOpenDrama={(d) => go(`drama/${d.id}`)}
+          go={go}
+        />
+      )}
+
+      {route.page === 'episodes' && (
+        <DramaEpisodesPage
+          drama={activeDrama}
+          unlockedIds={unlockedIds}
+          hasPass={hasPass}
+          watchProgress={watchProgress}
+          episodeProgressMap={episodeProgressMap}
+          onSelectEpisode={handleSelectEpisode}
           go={go}
         />
       )}
@@ -395,6 +418,8 @@ export default function App() {
 
       {route.page === 'library' && (
         <LibraryPage
+          coins={coins}
+          hasPass={hasPass}
           savedDramas={savedDramas}
           savedStories={savedStories}
           unlockedIds={unlockedIds}
@@ -405,6 +430,7 @@ export default function App() {
           onWatchEpisode={handleSelectEpisode}
           onOpenStory={(s) => go(`story/${s.id}`)}
           onContinueReading={(s, chId) => go(`read/${s.id}/${chId}`)}
+          onNotify={setToast}
           go={go}
         />
       )}
@@ -449,7 +475,7 @@ export default function App() {
           const target = unlockTarget
           setPendingUnlockAfterCheckout(target)
           setUnlockTarget(null)
-          setCheckoutIntent({ kind: 'pack', pack: { id: 'pack-popular', coins: 75, price: 1000, label: 'Populaire', popular: true } })
+          setCheckoutIntent({ kind: 'pack', pack: coinPacks[1] })
         }}
         onChooseMonthlyPass={() => {
           const target = unlockTarget
@@ -457,14 +483,7 @@ export default function App() {
           setUnlockTarget(null)
           setCheckoutIntent({
             kind: 'subscription',
-            plan: {
-              id: 'monthly',
-              name: 'Pass AUREA Mensuel',
-              price: 3500,
-              period: 'mois',
-              badge: 'RECOMMANDÉ',
-              perks: [],
-            },
+            plan: subscriptionPlans[0],
           })
         }}
       />
@@ -480,7 +499,7 @@ export default function App() {
 
       {toast && (
         <div className="toast" role="status">
-          <Check size={16} style={{ color: 'var(--gold)' }} />
+          <Check size={16} style={{ color: 'var(--coral)' }} />
           <span>{toast}</span>
           <button
             onClick={() => setToast('')}

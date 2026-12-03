@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BookOpen, Search, Sparkles } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { dramaCategories, dramas, stories, storyCategories, type Drama, type Story } from '../data'
 import { DramaCard, StoryPosterCard, Reveal } from '../components/Shared'
 
@@ -13,33 +13,29 @@ export function DramasPage({
   onOpenDrama: (d: Drama) => void
 }) {
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('Tout')
-  const [tier, setTier] = useState<'Tout' | 'Originaux' | 'Nouveautés' | 'Début gratuit'>('Tout')
+  const [filter, setFilter] = useState('Tout')
+
+  const filters = [...dramaCategories, 'Originaux']
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return dramas.filter((d) => {
-      const matchQuery = `${d.title} ${d.titleAccent ?? ''} ${d.genre} ${d.synopsis}`.toLowerCase().includes(q)
-      const matchCat = category === 'Tout' || d.category === category
-      const matchTier =
-        tier === 'Tout' ||
-        (tier === 'Originaux' && d.exclusive) ||
-        (tier === 'Nouveautés' && d.badge === 'Nouveau') ||
-        (tier === 'Début gratuit' && d.episodes.some((e) => e.free))
-      return matchQuery && matchCat && matchTier
+      const matchQuery = `${d.title} ${d.genre} ${d.country} ${d.synopsis}`.toLowerCase().includes(q)
+      const matchFilter =
+        filter === 'Tout' ||
+        (filter === 'Originaux' ? Boolean(d.exclusive) : d.category === filter)
+      return matchQuery && matchFilter
     })
-  }, [query, category, tier])
+  }, [query, filter])
 
   return (
     <main className="page-container">
       <Reveal delay={0.05}>
       <div className="page-header">
-        <span className="eyebrow eyebrow-rule">SÉRIES DRAMATIQUES</span>
-        <h1>
-          Le cinéma pensé pour <em>l’écran.</em>
-        </h1>
+        <span className="eyebrow">PARTIE VIDÉO · SÉRIES DRAMATIQUES</span>
+        <h1>Le cinéma pensé pour l’écran.</h1>
         <p>
-          Dynasties familiales, polars côtiers et romances dakaroises. Premiers épisodes gratuits.
+          {dramas.length} séries dramatiques, polars côtiers et romances. Premiers épisodes en accès libre.
         </p>
       </div>
       </Reveal>
@@ -47,13 +43,13 @@ export function DramasPage({
       <Reveal delay={0.16}>
       <div className="filter-toolbar">
         <label className="inline-search">
-          <Search size={16} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une série, un genre…" />
+          <Search size={15} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une série, un pays…" />
         </label>
 
         <div className="chip-group">
-          {(['Tout', 'Originaux', 'Nouveautés', 'Début gratuit'] as const).map((item) => (
-            <button key={item} className={`chip-btn ${tier === item ? 'active' : ''}`} onClick={() => setTier(item)}>
+          {filters.map((item) => (
+            <button key={item} className={`chip-btn ${filter === item ? 'active' : ''}`} onClick={() => setFilter(item)}>
               {item}
             </button>
           ))}
@@ -96,8 +92,7 @@ export function DramasPage({
             className="btn btn-gold btn-shine"
             onClick={() => {
               setQuery('')
-              setCategory('Tout')
-              setTier('Tout')
+              setFilter('Tout')
             }}
           >
             Réinitialiser les filtres
@@ -125,14 +120,10 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
     <main className="page-container">
       <Reveal delay={0.05}>
       <div className="page-header">
-        <span className="eyebrow eyebrow-rule">
-          <BookOpen size={12} /> HISTOIRES EN FEUILLETON
-        </span>
-        <h1>
-          Des univers tissés <em>chapitre par chapitre.</em>
-        </h1>
+        <span className="eyebrow">PARTIE ÉCRITURE · FEUILLETONS LITTÉRAIRES</span>
+        <h1>Des univers tissés chapitre par chapitre.</h1>
         <p>
-          Fictions originales et romans compagnons des séries AUREA, avec aperçus gratuits.
+          {stories.length} romans et feuilletons originaux avec liseuse papier ivoire et aperçus gratuits.
         </p>
       </div>
       </Reveal>
@@ -140,7 +131,7 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
       <Reveal delay={0.16}>
       <div className="filter-toolbar">
         <label className="inline-search">
-          <Search size={16} />
+          <Search size={15} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une histoire ou un auteur…" />
         </label>
 

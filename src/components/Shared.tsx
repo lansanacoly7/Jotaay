@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
+  Bell,
   Bookmark,
   BookOpen,
   Check,
@@ -8,25 +9,20 @@ import {
   ChevronRight,
   Clapperboard,
   Coins,
-  Crown,
-  Globe,
   Home,
-  Layers,
   Library,
   Menu,
   Play,
   Search,
-  Sparkles,
-  Star,
   User,
   X,
 } from 'lucide-react'
-import type { Drama, Story } from '../data'
+import { ARTWORK, type Drama, type Story } from '../data'
 import type { Page } from '../types'
 
 export function AureaLogo({ className = '' }: { className?: string }) {
   return (
-    <svg className={`brand-svg ${className}`} viewBox="0 0 28 24" fill="none" aria-hidden="true">
+    <svg className={`brand-svg ${className}`} width="20" height="18" viewBox="0 0 28 24" fill="none" aria-hidden="true">
       <path d="M11.5 2L2 22H6.4L11.5 10.6L16.6 22H21L11.5 2Z" fill="currentColor" />
       <path d="M16.8 6.5L13.8 13.2H15.8L17.4 9.5L22.5 22H26.4L19.1 6.5H16.8Z" fill="currentColor" opacity="0.88" />
     </svg>
@@ -77,17 +73,7 @@ export function Reveal({
 }
 
 export function DramaTitle({ drama }: { drama: Drama }) {
-  return (
-    <>
-      {drama.title}
-      {drama.titleAccent ? (
-        <>
-          {' '}
-          <em>{drama.titleAccent}</em>
-        </>
-      ) : null}
-    </>
-  )
+  return <>{drama.title}</>
 }
 
 export function Header({
@@ -99,6 +85,7 @@ export function Header({
   mobileMenuOpen,
   setMobileMenuOpen,
   onOpenSearch,
+  onNotify,
   go,
 }: {
   page: Page
@@ -109,6 +96,7 @@ export function Header({
   mobileMenuOpen: boolean
   setMobileMenuOpen: (v: boolean) => void
   onOpenSearch: () => void
+  onNotify?: (msg: string) => void
   go: (path: string) => void
 }) {
   const [scrolled, setScrolled] = useState(false)
@@ -121,7 +109,7 @@ export function Header({
   }, [])
 
   return (
-    <header className={`topbar ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className={`topbar ${scrolled ? 'is-scrolled' : ''} ${page === 'home' ? 'is-home' : ''}`}>
       <a
         className="brand"
         href="#/"
@@ -131,7 +119,6 @@ export function Header({
         }}
         aria-label="Accueil AUREA"
       >
-        <AureaLogo />
         <span>AUREA</span>
       </a>
 
@@ -140,7 +127,7 @@ export function Header({
           Accueil
         </button>
         <button
-          className={page === 'dramas' || page === 'drama' || page === 'watch' ? 'active' : ''}
+          className={page === 'dramas' || page === 'drama' || page === 'episodes' || page === 'watch' ? 'active' : ''}
           onClick={() => go('dramas')}
         >
           Séries
@@ -160,44 +147,50 @@ export function Header({
       </nav>
 
       <div className="nav-actions">
-        <button className="icon-btn" aria-label="Rechercher une série ou une histoire" onClick={onOpenSearch}>
+        <button className="icon-btn" aria-label="Rechercher" onClick={onOpenSearch}>
           <Search size={18} />
         </button>
 
-        <button className="wallet-pill" onClick={() => go('premium')} aria-label="Portefeuille et Pass Premium">
-          <Coins size={14} />
-          <span>{coins}</span>
-          {hasPass ? <span className="pass-tag">PASS</span> : <span className="wallet-word">pièces</span>}
+        <button
+          className="icon-btn nav-bell-btn mobile-only-icon"
+          aria-label="Notifications"
+          onClick={() => onNotify?.('Nouvel épisode disponible : Le Poids des Héritages')}
+        >
+          <Bell size={18} />
         </button>
 
         <div className="profile-wrap">
           <button
             className="avatar-btn"
-            aria-label="Menu du profil utilisateur"
+            aria-label="Menu du profil"
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen(!profileOpen)}
           >
-            <span className="avatar-circle">A</span>
-            <ChevronDown size={13} style={{ color: '#9c988f' }} />
+            <span className="avatar-circle">
+              <img src={ARTWORK.story3} alt="Aïssatou Koné" />
+            </span>
+            <ChevronDown size={12} style={{ color: 'var(--text-secondary)' }} />
           </button>
 
           {profileOpen && (
             <div className="profile-dropdown">
               <div className="profile-dropdown-head">
-                <span className="avatar-circle lg">A</span>
+                <span className="avatar-circle lg">
+                  <img src={ARTWORK.story3} alt="Aïssatou Koné" />
+                </span>
                 <div>
-                  <strong>Aminata Diop</strong>
-                  <small>{hasPass ? 'Pass AUREA Actif' : `${coins} pièces`}</small>
+                  <strong>Aïssatou Koné</strong>
+                  <small>{hasPass ? 'Membre Premium' : `${coins} crédits`}</small>
                 </div>
               </div>
               <button onClick={() => go('profile')}>
-                <User size={15} /> Mon profil
+                <User size={14} /> Mon profil
               </button>
               <button onClick={() => go('library')}>
-                <Library size={15} /> Ma bibliothèque
+                <Library size={14} /> Ma bibliothèque
               </button>
               <button onClick={() => go('premium')}>
-                <Crown size={15} /> Premium &amp; Portefeuille
+                <Coins size={14} /> Premium &amp; Portefeuille
               </button>
             </div>
           )}
@@ -208,7 +201,7 @@ export function Header({
           aria-label="Ouvrir le menu"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
-          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
       </div>
     </header>
@@ -219,48 +212,45 @@ export function DramaCard({
   drama,
   saved,
   compact = false,
+  portrait = false,
   onToggleSave,
   onOpen,
 }: {
   drama: Drama
   saved: boolean
   compact?: boolean
+  portrait?: boolean
   onToggleSave: () => void
   onOpen: () => void
 }) {
   return (
-    <article className="drama-card">
+    <article className={`drama-card ${portrait ? 'is-portrait' : ''}`}>
       <button
-        className="drama-card-trigger"
+        className="drama-card-btn"
         onClick={onOpen}
-        aria-label={`Découvrir ${drama.title} ${drama.titleAccent ?? ''}`}
+        aria-label={`Découvrir ${drama.title}`}
       >
-        <div className="drama-thumb">
-          <img src={drama.image} alt={`${drama.title} ${drama.titleAccent ?? ''}`.trim()} loading="lazy" />
-          <div className="drama-thumb-gradient" />
-
-          {drama.badge && (
-            <span className={`pill-badge drama-badge-tl ${drama.badge === 'Original' ? 'gold' : ''}`}>
-              {drama.badge === 'Original' ? <Crown size={11} /> : null}
-              {drama.badge}
-            </span>
-          )}
-
-          <span className="drama-ep-br">
-            <Layers size={11} /> {drama.episodes.length} ÉP
-          </span>
+        <div className={`drama-thumb ${portrait ? 'is-portrait' : ''}`}>
+          <img src={drama.image} alt={drama.title} loading="lazy" />
+          <div className="drama-thumb-overlay" />
 
           <span className="drama-hover-play">
-            <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
+            <Play size={15} fill="currentColor" style={{ marginLeft: 2 }} />
           </span>
+
+          {portrait && <h4 className="drama-portrait-title">{drama.title}</h4>}
         </div>
 
-        <div className="drama-card-meta">
-          <h3>
-            <DramaTitle drama={drama} />
-          </h3>
-          {!compact && <p>{drama.genre}</p>}
-        </div>
+        {!portrait && (
+          <div className="drama-card-meta">
+            <h4>{drama.title}</h4>
+            {!compact && (
+              <p>
+                {drama.genre} · {drama.episodes.length} épisodes
+              </p>
+            )}
+          </div>
+        )}
       </button>
 
       <button
@@ -271,31 +261,9 @@ export function DramaCard({
         }}
         aria-label={saved ? 'Retirer de ma bibliothèque' : 'Ajouter à ma bibliothèque'}
       >
-        <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
+        <Bookmark size={12} fill={saved ? 'currentColor' : 'none'} />
       </button>
     </article>
-  )
-}
-
-export function StoryShowcaseCard({ story, onOpen }: { story: Story; onOpen: () => void }) {
-  return (
-    <button className="story-card" onClick={onOpen}>
-      <div
-        className="story-cover-mini"
-        style={{
-          backgroundImage: `linear-gradient(155deg, ${story.accent}bb, rgba(7,7,9,0.92)), url("${story.cover}")`,
-        }}
-      >
-        <span>{story.title}</span>
-      </div>
-      <div className="story-card-copy">
-        <h3>{story.title}</h3>
-        <span className="author">{story.author}</span>
-        <span className="read-cta">
-          Lire le récit <ChevronRight size={13} />
-        </span>
-      </div>
-    </button>
   )
 }
 
@@ -305,26 +273,15 @@ export function StoryPosterCard({ story, onOpen }: { story: Story; onOpen: () =>
       <div
         className="story-poster-cover"
         style={{
-          backgroundImage: `linear-gradient(160deg, ${story.accent}66, rgba(6,6,8,0.94)), url("${story.cover}")`,
+          backgroundImage: `linear-gradient(175deg, rgba(16, 12, 12, 0.18), rgba(10, 8, 8, 0.9)), url("${story.cover}")`,
         }}
       >
-        <span className="story-cover-frame" aria-hidden="true" />
-        {story.badge && (
-          <span className="pill-badge gold" style={{ position: 'absolute', top: 16, left: 16 }}>
-            {story.badge}
-          </span>
-        )}
-        <span className="pill-badge" style={{ position: 'absolute', top: 16, right: 16 }}>
-          <Star size={10} fill="currentColor" style={{ color: 'var(--gold)' }} /> {story.rating}
-        </span>
-        <div className="story-poster-title">{story.title}</div>
         <div className="story-poster-author">{story.author}</div>
+        <div className="story-poster-title">{story.title}</div>
       </div>
       <div className="story-poster-footer">
         <strong>{story.title}</strong>
-        <small>
-          {story.author} · {story.chapters.length} chapitres
-        </small>
+        <small>{story.genre} · {story.totalChaptersLabel} chapitres</small>
       </div>
     </button>
   )
@@ -334,30 +291,30 @@ export function MobileBottomNav({ page, go }: { page: Page; go: (p: string) => v
   return (
     <nav className="mobile-bottom-nav" aria-label="Navigation mobile">
       <button className={page === 'home' ? 'active' : ''} onClick={() => go('home')}>
-        <Home size={19} />
+        <Home size={18} />
         <span>Accueil</span>
       </button>
       <button
-        className={page === 'dramas' || page === 'drama' || page === 'watch' ? 'active' : ''}
+        className={page === 'dramas' || page === 'drama' || page === 'episodes' || page === 'watch' ? 'active' : ''}
         onClick={() => go('dramas')}
       >
-        <Clapperboard size={19} />
+        <Clapperboard size={18} />
         <span>Séries</span>
       </button>
       <button
         className={page === 'stories' || page === 'story' || page === 'read' ? 'active' : ''}
         onClick={() => go('stories')}
       >
-        <BookOpen size={19} />
+        <BookOpen size={18} />
         <span>Histoires</span>
       </button>
-      <button className={page === 'premium' ? 'active' : ''} onClick={() => go('premium')}>
-        <Sparkles size={19} />
-        <span>Premium</span>
+      <button className={page === 'library' ? 'active' : ''} onClick={() => go('library')}>
+        <Bookmark size={18} />
+        <span>Bibliothèque</span>
       </button>
-      <button className={page === 'library' || page === 'profile' ? 'active' : ''} onClick={() => go('library')}>
-        <Library size={19} />
-        <span>Liste</span>
+      <button className={page === 'profile' || page === 'premium' ? 'active' : ''} onClick={() => go('profile')}>
+        <User size={18} />
+        <span>Profil</span>
       </button>
     </nav>
   )
@@ -386,7 +343,7 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
               <span>AUREA</span>
             </div>
             <p className="footer-manifesto">
-              Des récits africains, filmés avec la <em>plus haute exigence du cinéma.</em>
+              Des récits ouest-africains, filmés et écrits avec la <em>plus haute exigence du cinéma.</em>
             </p>
           </div>
 
@@ -403,8 +360,8 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
                 placeholder="vous@domaine.com"
                 aria-label="Adresse e-mail pour les avant-premières AUREA"
               />
-              <button type="submit" aria-label="S’inscrire">
-                {subscribed ? <Check size={16} /> : <ArrowRight size={16} />}
+              <button type="submit" aria-label="S'inscrire">
+                {subscribed ? <Check size={15} /> : <ArrowRight size={15} />}
               </button>
             </form>
           </div>
@@ -412,25 +369,25 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
 
         <div className="footer-columns">
           <div className="footer-col">
-            <h4>Regarder</h4>
-            <button onClick={() => go('dramas')}>Toutes les séries</button>
-            <button onClick={() => go('drama/house-of-silk')}>La Maison de Soie</button>
-            <button onClick={() => go('drama/blood-and-gold')}>Sang &amp; Or</button>
-            <button onClick={() => go('drama/midnight-in-dakar')}>Minuit à Dakar</button>
+            <h4>Regarder (Vidéo)</h4>
+            <button onClick={() => go('dramas')}>Toutes les séries ({8})</button>
+            <button onClick={() => go('drama/le-poids-des-heritages')}>Le Poids des Héritages</button>
+            <button onClick={() => go('drama/la-maison-de-soie')}>La Maison de Soie</button>
+            <button onClick={() => go('drama/minuit-a-dakar')}>Minuit à Dakar</button>
           </div>
 
           <div className="footer-col">
-            <h4>Lire</h4>
-            <button onClick={() => go('stories')}>Histoires en feuilleton</button>
-            <button onClick={() => go('story/the-silk-heirloom')}>L’Héritage de Soie</button>
-            <button onClick={() => go('story/under-the-dakar-sun')}>Sous le Soleil de Dakar</button>
-            <button onClick={() => go('story/letters-from-plateau')}>Lettres du Plateau</button>
+            <h4>Lire (Écriture)</h4>
+            <button onClick={() => go('stories')}>Tous les feuilletons ({6})</button>
+            <button onClick={() => go('story/les-lettres-de-saint-louis')}>Les Lettres de Saint-Louis</button>
+            <button onClick={() => go('story/le-serment-du-plateau')}>Le Serment du Plateau</button>
+            <button onClick={() => go('story/les-nuits-de-goree')}>Les Nuits de Gorée</button>
           </div>
 
           <div className="footer-col">
             <h4>Abonnement</h4>
-            <button onClick={() => go('premium')}>Pass AUREA</button>
-            <button onClick={() => go('premium')}>Portefeuille de pièces</button>
+            <button onClick={() => go('premium')}>Accès mensuel · 3 000 FCFA</button>
+            <button onClick={() => go('premium')}>Portefeuille de crédits</button>
             <button onClick={() => go('premium')}>Wave &amp; Orange Money</button>
             <button onClick={() => go('library')}>Ma bibliothèque</button>
           </div>
@@ -449,17 +406,13 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
             <span>© 2026 AUREA Studios</span>
             <span>·</span>
             <span>Dakar, Sénégal</span>
-            <span>·</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <Globe size={12} /> FR · XOF (FCFA)
-            </span>
           </div>
 
           <div className="footer-meta-group">
-            <span className="provider-chip">
+            <span className="footer-pay-note">
               <i className="provider-dot wave" /> Wave
             </span>
-            <span className="provider-chip">
+            <span className="footer-pay-note">
               <i className="provider-dot orange" /> Orange Money
             </span>
 
@@ -486,5 +439,13 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
         </div>
       </div>
     </footer>
+  )
+}
+
+export function SectionLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button className="view-all-link" onClick={onClick}>
+      {label} <ChevronRight size={14} />
+    </button>
   )
 }

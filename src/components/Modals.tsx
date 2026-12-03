@@ -1,24 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowRight,
-  BookOpen,
+  ArrowLeft,
+  Calendar,
   Check,
-  Coins,
-  Crown,
+  Layers,
   LockKeyhole,
+  MonitorSmartphone,
   Pause,
   Play,
   Search,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
+  Tv,
   Volume2,
   VolumeX,
+  Wallet,
   X,
 } from 'lucide-react'
 import { dramas, stories, subscriptionPlans, type Drama, type Story } from '../data'
 import type { CheckoutIntent, PaymentProvider, UnlockTarget } from '../types'
-import { DramaTitle } from './Shared'
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
@@ -37,119 +35,136 @@ export function UnlockModal({
   onOpenTopUp: () => void
   onChooseMonthlyPass: () => void
 }) {
+  const [selectedChoice, setSelectedChoice] = useState<'single' | 'monthly'>('single')
+
+  useEffect(() => {
+    if (!target) return
+    const price = target.kind === 'episode' ? target.episode.price : target.chapter.price
+    setSelectedChoice(coins >= price ? 'single' : 'monthly')
+  }, [target, coins])
+
   if (!target) return null
 
   const isEpisode = target.kind === 'episode'
   const price = isEpisode ? target.episode.price : target.chapter.price
   const enoughCoins = coins >= price
-  const title = isEpisode
-    ? `${target.drama.title} ${target.drama.titleAccent ?? ''}`.trim()
-    : target.story.title
-  const itemLabel = isEpisode
-    ? `Épisode ${target.episode.number} · ${target.episode.title}`
-    : `Chapitre ${target.chapter.number} · ${target.chapter.title}`
-  const thumb = isEpisode ? target.episode.image : target.story.banner
+  const itemHeading = isEpisode
+    ? `Épisode ${target.episode.number} : ${target.episode.title}`
+    : `Chapitre ${target.chapter.number} : ${target.chapter.title}`
   const monthlyPlan = subscriptionPlans[0]
 
+  const handleConfirm = () => {
+    if (selectedChoice === 'monthly') {
+      onChooseMonthlyPass()
+      return
+    }
+    if (enoughCoins) {
+      onUnlockWithCoins(target)
+    } else {
+      onOpenTopUp()
+    }
+  }
+
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Débloquer le contenu">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fermer">
-          <X size={17} />
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Accès premium">
+      <div className="ivory-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer">
+          <X size={20} />
         </button>
 
-        <span className="eyebrow">
-          <LockKeyhole size={12} /> {isEpisode ? 'ÉPISODE PREMIUM' : 'CHAPITRE PREMIUM'}
+        <span className="kicker" style={{ color: '#8d6815', letterSpacing: '0.12em' }}>
+          ACCÈS PREMIUM
         </span>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '12px 0 6px' }}>
-          Poursuivre <em>{title}</em>
-        </h2>
-        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'var(--text-secondary)' }}>{itemLabel}</p>
 
-        <div
+        <h2
           style={{
-            display: 'flex',
-            gap: 14,
-            alignItems: 'center',
-            padding: 12,
-            borderRadius: 'var(--radius)',
-            background: 'rgba(255,255,255,0.03)',
-            border: '1px solid var(--border)',
-            marginBottom: 22,
+            fontFamily: 'var(--serif)',
+            fontSize: 29,
+            lineHeight: 1.15,
+            margin: '8px 0 6px',
+            color: 'var(--ivory-ink)',
           }}
         >
-          <img
-            src={thumb}
-            alt={title}
-            style={{ width: 92, height: 56, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
-          />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 12, color: 'var(--gold)', fontWeight: 600 }}>
-              {isEpisode ? `${target.episode.duration} · Streaming HD` : `${target.chapter.minutes} min de lecture`}
-            </div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 3 }}>
-              Déblocage définitif dans votre bibliothèque.
-            </div>
-          </div>
+          {itemHeading}
+        </h2>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#564744' }}>
+          {isEpisode
+            ? 'Cet épisode est réservé aux membres premium.'
+            : 'Ce chapitre est réservé aux membres premium.'}
+        </p>
+
+        <div className="ivory-wallet-box">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 500 }}>
+            <Wallet size={18} style={{ color: '#8d6815' }} />
+            Votre portefeuille
+          </span>
+          <strong style={{ color: '#8d6815', fontSize: 16 }}>
+            {coins} crédits
+          </strong>
         </div>
 
-        <div
-          style={{
-            padding: 18,
-            borderRadius: 'var(--radius)',
-            background: '#16151d',
-            border: '1px solid var(--gold-border)',
-            marginBottom: 14,
-          }}
+        <button
+          type="button"
+          className={`ivory-option-burgundy ${selectedChoice === 'single' ? 'is-selected' : ''}`}
+          onClick={() => setSelectedChoice('single')}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <div>
-              <strong style={{ display: 'block', fontSize: 14.5 }}>
-                Débloquer cet {isEpisode ? 'épisode' : 'chapitre'}
-              </strong>
-              <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Votre solde : <b style={{ color: 'var(--gold-bright)' }}>{coins} pièces</b>
-              </small>
-            </div>
-            <span className="pill-badge gold" style={{ fontSize: 12 }}>
-              <Coins size={12} /> {price} pièces
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15.5, fontWeight: 700 }}>
+            <Play size={15} fill="currentColor" />
+            <span>
+              {enoughCoins
+                ? `Débloquer ${isEpisode ? 'cet épisode' : 'ce chapitre'} · ${price} crédits`
+                : `Recharger mes crédits (${price} requis)`}
             </span>
           </div>
+          <small style={{ display: 'block', marginTop: 4, opacity: 0.9, fontSize: 12.5 }}>
+            {enoughCoins
+              ? `Accédez immédiatement à ${isEpisode ? `l’épisode ${target.episode.number}` : `au chapitre ${target.chapter.number}`}.`
+              : `Votre solde actuel est de ${coins} crédits. Rechargez avec Wave ou Orange Money.`}
+          </small>
+        </button>
 
-          {enoughCoins ? (
-            <button className="btn btn-gold" style={{ width: '100%' }} onClick={() => onUnlockWithCoins(target)}>
-              <Coins size={16} /> Débloquer maintenant · {price} pièces
-            </button>
-          ) : (
-            <button className="btn btn-gold" style={{ width: '100%' }} onClick={onOpenTopUp}>
-              Recharger via Wave / Orange Money <ArrowRight size={15} />
-            </button>
-          )}
-        </div>
-
-        <div
-          style={{
-            padding: 18,
-            borderRadius: 'var(--radius)',
-            background: 'rgba(255,255,255,0.02)',
-            border: '1px solid var(--border)',
-          }}
+        <button
+          type="button"
+          className={`ivory-option-coral ${selectedChoice === 'monthly' ? 'is-selected' : ''}`}
+          onClick={() => setSelectedChoice('monthly')}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <div>
-              <span className="eyebrow" style={{ fontSize: 9.5 }}>
-                <Crown size={11} /> ACCÈS ILLIMITÉ
-              </span>
-              <strong style={{ display: 'block', fontSize: 14.5, marginTop: 4 }}>{monthlyPlan.name}</strong>
-              <small style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                Tout le catalogue débloqué · {fmt(monthlyPlan.price)} FCFA/mois
-              </small>
-            </div>
-            <button className="btn btn-outline-gold btn-sm" onClick={onChooseMonthlyPass}>
-              S’abonner
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15.5, fontWeight: 700 }}>
+            <Calendar size={16} />
+            <span>Accès mensuel · {fmt(monthlyPlan.price)} FCFA</span>
+          </div>
+          <small style={{ display: 'block', marginTop: 4, opacity: 0.95, fontSize: 12.5 }}>
+            Profitez de tous les épisodes de la série et de nos autres drames, sans limite pendant 1 mois.
+          </small>
+        </button>
+
+        <div className="ivory-perks">
+          <div>
+            <Tv size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
+            <div>Accès à plus de séries et drames</div>
+          </div>
+          <div>
+            <Layers size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
+            <div>De nouveaux épisodes régulièrement</div>
+          </div>
+          <div>
+            <MonitorSmartphone size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
+            <div>Sur tous vos appareils</div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="btn btn-burgundy"
+          style={{ width: '100%', height: 48, borderRadius: 'var(--radius-sm)', fontSize: 15 }}
+          onClick={handleConfirm}
+        >
+          <Check size={16} />
+          {selectedChoice === 'monthly'
+            ? 'Confirmer l’accès mensuel'
+            : enoughCoins
+              ? 'Confirmer mon choix'
+              : 'Recharger mon portefeuille'}
+        </button>
       </div>
     </div>
   )
@@ -165,7 +180,7 @@ export function CheckoutModal({
   onComplete: (intent: CheckoutIntent, provider: PaymentProvider, phone: string) => void
 }) {
   const [provider, setProvider] = useState<PaymentProvider>('wave')
-  const [phone, setPhone] = useState('+221 77 458 21 90')
+  const [phoneDigits, setPhoneDigits] = useState('77 123 45 67')
   const [processing, setProcessing] = useState(false)
   const [done, setDone] = useState(false)
 
@@ -177,97 +192,153 @@ export function CheckoutModal({
   if (!intent) return null
 
   const amount = intent.kind === 'pack' ? intent.pack.price : intent.plan.price
-  const label =
+  const heading =
+    intent.kind === 'pack' ? 'Recharger votre portefeuille' : 'Finaliser votre abonnement'
+  const itemTitle =
     intent.kind === 'pack'
-      ? `${intent.pack.coins} pièces AUREA (${intent.pack.label})`
-      : `${intent.plan.name} (${intent.plan.period})`
+      ? `${intent.pack.coins} crédits AUREA`
+      : intent.plan.name
+  const itemSub =
+    intent.kind === 'pack'
+      ? `${intent.pack.label}${intent.pack.bonus ? ` · ${intent.pack.bonus}` : ''}`
+      : 'Streaming illimité · Séries et fictions'
 
   const handleConfirm = () => {
-    if (!phone.trim()) return
+    if (!phoneDigits.trim()) return
     setProcessing(true)
     window.setTimeout(() => {
       setProcessing(false)
       setDone(true)
       window.setTimeout(() => {
-        onComplete(intent, provider, phone)
+        onComplete(intent, provider, `+221 ${phoneDigits.trim()}`)
       }, 650)
-    }, 900)
+    }, 850)
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Paiement Mobile Money">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fermer">
-          <X size={17} />
-        </button>
-
-        <span className="eyebrow">
-          <ShieldCheck size={12} /> PAIEMENT MOBILE INSTANTANÉ
-        </span>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '12px 0 6px' }}>
-          Finaliser votre <em>règlement</em>
-        </h2>
-        <p style={{ margin: '0 0 18px', fontSize: 13.5, color: 'var(--text-secondary)' }}>{label}</p>
-
-        <div className="provider-grid">
-          <button
-            type="button"
-            className={`provider-option ${provider === 'wave' ? 'selected' : ''}`}
-            onClick={() => setProvider('wave')}
-          >
-            <span className="provider-logo wave">W</span>
-            <div>
-              <strong style={{ display: 'block', fontSize: 13.5 }}>Wave</strong>
-              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>Validation instantanée</small>
-            </div>
+      <div className="checkout-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="checkout-modal-head">
+          <button type="button" className="checkout-back-btn" onClick={onClose}>
+            <ArrowLeft size={16} /> Retour
           </button>
-
-          <button
-            type="button"
-            className={`provider-option ${provider === 'orange' ? 'selected' : ''}`}
-            onClick={() => setProvider('orange')}
-          >
-            <span className="provider-logo orange">OM</span>
-            <div>
-              <strong style={{ display: 'block', fontSize: 13.5 }}>Orange Money</strong>
-              <small style={{ fontSize: 11, color: 'var(--text-muted)' }}>Confirmation #144# / Max it</small>
-            </div>
-          </button>
+          <span className="brand" style={{ fontSize: 16 }}>
+            AUREA
+          </span>
+          <span style={{ width: 58 }} />
         </div>
 
-        <label style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 7 }}>
-          <Smartphone size={13} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          Numéro Mobile Money
+        <div className="stepper-row">
+          <div className="step-node">
+            <span className="step-circle done">
+              <Check size={14} />
+            </span>
+            <span>Compte</span>
+          </div>
+          <div className="step-node">
+            <span className={`step-circle ${done ? 'done' : 'current'}`}>
+              {done ? <Check size={14} /> : '2'}
+            </span>
+            <span style={{ color: 'var(--ivory)' }}>Paiement</span>
+          </div>
+          <div className="step-node">
+            <span className={`step-circle ${done ? 'current' : ''}`}>3</span>
+            <span style={{ color: done ? 'var(--ivory)' : undefined }}>Confirmation</span>
+          </div>
+        </div>
+
+        <h2 style={{ fontFamily: 'var(--sans)', fontWeight: 700, fontSize: 25, margin: '0 0 6px', color: 'var(--ivory)' }}>
+          {heading}
+        </h2>
+        <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          Accédez aux meilleures séries, drames et fictions ouest-africaines sur AUREA.
+        </p>
+
+        <div className="ivory-summary-box">
+          <div>
+            <strong style={{ display: 'block', fontSize: 16 }}>{itemTitle}</strong>
+            <small style={{ fontSize: 12.5, color: '#5b4b48' }}>{itemSub}</small>
+          </div>
+          <strong style={{ fontSize: 20, color: '#8d6815', whiteSpace: 'nowrap' }}>
+            {fmt(amount)} FCFA
+          </strong>
+        </div>
+
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Mode de paiement</div>
+
+        <button
+          type="button"
+          className={`payment-method-card ${provider === 'wave' ? 'selected' : ''}`}
+          onClick={() => setProvider('wave')}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span className="wave-badge">wave</span>
+            <strong style={{ fontSize: 15 }}>Wave</strong>
+          </div>
+          <span className={`payment-radio ${provider === 'wave' ? 'selected' : ''}`} />
+        </button>
+
+        <button
+          type="button"
+          className={`payment-method-card ${provider === 'orange' ? 'selected' : ''}`}
+          onClick={() => setProvider('orange')}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span className="om-badge">
+              Orange
+              <br />
+              Money
+            </span>
+            <strong style={{ fontSize: 15 }}>Orange Money</strong>
+          </div>
+          <span className={`payment-radio ${provider === 'orange' ? 'selected' : ''}`} />
+        </button>
+
+        <label
+          htmlFor="checkout-phone-input"
+          style={{ display: 'block', fontSize: 13.5, fontWeight: 600, marginTop: 18 }}
+        >
+          Numéro de téléphone (Sénégal)
         </label>
-        <input
-          className="phone-field"
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+221 77 000 00 00"
-        />
+        <div className="phone-ivory-group">
+          <span style={{ fontWeight: 700, paddingRight: 12, borderRight: '1px solid rgba(27,20,20,0.18)' }}>
+            +221
+          </span>
+          <input
+            id="checkout-phone-input"
+            type="tel"
+            value={phoneDigits}
+            onChange={(e) => setPhoneDigits(e.target.value)}
+            placeholder="77 123 45 67"
+          />
+        </div>
+
+        <div className="security-banner-burgundy">
+          <LockKeyhole size={17} style={{ color: 'var(--coral)', flexShrink: 0 }} />
+          <span>
+            Vous allez autoriser un paiement sécurisé via {provider === 'wave' ? 'Wave' : 'Orange Money'}. Aucun
+            montant supplémentaire ne sera prélevé.
+          </span>
+        </div>
 
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '16px 0',
-            marginTop: 18,
-            borderTop: '1px solid var(--border)',
-            borderBottom: '1px solid var(--border)',
+            marginBottom: 16,
+            fontSize: 16,
           }}
         >
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Total à régler</span>
-          <strong style={{ fontFamily: 'var(--serif)', fontSize: 24, color: 'var(--gold-bright)' }}>
-            {fmt(amount)} <small style={{ fontFamily: 'var(--sans)', fontSize: 12 }}>FCFA</small>
-          </strong>
+          <span style={{ color: 'var(--text-secondary)' }}>Total à payer</span>
+          <strong style={{ fontSize: 20, color: 'var(--ivory)' }}>{fmt(amount)} FCFA</strong>
         </div>
 
         <button
-          className="btn btn-gold"
-          style={{ width: '100%', marginTop: 20 }}
-          disabled={processing || done || !phone.trim()}
+          type="button"
+          className="btn btn-coral"
+          style={{ width: '100%', height: 48, borderRadius: 'var(--radius-sm)', fontSize: 15 }}
+          disabled={processing || done || !phoneDigits.trim()}
           onClick={handleConfirm}
         >
           {done ? (
@@ -275,17 +346,15 @@ export function CheckoutModal({
               <Check size={16} /> Paiement confirmé
             </>
           ) : processing ? (
-            <>Envoi de la demande {provider === 'wave' ? 'Wave' : 'Orange Money'}…</>
+            <>Autorisation {provider === 'wave' ? 'Wave' : 'Orange Money'} en cours…</>
           ) : (
-            <>
-              Payer {fmt(amount)} FCFA avec {provider === 'wave' ? 'Wave' : 'Orange Money'}
-            </>
+            'Confirmer le paiement'
           )}
         </button>
 
-        <p style={{ margin: '14px 0 0', textAlign: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
-          Aperçu interactif · simulation sans débit réel.
-        </p>
+        <button type="button" className="checkout-cancel-link" onClick={onClose}>
+          Annuler ou obtenir de l’aide
+        </button>
       </div>
     </div>
   )
@@ -302,7 +371,7 @@ export function TrailerModal({
 }) {
   const [playing, setPlaying] = useState(true)
   const [muted, setMuted] = useState(false)
-  const [pct, setPct] = useState(14)
+  const [pct, setPct] = useState(12)
 
   useEffect(() => {
     setPlaying(true)
@@ -321,15 +390,8 @@ export function TrailerModal({
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Bande-annonce officielle">
-      <div className="modal-card wide" style={{ padding: 0, overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
-        <div
-          style={{
-            position: 'relative',
-            aspectRatio: '16 / 9',
-            background: '#050507',
-            overflow: 'hidden',
-          }}
-        >
+      <div className="trailer-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="player-stage" style={{ border: 0, borderRadius: 'var(--radius)' }}>
           <div
             className={`player-visual ${playing ? 'is-playing' : ''}`}
             style={{ backgroundImage: `url("${drama.banner}")` }}
@@ -337,10 +399,10 @@ export function TrailerModal({
           <div className="player-vignette" />
 
           <div className="player-hud-top">
-            <span className="pill-badge gold">
-              <Sparkles size={11} /> BANDE-ANNONCE · {drama.trailerDuration}
+            <span className="badge-pill burgundy">
+              BANDE-ANNONCE · {drama.trailerDuration}
             </span>
-            <button className="modal-close" style={{ position: 'static' }} onClick={onClose} aria-label="Fermer">
+            <button className="icon-btn" style={{ background: 'rgba(12,10,10,0.72)' }} onClick={onClose} aria-label="Fermer">
               <X size={16} />
             </button>
           </div>
@@ -350,12 +412,12 @@ export function TrailerModal({
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Mettre en pause' : 'Lire'}
           >
-            {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
+            {playing ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" style={{ marginLeft: 3 }} />}
           </button>
 
-          <div className="player-cue-caption">« {drama.trailerTagline} »</div>
+          <div className="player-subtitle">« {drama.trailerTagline} »</div>
 
-          <div className="player-controls">
+          <div className="player-controls-bar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <div
               className="player-scrubber"
               onClick={(e) => {
@@ -365,8 +427,8 @@ export function TrailerModal({
             >
               <div className="player-scrubber-fill" style={{ width: `${pct}%` }} />
             </div>
-            <div className="player-controls-row">
-              <div className="player-ctrl-group">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <button className="player-icon-btn" onClick={() => setPlaying((p) => !p)} aria-label="Lecture / Pause">
                   {playing ? <Pause size={15} /> : <Play size={15} />}
                 </button>
@@ -374,11 +436,11 @@ export function TrailerModal({
                   {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </button>
                 <span className="player-time">
-                  <DramaTitle drama={drama} /> · Bande-annonce
+                  {drama.title} · Bande-annonce
                 </span>
               </div>
-              <button className="btn btn-gold btn-sm" onClick={() => onWatchEpisodeOne(drama)}>
-                <Play size={13} fill="currentColor" /> Regarder l’épisode 1
+              <button className="btn btn-coral btn-sm" onClick={() => onWatchEpisodeOne(drama)}>
+                <Play size={12} fill="currentColor" /> Regarder l’épisode 1
               </button>
             </div>
           </div>
@@ -405,7 +467,7 @@ export function SearchModal({
   const matchedDramas = useMemo(() => {
     const q = query.trim().toLowerCase()
     return dramas.filter((d) =>
-      `${d.title} ${d.titleAccent ?? ''} ${d.genre} ${d.synopsis} ${d.cast.join(' ')}`.toLowerCase().includes(q)
+      `${d.title} ${d.genre} ${d.country} ${d.synopsis} ${d.cast.join(' ')}`.toLowerCase().includes(q)
     )
   }, [query])
 
@@ -420,19 +482,19 @@ export function SearchModal({
     <div className="search-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Rechercher sur AUREA">
       <div className="search-panel" onClick={(e) => e.stopPropagation()}>
         <div className="search-input-bar">
-          <Search size={19} style={{ color: 'var(--gold)' }} />
+          <Search size={17} style={{ color: 'var(--coral)' }} />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher une série, une histoire, un acteur ou un genre…"
+            placeholder="Rechercher une série, une histoire, un acteur…"
           />
           <button className="icon-btn" onClick={onClose} aria-label="Fermer la recherche">
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, padding: '14px 22px 0' }}>
+        <div style={{ display: 'flex', gap: 8, padding: '14px 20px 0' }}>
           {(['all', 'dramas', 'stories'] as const).map((tab) => (
             <button
               key={tab}
@@ -447,7 +509,7 @@ export function SearchModal({
         <div className="search-results-body">
           {scope !== 'stories' && matchedDramas.length > 0 && (
             <div style={{ marginBottom: 18 }}>
-              <span className="eyebrow" style={{ marginBottom: 10 }}>
+              <span className="kicker" style={{ marginBottom: 10 }}>
                 SÉRIES ({matchedDramas.length})
               </span>
               {matchedDramas.slice(0, 5).map((d) => (
@@ -462,13 +524,13 @@ export function SearchModal({
                   <img src={d.image} alt={d.title} />
                   <div style={{ flex: 1 }}>
                     <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 16 }}>
-                      <DramaTitle drama={d} />
+                      {d.title}
                     </strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      {d.genre} · {d.episodes.length} épisodes
+                      {d.genre} · {d.episodes.length} épisodes · {d.country}
                     </small>
                   </div>
-                  <span className="pill-badge gold">Série</span>
+                  <span className="badge-pill outline">Série</span>
                 </button>
               ))}
             </div>
@@ -476,7 +538,7 @@ export function SearchModal({
 
           {scope !== 'dramas' && matchedStories.length > 0 && (
             <div>
-              <span className="eyebrow" style={{ marginBottom: 10 }}>
+              <span className="kicker" style={{ marginBottom: 10 }}>
                 HISTOIRES ({matchedStories.length})
               </span>
               {matchedStories.slice(0, 4).map((s) => (
@@ -488,23 +550,21 @@ export function SearchModal({
                     onClose()
                   }}
                 >
-                  <img src={s.cover} alt={s.title} style={{ width: 46, height: 64 }} />
+                  <img src={s.cover} alt={s.title} style={{ width: 44, height: 60 }} />
                   <div style={{ flex: 1 }}>
                     <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 16 }}>{s.title}</strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      par {s.author} · {s.chapters.length} chapitres
+                      par {s.author} · {s.totalChaptersLabel} chapitres
                     </small>
                   </div>
-                  <span className="pill-badge">
-                    <BookOpen size={10} /> Histoire
-                  </span>
+                  <span className="badge-pill outline">Histoire</span>
                 </button>
               ))}
             </div>
           )}
 
           {matchedDramas.length === 0 && matchedStories.length === 0 && (
-            <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '28px 0' }}>
+            <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '26px 0' }}>
               Aucun résultat pour « {query} ».
             </p>
           )}

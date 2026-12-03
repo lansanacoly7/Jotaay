@@ -3,26 +3,21 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
-  BookOpen,
   Check,
-  Coins,
-  Crown,
+  ChevronDown,
   LockKeyhole,
   Maximize,
+  MessageSquareText,
   Minimize,
   Pause,
   Play,
-  PlayCircle,
   RotateCcw,
-  RotateCw,
-  Settings2,
   SkipBack,
   SkipForward,
-  Star,
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import { dramas, stories, videoQualities, type Drama, type Episode, type VideoQuality } from '../data'
+import { dramas, videoQualities, type Drama, type Episode, type VideoQuality } from '../data'
 import type { WatchProgress } from '../types'
 import { DramaCard, DramaTitle, Reveal } from '../components/Shared'
 
@@ -51,22 +46,13 @@ export function DramaDetailPage({
   onOpenDrama: (d: Drama) => void
   go: (path: string) => void
 }) {
-  const [filterMode, setFilterMode] = useState<'all' | 'free' | 'premium'>('all')
+  const [season, setSeason] = useState(1)
   const saved = savedDramas.includes(drama.id)
   const resumeEp =
     watchProgress && watchProgress.dramaId === drama.id
       ? drama.episodes.find((e) => e.id === watchProgress.episodeId)
       : undefined
-  const companionStory = drama.companionStoryId
-    ? stories.find((s) => s.id === drama.companionStoryId)
-    : undefined
-
-  const filteredEpisodes = drama.episodes.filter((ep) => {
-    const isUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
-    if (filterMode === 'free') return ep.free
-    if (filterMode === 'premium') return !ep.free && !isUnlocked
-    return true
-  })
+  const avgDuration = drama.episodes[0]?.durationMinutes ?? 50
 
   return (
     <main>
@@ -76,34 +62,29 @@ export function DramaDetailPage({
           <ArrowLeft size={15} /> Séries
         </button>
 
-        <div className="detail-hero-copy">
-          <span className="eyebrow eyebrow-rule">{drama.subtitle}</span>
-          <h1>
-            <DramaTitle drama={drama} />
-          </h1>
-
-          <div className="hero-meta">
-            <span style={{ color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <Star size={13} fill="currentColor" /> {drama.rating}
-            </span>
-            <span className="dot">·</span>
-            <span>{drama.year}</span>
-            <span className="dot">·</span>
+          <div className="meta-line">
             <span>{drama.genre}</span>
-            <span className="dot">·</span>
-            <span>{drama.episodes.length} épisodes</span>
-            <span className="quality-tag">{drama.qualityBadge}</span>
+            <span>|</span>
+            <span>{drama.year}</span>
+            <span>|</span>
+            <span className="age-box">{drama.ageRating}</span>
+            <span>|</span>
+            <span>{avgDuration} min/épisode</span>
           </div>
 
-          <p className="hero-desc">{drama.synopsis}</p>
+          <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.58, color: '#ddd6cf' }}>
+            {drama.synopsis}
+          </p>
 
-          <div className="detail-credits">
-            <span>
-              Réalisation : <b>{drama.director}</b>
-            </span>
-            <span>
-              Avec : <b>{drama.cast.join(', ')}</b>
-            </span>
+          <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 20, lineHeight: 1.6 }}>
+            <div>
+              <span style={{ color: 'var(--text-muted)' }}>Avec : </span>
+              {drama.cast.join(', ')}
+            </div>
+            <div>
+              <span style={{ color: 'var(--text-muted)' }}>Genre : </span>
+              {drama.genre}
+            </div>
           </div>
 
           <div className="hero-actions">
@@ -113,23 +94,17 @@ export function DramaDetailPage({
             </button>
 
             <button className="btn btn-ghost" onClick={() => onOpenTrailer(drama)}>
-              <PlayCircle size={16} /> Bande-annonce ({drama.trailerDuration})
+              <Play size={13} fill="currentColor" /> Bande-annonce
             </button>
 
             <button
               className="btn btn-ghost"
-              style={saved ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
+              style={saved ? { borderColor: 'var(--coral)', color: 'var(--coral)' } : undefined}
               onClick={() => onToggleSaveDrama(drama.id)}
             >
-              <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />
-              {saved ? 'Enregistrée' : 'Ma liste'}
+              <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
+              {saved ? 'Dans ma liste' : 'Ajouter à ma liste'}
             </button>
-
-            {companionStory && (
-              <button className="btn btn-outline-gold" onClick={() => go(`story/${companionStory.id}`)}>
-                <BookOpen size={15} /> Lire le roman lié
-              </button>
-            )}
           </div>
         </div>
       </section>
@@ -154,7 +129,7 @@ export function DramaDetailPage({
                   {tab === 'all' ? 'Tous' : tab === 'free' ? 'Gratuits' : 'Premium'}
                 </button>
               ))}
-            </div>
+            </select>
           </div>
 
           <div className="episode-list reveal-stagger">
@@ -271,7 +246,7 @@ export function WatchPage({
   const isUnlocked = hasPass || episode.free || unlockedIds.includes(episode.id)
   const stageRef = useRef<HTMLDivElement>(null)
 
-  const initialPct = episodeProgressMap[episode.id] ?? 12
+  const initialPct = episodeProgressMap[episode.id] ?? 45
   const [playing, setPlaying] = useState(isUnlocked)
   const [muted, setMuted] = useState(false)
   const [percent, setPercent] = useState(initialPct)
@@ -285,7 +260,7 @@ export function WatchPage({
   const nextEp = drama.episodes[epIndex + 1]
 
   useEffect(() => {
-    const startPct = episodeProgressMap[episode.id] ?? 0
+    const startPct = episodeProgressMap[episode.id] ?? 18
     setPercent(startPct)
     setPlaying(isUnlocked)
     setQualityMenuOpen(false)
@@ -336,21 +311,24 @@ export function WatchPage({
 
   const currentSeconds = (percent / 100) * episode.durationSeconds
   const showUpNext = isUnlocked && nextEp && percent >= 88
+  const shortQuality = quality.includes('1080p') ? 'HD' : quality
 
   return (
     <main className="watch-shell">
-      <div className="watch-topbar">
-        <button className="back-btn" onClick={() => go(`drama/${drama.id}`)}>
-          <ArrowLeft size={15} /> <DramaTitle drama={drama} />
+      {/* Screen 4 Top Breadcrumb */}
+      <div className="watch-breadcrumb" style={{ maxWidth: 'var(--max-width)', margin: '0 auto' }}>
+        <button onClick={() => go(`drama/${drama.id}`)}>
+          <ArrowLeft size={16} />
+          <span style={{ fontFamily: 'var(--serif)', fontSize: 19 }}>{drama.title}</span>
         </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="pill-badge gold">Sauvegarde auto</span>
-          <span className="quality-tag">{quality}</span>
-        </div>
+        <span style={{ color: 'var(--border-strong)' }}>|</span>
+        <span style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>
+          Saison 1, Épisode {episode.number} · {episode.title}
+        </span>
       </div>
 
-      <div className="watch-layout">
+      {/* Screen 4 Player + Right Sidebar */}
+      <div className="watch-player-grid">
         <div>
           <div className="player-stage" ref={stageRef}>
             <div
@@ -359,42 +337,27 @@ export function WatchPage({
             />
             <div className="player-vignette" />
 
-            <div className="player-hud-top">
-              <span className="pill-badge">
-                ÉP {episode.number} · {episode.title}
-              </span>
-              {isUnlocked && (
-                <button
-                  className="pill-badge"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => setCaptionsOn((v) => !v)}
-                >
-                  Sous-titres {captionsOn ? 'ON' : 'OFF'}
-                </button>
-              )}
-            </div>
-
             {!isUnlocked ? (
               <div className="player-lock-gate">
                 <span
                   style={{
-                    width: 54,
-                    height: 54,
+                    width: 52,
+                    height: 52,
                     borderRadius: '50%',
-                    background: 'var(--gold-tint)',
-                    border: '1px solid var(--gold-border)',
+                    background: 'var(--burgundy-soft)',
+                    border: '1px solid rgba(224, 99, 84, 0.45)',
                     display: 'grid',
                     placeItems: 'center',
-                    color: 'var(--gold-bright)',
+                    color: 'var(--coral)',
                   }}
                 >
-                  <LockKeyhole size={22} />
+                  <LockKeyhole size={20} />
                 </span>
                 <h2>
                   Épisode {episode.number} : {episode.title}
                 </h2>
                 <p>
-                  Débloquez cet épisode pour {episode.price} pièces — ou profitez de tout le catalogue avec le Pass AUREA.
+                  Débloquez cet épisode pour {episode.price} crédits — ou profitez de tout le catalogue avec l’accès mensuel.
                 </p>
                 <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(drama, episode)}>
                   <Coins size={16} /> Débloquer ({episode.price} pièces)
@@ -404,21 +367,22 @@ export function WatchPage({
               <>
                 <button
                   className="player-center-btn"
+                  style={{ opacity: playing ? 0.12 : 0.92, transition: 'opacity 0.25s' }}
                   onClick={() => setPlaying((p) => !p)}
                   aria-label={playing ? 'Mettre en pause' : 'Lire l’épisode'}
                 >
                   {playing ? (
-                    <Pause size={26} fill="currentColor" />
+                    <Pause size={24} fill="currentColor" />
                   ) : (
-                    <Play size={26} fill="currentColor" style={{ marginLeft: 3 }} />
+                    <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />
                   )}
                 </button>
 
-                {captionsOn && <div className="player-cue-caption">{episode.previewCue}</div>}
+                {captionsOn && <div className="player-subtitle">{episode.previewCue}</div>}
 
                 {showUpNext && (
                   <div className="up-next-overlay">
-                    <span className="eyebrow">ÉPISODE SUIVANT</span>
+                    <span className="kicker">ÉPISODE SUIVANT</span>
                     <strong>
                       Ép. {nextEp.number} · {nextEp.title}
                     </strong>
@@ -427,19 +391,36 @@ export function WatchPage({
                         ? autoPlayNext
                           ? 'Prêt à lancer immédiatement'
                           : 'À suivre dans la saison'
-                        : `Premium · ${nextEp.price} pièces`}
+                        : `Premium · ${nextEp.price} crédits`}
                     </small>
                     <button
                       className="btn btn-gold btn-shine btn-sm"
                       style={{ width: '100%' }}
                       onClick={() => onSelectEpisode(drama, nextEp)}
                     >
-                      <SkipForward size={14} /> Regarder l’épisode {nextEp.number}
+                      <SkipForward size={13} /> Regarder l’épisode {nextEp.number}
                     </button>
                   </div>
                 )}
 
-                <div className="player-controls">
+                <div className="player-controls-bar">
+                  <button
+                    className="player-icon-btn"
+                    onClick={() => setPlaying((p) => !p)}
+                    aria-label={playing ? 'Pause' : 'Lecture'}
+                  >
+                    {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
+                  </button>
+
+                  <button className="player-icon-btn" onClick={() => jumpSeconds(-10)} aria-label="Reculer 10 secondes">
+                    <RotateCcw size={15} />
+                    <span style={{ fontSize: 10.5, fontWeight: 700 }}>10</span>
+                  </button>
+
+                  <span className="player-time">
+                    {formatClock(currentSeconds)} / {episode.duration.replace(' min', ':00')}
+                  </span>
+
                   <div
                     className="player-scrubber"
                     onClick={(e) => {
@@ -452,63 +433,53 @@ export function WatchPage({
                     <div className="player-scrubber-fill" style={{ width: `${percent}%` }} />
                   </div>
 
-                  <div className="player-controls-row">
-                    <div className="player-ctrl-group">
-                      <button
-                        className="player-icon-btn"
-                        onClick={() => setPlaying((p) => !p)}
-                        aria-label={playing ? 'Pause' : 'Lecture'}
-                      >
-                        {playing ? <Pause size={16} /> : <Play size={16} />}
-                      </button>
-                      <button className="player-icon-btn" onClick={() => jumpSeconds(-15)} aria-label="Reculer 15s">
-                        <RotateCcw size={15} />
-                      </button>
-                      <button className="player-icon-btn" onClick={() => jumpSeconds(15)} aria-label="Avancer 15s">
-                        <RotateCw size={15} />
-                      </button>
-                      <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Couper le son">
-                        {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                      </button>
-                      <span className="player-time">
-                        {formatClock(currentSeconds)} / {episode.duration}
-                      </span>
-                    </div>
+                  <button className="player-icon-btn" onClick={() => setMuted((m) => !m)} aria-label="Son">
+                    {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  </button>
 
-                    <div className="player-ctrl-group">
-                      <div className="quality-picker">
-                        <button
-                          className="quality-trigger"
-                          onClick={() => setQualityMenuOpen((o) => !o)}
-                          aria-label="Qualité vidéo"
-                        >
-                          <Settings2 size={13} style={{ color: 'var(--gold)' }} />
-                          {quality}
-                        </button>
-                        {qualityMenuOpen && (
-                          <div className="quality-menu">
-                            {videoQualities.map((q) => (
-                              <button
-                                key={q}
-                                className={quality === q ? 'selected' : ''}
-                                onClick={() => {
-                                  setQuality(q)
-                                  setQualityMenuOpen(false)
-                                }}
-                              >
-                                <span>{q}</span>
-                                {quality === q && <Check size={13} />}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                  <button
+                    className="player-icon-btn"
+                    style={{ color: captionsOn ? 'var(--ivory)' : 'var(--text-muted)' }}
+                    onClick={() => setCaptionsOn((v) => !v)}
+                    aria-label="Sous-titres"
+                  >
+                    <MessageSquareText size={16} />
+                  </button>
+
+                  <span className="desktop-only-block" style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                    Français (VO) <ChevronDown size={11} style={{ verticalAlign: 'middle' }} />
+                  </span>
+
+                  <div className="quality-picker">
+                    <button
+                      className="quality-trigger"
+                      onClick={() => setQualityMenuOpen((o) => !o)}
+                      aria-label="Qualité vidéo"
+                    >
+                      {shortQuality}
+                    </button>
+                    {qualityMenuOpen && (
+                      <div className="quality-menu">
+                        {videoQualities.map((q) => (
+                          <button
+                            key={q}
+                            className={quality === q ? 'selected' : ''}
+                            onClick={() => {
+                              setQuality(q)
+                              setQualityMenuOpen(false)
+                            }}
+                          >
+                            <span>{q}</span>
+                            {quality === q && <Check size={12} />}
+                          </button>
+                        ))}
                       </div>
-
-                      <button className="player-icon-btn" onClick={toggleFullscreen} aria-label="Plein écran">
-                        {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
-                      </button>
-                    </div>
+                    )}
                   </div>
+
+                  <button className="player-icon-btn" onClick={toggleFullscreen} aria-label="Plein écran">
+                    {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
+                  </button>
                 </div>
               </>
             )}
@@ -520,16 +491,15 @@ export function WatchPage({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-start',
-              gap: 20,
-              padding: '24px 2px',
+              gap: 16,
+              padding: '20px 2px',
               flexWrap: 'wrap',
             }}
           >
             <div>
-              <span className="eyebrow">
-                <DramaTitle drama={drama} /> · ÉPISODE {episode.number}
-              </span>
-              <h1 style={{ fontFamily: 'var(--serif)', fontSize: 28, margin: '8px 0' }}>{episode.title}</h1>
+              <h1 style={{ fontFamily: 'var(--serif)', fontSize: 25, margin: '0 0 6px', color: 'var(--ivory)' }}>
+                Épisode {episode.number} · {episode.title}
+              </h1>
               <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', maxWidth: 640 }}>
                 {episode.synopsis}
               </p>
@@ -541,14 +511,14 @@ export function WatchPage({
                 disabled={!prevEp}
                 onClick={() => prevEp && onSelectEpisode(drama, prevEp)}
               >
-                <SkipBack size={14} /> Précédent
+                <SkipBack size={13} /> Précédent
               </button>
               <button
-                className="btn btn-outline-gold btn-sm"
+                className="btn btn-coral btn-sm"
                 disabled={!nextEp}
                 onClick={() => nextEp && onSelectEpisode(drama, nextEp)}
               >
-                Suivant <SkipForward size={14} />
+                Suivant <SkipForward size={13} />
               </button>
             </div>
           </div>
@@ -559,36 +529,50 @@ export function WatchPage({
           <Reveal delay={0.3}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <span className="eyebrow">ÉPISODES</span>
-              <h2 style={{ fontFamily: 'var(--serif)', fontSize: 21, margin: '4px 0 0' }}>Saison 1</h2>
+              <strong style={{ display: 'block', fontSize: 18 }}>Épisodes</strong>
+              <small style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                Saison 1 ({drama.episodes.length} épisodes)
+              </small>
             </div>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {episode.number} / {drama.episodes.length}
-            </span>
+            <ChevronDown size={16} style={{ color: 'var(--text-secondary)' }} />
           </div>
 
-          <div className="watch-sidebar-list">
-            {drama.episodes.map((ep) => {
+          <div className="player-sidebar-list">
+            {drama.episodes.map((ep, idx) => {
               const epUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
               const current = ep.id === episode.id
+              const isFollowing = nextEp && ep.id === nextEp.id
+
               return (
                 <button
                   key={ep.id}
-                  className={`watch-ep-item ${current ? 'active' : ''}`}
+                  className={`player-ep-card ${current ? 'active' : ''}`}
                   onClick={() => onSelectEpisode(drama, ep)}
                 >
-                  <div className="watch-ep-thumb">
+                  <div className="player-ep-thumb-wrap">
                     <img src={ep.image} alt={ep.title} />
+                    {current && (
+                      <span className="player-ep-play-badge">
+                        <Play size={10} fill="currentColor" style={{ marginLeft: 1 }} />
+                      </span>
+                    )}
                   </div>
-                  <div className="watch-ep-copy">
-                    <b>
-                      {String(ep.number).padStart(2, '0')} · {ep.title}
-                    </b>
-                    <small>
-                      {ep.duration} · {ep.free ? 'Gratuit' : epUnlocked ? 'Débloqué' : `${ep.price} pièces`}
-                    </small>
+
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Épisode {ep.number}</div>
+                    <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--ivory)', margin: '2px 0' }}>
+                      {ep.title}
+                    </strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <small style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{ep.duration}</small>
+                      {!epUnlocked && <LockKeyhole size={11} style={{ color: 'var(--coral)' }} />}
+                    </div>
+                    {isFollowing && idx > 0 && (
+                      <span className="badge-pill coral" style={{ marginTop: 6, padding: '2px 8px', fontSize: 10.5 }}>
+                        Suivant
+                      </span>
+                    )}
                   </div>
-                  {!epUnlocked && <LockKeyhole size={14} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
                 </button>
               )
             })}

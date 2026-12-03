@@ -1,18 +1,14 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import {
-  ArrowLeft,
   ArrowRight,
   Bookmark,
   BookOpen,
   Check,
-  Clapperboard,
-  Coins,
-  Crown,
+  ChevronLeft,
+  ChevronRight,
   LockKeyhole,
-  SkipBack,
-  SkipForward,
-  Star,
-  Type,
+  Moon,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { stories, type Chapter, type Story } from '../data'
 import type { ReadProgress, UserPreferences } from '../types'
@@ -39,11 +35,15 @@ export function StoryDetailPage({
   onOpenStory: (s: Story) => void
   go: (path: string) => void
 }) {
+  const [tab, setTab] = useState<'chapters' | 'about'>('chapters')
   const saved = savedStories.includes(story.id)
   const resumeCh =
     readProgress && readProgress.storyId === story.id
       ? story.chapters.find((c) => c.id === readProgress.chapterId)
       : undefined
+  const activeChapterNum = resumeCh?.number ?? 3
+  const overallPct = readProgress && readProgress.storyId === story.id ? readProgress.percent : 35
+  const recommendations = stories.filter((s) => s.id !== story.id).slice(0, 2)
 
   return (
     <main>
@@ -55,19 +55,71 @@ export function StoryDetailPage({
 
         <div className="story-detail-grid">
           <div
-            className="story-detail-cover"
             style={{
-              backgroundImage: `linear-gradient(155deg, ${story.accent}66, rgba(6,6,8,0.94)), url("${story.cover}")`,
+              fontFamily: 'var(--serif)',
+              fontStyle: 'italic',
+              fontSize: 30,
+              lineHeight: 1.05,
+              textAlign: 'center',
+              color: '#1b1414',
+              marginTop: 8,
             }}
           >
-            <span className="story-cover-frame" aria-hidden="true" />
-            <div className="story-poster-title">{story.title}</div>
-            <div className="story-poster-author">{story.author}</div>
+            {story.title}
           </div>
+          <div
+            style={{
+              width: 84,
+              height: 2,
+              background: '#8d6815',
+              margin: '10px auto 0',
+            }}
+          />
+        </div>
 
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <span className="eyebrow eyebrow-rule">
-              {story.exclusive ? 'CRÉATION LITTÉRAIRE AUREA' : 'FEUILLETON'}
+        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 19, margin: '26px 0 12px', color: 'var(--ivory)' }}>
+          Vous aimerez aussi
+        </h3>
+
+        <div className="story-reco-grid">
+          {recommendations.map((rec) => (
+            <button
+              key={rec.id}
+              className="story-mini-book"
+              style={{ backgroundImage: `url("${rec.cover}")` }}
+              onClick={() => onOpenStory(rec)}
+            >
+              <small style={{ fontSize: 10, color: 'var(--ivory-2)' }}>{rec.author}</small>
+              <strong style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 16, lineHeight: 1.1, color: 'var(--ivory)', marginTop: 4 }}>
+                {rec.title}
+              </strong>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      {/* Screen 7 Right Details & Chapters (Ivory Free Rows + Dark Locked Rows) */}
+      <section style={{ minWidth: 0 }}>
+        <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(34px, 4vw, 48px)', lineHeight: 1.08, margin: '0 0 6px', color: 'var(--ivory)' }}>
+          {story.title}
+        </h1>
+        <p style={{ margin: '0 0 16px', fontSize: 16, color: 'var(--text-secondary)' }}>{story.author}</p>
+
+        <p style={{ margin: '0 0 18px', fontSize: 14.5, lineHeight: 1.65, color: '#ddd6cf', maxWidth: 680 }}>
+          {story.synopsis}
+        </p>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 20 }}>
+          <span className="badge-pill burgundy">{story.genre}</span>
+          <span style={{ color: 'var(--border-strong)' }}>|</span>
+          <span style={{ fontSize: 13.5, color: 'var(--text-secondary)' }}>{story.totalChaptersLabel} chapitres</span>
+        </div>
+
+        <div style={{ marginBottom: 22 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 8 }}>
+            <strong style={{ color: 'var(--ivory)' }}>Ma lecture</strong>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              Chapitre {activeChapterNum} sur {story.totalChaptersLabel} Â· {overallPct} %
             </span>
             <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(36px, 4.4vw, 56px)', margin: '12px 0 8px' }}>
               {story.title}
@@ -131,28 +183,78 @@ export function StoryDetailPage({
           <div className="episode-list reveal-stagger">
             {story.chapters.map((ch) => {
               const unlocked = hasPass || ch.free || unlockedIds.includes(ch.id)
+              const isIvoryRow = ch.free
+              const isCurrentProgress = ch.number === 3 && !readProgress?.chapterId
+              const isRead = ch.number < activeChapterNum
+
               return (
-                <button key={ch.id} className="episode-row" onClick={() => onSelectChapter(story, ch)}>
-                  <span className="episode-row-num">{String(ch.number).padStart(2, '0')}</span>
-                  <div className="episode-row-body">
-                    <strong>{ch.title}</strong>
-                    <p>{ch.previewLine}</p>
+                <button
+                  key={ch.id}
+                  className={isIvoryRow ? 'chapter-row-free' : 'chapter-row-locked'}
+                  onClick={() => onSelectChapter(story, ch)}
+                >
+                  <span style={{ fontWeight: 600, fontSize: 13.5, opacity: 0.72 }}>
+                    {String(ch.number).padStart(2, '0')}
+                  </span>
+
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ display: 'block', fontSize: 15 }}>{ch.title}</strong>
                   </div>
-                  <div className="episode-row-meta">
-                    <span className="episode-duration">{ch.minutes} min</span>
-                    {ch.free ? (
-                      <span className="pill-badge free">GRATUIT</span>
-                    ) : unlocked ? (
-                      <span className="pill-badge gold">
-                        {hasPass ? <Crown size={11} /> : <Check size={11} />}
-                        {hasPass ? 'PASS' : 'DÉBLOQUÉ'}
+
+                  <div className="ch-min-col" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                    <span style={{ fontSize: 12.5, opacity: 0.75 }}>{ch.minutes} min de lecture</span>
+
+                    {isIvoryRow && (
+                      isRead ? (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            padding: '3px 10px',
+                            borderRadius: 999,
+                            background: 'rgba(212, 175, 55, 0.16)',
+                            color: '#7a590f',
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                          }}
+                        >
+                          <Check size={11} /> Lu
+                        </span>
+                      ) : isCurrentProgress || (readProgress?.chapterId === ch.id) ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: 110 }}>
+                          <span className="progress-track" style={{ background: 'rgba(27,20,20,0.14)' }}>
+                            <i style={{ width: `${readProgress?.chapterId === ch.id ? readProgress.percent : 70}%` }} />
+                          </span>
+                          <span style={{ fontSize: 11.5, fontWeight: 600 }}>
+                            {readProgress?.chapterId === ch.id ? readProgress.percent : 70} %
+                          </span>
+                        </div>
+                      ) : null
+                    )}
+                  </div>
+
+                  <div style={{ justifySelf: 'end' }}>
+                    {isIvoryRow ? (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '5px 11px',
+                          borderRadius: 5,
+                          border: '1px solid rgba(27, 20, 20, 0.25)',
+                          fontSize: 12,
+                          fontWeight: 600,
+                        }}
+                      >
+                        AperÃ§u gratuit
                       </span>
+                    ) : unlocked ? (
+                      <span className="badge-pill coral">{hasPass ? 'Pass' : 'DÃ©bloquÃ©'}</span>
                     ) : (
-                      <span className="pill-badge gold">
-                        <LockKeyhole size={11} /> {ch.price} pièces
+                      <span className="badge-pill burgundy">
+                        <LockKeyhole size={11} /> Premium
                       </span>
                     )}
-                    <ArrowRight size={15} style={{ color: 'var(--text-muted)' }} />
                   </div>
                 </button>
               )
@@ -205,193 +307,182 @@ export function ReaderPage({
   go: (path: string) => void
 }) {
   const isUnlocked = hasPass || chapter.free || unlockedIds.includes(chapter.id)
-  const [scrollPct, setScrollPct] = useState(8)
+  const [scrollPct, setScrollPct] = useState(68)
+  const [bookmarked, setBookmarked] = useState(false)
   const idx = story.chapters.findIndex((c) => c.id === chapter.id)
   const prev = story.chapters[idx - 1]
   const next = story.chapters[idx + 1]
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
-    setScrollPct(10)
-    onSaveReadProgress(story.id, chapter.id, 10)
+    setScrollPct(68)
+    onSaveReadProgress(story.id, chapter.id, 68)
   }, [story.id, chapter.id])
 
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
-      const pct = max > 0 ? Math.min(100, Math.max(10, Math.round((window.scrollY / max) * 100))) : 100
-      setScrollPct(pct)
-      onSaveReadProgress(story.id, chapter.id, pct)
+      if (max > 40) {
+        const pct = Math.min(100, Math.max(10, Math.round((window.scrollY / max) * 100)))
+        setScrollPct(pct)
+        onSaveReadProgress(story.id, chapter.id, pct)
+      }
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [story.id, chapter.id, onSaveReadProgress])
 
-  return (
-    <main className={`reader-shell theme-${prefs.readerTheme}`}>
-      <div className="reader-progress-bar">
-        <i style={{ width: `${scrollPct}%` }} />
-      </div>
+  const cycleSpacing = () => {
+    const order: UserPreferences['readerSpacing'][] = ['compact', 'normal', 'airy']
+    const nextIdx = (order.indexOf(prefs.readerSpacing) + 1) % order.length
+    onUpdatePrefs({ readerSpacing: order[nextIdx] })
+  }
 
+  const cycleTheme = () => {
+    const order: UserPreferences['readerTheme'][] = ['ivory', 'sepia', 'dark']
+    const nextIdx = (order.indexOf(prefs.readerTheme) + 1) % order.length
+    onUpdatePrefs({ readerTheme: order[nextIdx] })
+  }
+
+  const lineHeight = prefs.readerSpacing === 'compact' ? 1.55 : prefs.readerSpacing === 'airy' ? 2.05 : 1.78
+  const spacingLabel =
+    prefs.readerSpacing === 'compact' ? 'Compact' : prefs.readerSpacing === 'airy' ? 'AÃ©rÃ©' : 'Interlignage'
+  const themeLabel =
+    prefs.readerTheme === 'ivory' ? 'Papier' : prefs.readerTheme === 'sepia' ? 'SÃ©pia' : 'Nuit'
+
+  return (
+    <main className="reader-shell">
+      {/* Screen 8 Top Reading Toolbar */}
       <div className="reader-topbar">
-        <button className="back-btn" onClick={() => go(`story/${story.id}`)}>
-          <ArrowLeft size={15} /> {story.title}
+        <button className="checkout-back-btn" onClick={() => go(`story/${story.id}`)}>
+          <ChevronLeft size={16} /> Sommaire
         </button>
 
-        <div className="reader-controls">
-          <button
-            className="reader-ctrl-pill"
-            onClick={() => onUpdatePrefs({ readerSize: Math.max(16, prefs.readerSize - 1) })}
-            aria-label="Réduire la taille du texte"
-          >
-            A−
-          </button>
-          <button
-            className="reader-ctrl-pill"
-            onClick={() => onUpdatePrefs({ readerSize: Math.min(25, prefs.readerSize + 1) })}
-            aria-label="Agrandir la taille du texte"
-          >
-            A+
-          </button>
-          <button
-            className={`reader-ctrl-pill ${prefs.readerFont === 'serif' ? 'active' : ''}`}
-            onClick={() =>
-              onUpdatePrefs({ readerFont: prefs.readerFont === 'serif' ? 'sans' : 'serif' })
-            }
-          >
-            <Type size={13} /> {prefs.readerFont === 'serif' ? 'Sérif' : 'Sans'}
-          </button>
-          <div className="theme-swatches" role="group" aria-label="Ambiance de lecture">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
-              className={`theme-swatch ${prefs.readerTheme === 'obsidian' ? 'active' : ''}`}
-              style={{ background: '#070709' }}
-              title="Obsidienne"
-              aria-label="Thème Obsidienne"
-              onClick={() => onUpdatePrefs({ readerTheme: 'obsidian' })}
-            />
+              className="player-icon-btn"
+              onClick={() => onUpdatePrefs({ readerSize: Math.max(16, prefs.readerSize - 1) })}
+              aria-label="RÃ©duire le texte"
+            >
+              Aâˆ’
+            </button>
             <button
-              className={`theme-swatch ${prefs.readerTheme === 'charcoal' ? 'active' : ''}`}
-              style={{ background: '#171720' }}
-              title="Anthracite"
-              aria-label="Thème Anthracite"
-              onClick={() => onUpdatePrefs({ readerTheme: 'charcoal' })}
-            />
-            <button
-              className={`theme-swatch ${prefs.readerTheme === 'sepia' ? 'active' : ''}`}
-              style={{ background: '#261e15' }}
-              title="Sépia nocturne"
-              aria-label="Thème Sépia nocturne"
-              onClick={() => onUpdatePrefs({ readerTheme: 'sepia' })}
-            />
+              className="player-icon-btn"
+              onClick={() => onUpdatePrefs({ readerSize: Math.min(25, prefs.readerSize + 1) })}
+              aria-label="Agrandir le texte"
+            >
+              A+
+            </button>
           </div>
+
+          <span style={{ color: 'var(--border-strong)' }}>|</span>
+
+          <button className="player-icon-btn" style={{ fontSize: 13 }} onClick={cycleSpacing}>
+            <SlidersHorizontal size={14} /> {spacingLabel}
+          </button>
+
+          <span style={{ color: 'var(--border-strong)' }}>|</span>
+
+          <button className="player-icon-btn" style={{ fontSize: 13 }} onClick={cycleTheme}>
+            <Moon size={14} /> ThÃ¨me : {themeLabel}
+          </button>
+
+          <span style={{ color: 'var(--border-strong)' }}>|</span>
+
+          <button
+            className="player-icon-btn"
+            style={{ fontSize: 13, color: bookmarked ? 'var(--coral)' : undefined }}
+            onClick={() => setBookmarked((b) => !b)}
+          >
+            <Bookmark size={14} fill={bookmarked ? 'currentColor' : 'none'} /> Marque-page
+          </button>
         </div>
       </div>
 
-      <div className="reader-grid">
+      {/* Screen 8 Ivory Paper Reading Canvas */}
+      <div className={`reader-paper theme-${prefs.readerTheme}`}>
         <article className="reader-article">
-          <header className="reader-article-head">
-            <span className="eyebrow">
-              {story.title} · CHAPITRE {chapter.number}
-            </span>
-            <h1>{chapter.title}</h1>
-            <small style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              par {story.author} · {chapter.minutes} min de lecture · {scrollPct} %
-            </small>
-          </header>
+          <h1>
+            Chapitre {chapter.number} â€” {chapter.title}
+          </h1>
+          <div className="reader-rule" />
 
           {isUnlocked ? (
             <div
-              className={`reader-prose font-${prefs.readerFont}`}
-              style={{ fontSize: `${prefs.readerSize}px` }}
+              className="reader-prose"
+              style={{ fontSize: `${prefs.readerSize}px`, lineHeight }}
             >
               {chapter.content.map((paragraph, index) => (
-                <p key={index} className={index === 0 ? 'lead' : ''}>
-                  {paragraph}
-                </p>
+                <p key={index}>{paragraph}</p>
               ))}
-              <div style={{ textAlign: 'center', color: 'var(--gold)', margin: '32px 0 12px', letterSpacing: '0.4em' }}>
-                ✦ ✦ ✦
-              </div>
             </div>
           ) : (
-            <>
+            <div>
               <div
-                className={`reader-prose font-${prefs.readerFont} preview-fade`}
-                style={{ fontSize: `${prefs.readerSize}px` }}
+                className="reader-prose"
+                style={{ fontSize: `${prefs.readerSize}px`, lineHeight, opacity: 0.85 }}
               >
-                <p className="lead">{chapter.previewLine}</p>
+                <p>{chapter.previewLine}</p>
                 <p>{chapter.content[0]}</p>
               </div>
 
-              <div className="chapter-paywall-card">
-                <span className="eyebrow">
-                  <LockKeyhole size={12} /> FIN DE L’APERÇU GRATUIT
+              <div
+                style={{
+                  marginTop: 28,
+                  padding: 26,
+                  borderRadius: 'var(--radius)',
+                  background: prefs.readerTheme === 'dark' ? '#1c1515' : '#ebe0d2',
+                  color: prefs.readerTheme === 'dark' ? 'var(--ivory)' : 'var(--ivory-ink)',
+                  textAlign: 'center',
+                }}
+              >
+                <span className="kicker" style={{ color: '#8d6815' }}>
+                  <LockKeyhole size={12} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                  CHAPITRE PREMIUM
                 </span>
-                <h2>Débloquer le chapitre {chapter.number}</h2>
-                <p>
-                  Poursuivez la lecture de <em>{story.title}</em> immédiatement avec {chapter.price} pièces ou avec le
-                  Pass AUREA.
+                <h2 style={{ fontFamily: 'var(--serif)', fontSize: 24, margin: '8px 0 8px' }}>
+                  DÃ©bloquer le chapitre {chapter.number}
+                </h2>
+                <p style={{ margin: '0 0 18px', fontSize: 14, opacity: 0.82 }}>
+                  Poursuivez la lecture de <em>{story.title}</em> immÃ©diatement pour {chapter.price} crÃ©dits ou avec
+                  lâ€™accÃ¨s mensuel.
                 </p>
                 <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(story, chapter)}>
                   <Coins size={16} /> Débloquer · {chapter.price} pièces
                 </button>
               </div>
-            </>
+            </div>
           )}
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: 12,
-              marginTop: 44,
-              paddingTop: 24,
-              borderTop: '1px solid var(--border)',
-            }}
-          >
-            <button
-              className="btn btn-ghost btn-sm"
-              disabled={!prev}
-              onClick={() => prev && onSelectChapter(story, prev)}
-            >
-              <SkipBack size={14} /> Chapitre précédent
-            </button>
-            <button
-              className="btn btn-outline-gold btn-sm"
-              disabled={!next}
-              onClick={() => next && onSelectChapter(story, next)}
-            >
-              Chapitre suivant <SkipForward size={14} />
-            </button>
-          </div>
         </article>
+      </div>
 
-        <aside className="watch-sidebar">
-          <span className="eyebrow">CHAPITRES</span>
-          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 20, margin: '4px 0 0' }}>{story.title}</h2>
-          <div className="watch-sidebar-list">
-            {story.chapters.map((ch) => {
-              const chUnlocked = hasPass || ch.free || unlockedIds.includes(ch.id)
-              return (
-                <button
-                  key={ch.id}
-                  className={`watch-ep-item ${ch.id === chapter.id ? 'active' : ''}`}
-                  onClick={() => onSelectChapter(story, ch)}
-                >
-                  <div className="watch-ep-copy">
-                    <b>
-                      {String(ch.number).padStart(2, '0')} · {ch.title}
-                    </b>
-                    <small>
-                      {ch.minutes} min · {ch.free ? 'Gratuit' : chUnlocked ? 'Débloqué' : `${ch.price} pièces`}
-                    </small>
-                  </div>
-                  {!chUnlocked && <LockKeyhole size={14} style={{ color: 'var(--gold)', flexShrink: 0 }} />}
-                </button>
-              )
-            })}
-          </div>
-        </aside>
+      {/* Screen 8 Bottom Navigation Bar */}
+      <div className="reader-bottom-bar">
+        <button
+          className="checkout-back-btn"
+          disabled={!prev}
+          style={{ opacity: prev ? 1 : 0.35 }}
+          onClick={() => prev && onSelectChapter(story, prev)}
+        >
+          <ChevronLeft size={16} /> Chapitre prÃ©cÃ©dent
+        </button>
+
+        <div className="progress-line-row" style={{ flex: 1, maxWidth: 460 }}>
+          <span className="progress-track">
+            <i style={{ width: `${scrollPct}%` }} />
+          </span>
+          <span style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>{scrollPct} %</span>
+        </div>
+
+        <button
+          className="checkout-back-btn"
+          disabled={!next}
+          style={{ opacity: next ? 1 : 0.35 }}
+          onClick={() => next && onSelectChapter(story, next)}
+        >
+          Chapitre suivant <ChevronRight size={16} />
+        </button>
       </div>
     </main>
   )
