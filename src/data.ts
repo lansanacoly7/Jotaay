@@ -1,5 +1,5 @@
-export type Episode = { id: string; number: number; title: string; duration: string; free: boolean; price: number; image: string }
-export type Series = { id: string; title: string; genre: string; category: string; synopsis: string; year: number; rating: string; episodes: Episode[]; image: string; banner: string; badge?: string; exclusive?: boolean }
+export type Episode = { id: string; number: number; title: string; duration: string; free: boolean; price: number; image: string; video?: string | null }
+export type Series = { id: string; title: string; genre: string; category: string; synopsis: string; year: number; rating?: string; episodes: Episode[]; image: string; banner: string; badge?: string; exclusive?: boolean }
 
 const photos = {
   hero: 'photo-1531058020387-3be344556be6',
@@ -45,7 +45,7 @@ export const series: Series[] = titles.map((title, i) => ({
   episodes: episodeNames[i].map((name, n) => ({ id: `s${i + 1}-e${n + 1}`, number: n + 1, title: name, duration: `${n === 2 ? 2 : 1}:${n % 2 ? '48' : '32'}`, free: n < 2, price: 15 + (n % 3) * 5, image: image(faces[(i + n) % faces.length], 600) }))
 }))
 
-export const heroSeries = series[0]
+export let heroSeries = series[0]
 export const coinPacks = [
   { price: 300, coins: 30, label: 'Découverte' },
   { price: 500, coins: 55, label: 'Populaire' },
@@ -55,7 +55,7 @@ export const coinPacks = [
 export const categories = ['Tout', 'Drame', 'Mystère', 'Romance', 'Action', 'Policier']
 
 export type Chapter = { id: string; number: number; title: string; free: boolean; price: number; minutes: number; content: string[] }
-export type Book = { id: string; title: string; author: string; genre: string; category: string; synopsis: string; rating: string; reads: string; likes: string; cover: string; banner: string; color: string; badge?: string; exclusive?: boolean; seriesId?: string; chapters: Chapter[] }
+export type Book = { id: string; title: string; author: string; genre: string; category: string; synopsis: string; rating?: string; reads?: string; likes?: string; cover: string; banner: string; color: string; badge?: string; exclusive?: boolean; seriesId?: string; chapters: Chapter[] }
 
 const chapter = (bookId: string, n: number, title: string, content: string[], free = n <= 2): Chapter => ({ id: `${bookId}-c${n}`, number: n, title, free, price: free ? 0 : 10 + (n % 3) * 5, minutes: 3 + (n % 4), content })
 
@@ -193,3 +193,18 @@ export const books: Book[] = [
 ]
 
 export const bookCategories = ['Tout', 'Romance', 'Drame', 'Historique', 'Aventure', 'Mystère']
+
+type Catalog = { series: Series[]; books: Book[]; categories: string[]; bookCategories: string[] }
+
+/** Remplace le contenu de démonstration par celui publié dans le back-office. À appeler avant le premier rendu. */
+export async function loadCatalog() {
+  const response = await fetch('/api/catalog/')
+  if (!response.ok) throw new Error(`API ${response.status}`)
+  const data: Catalog = await response.json()
+  if (!data.series.length || !data.books.length) throw new Error('Publiez au moins une série et un livre.')
+  series.splice(0, series.length, ...data.series)
+  books.splice(0, books.length, ...data.books)
+  categories.splice(0, categories.length, 'Tout', ...data.categories)
+  bookCategories.splice(0, bookCategories.length, 'Tout', ...data.bookCategories)
+  heroSeries = series[0]
+}

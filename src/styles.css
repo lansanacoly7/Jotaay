@@ -186,3 +186,6 @@
 }
 @keyframes nav-drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}.main-nav.is-open,.main-nav button.active:after{animation:none!important}.topbar{transition:none}}
+.hero { position: relative; isolation: isolate; }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; -webkit-mask-image: linear-gradient(90deg, transparent 15%, #000 75%); mask-image: linear-gradient(90deg, transparent 15%, #000 75%); }
+@media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }

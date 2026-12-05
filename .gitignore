@@ -6,3 +6,10 @@ dist/
 .*.swp
 .DS_Store
 tsconfig.tsbuildinfo
+
+# Backend Django
+backend/.venv/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+__pycache__/
