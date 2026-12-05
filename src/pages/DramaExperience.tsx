@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { dramas, videoQualities, type Drama, type Episode, type VideoQuality } from '../data'
 import type { WatchProgress } from '../types'
-import { DramaCard, DramaTitle, Reveal } from '../components/Shared'
+import { DramaCard } from '../components/Shared'
 
 export function DramaDetailPage({
   drama,
@@ -56,11 +56,11 @@ export function DramaDetailPage({
 
   return (
     <main>
-      <Reveal delay={0.05}>
-      <section className="detail-hero" style={{ backgroundImage: `url("${drama.banner}")` }}>
-        <button className="back-btn" onClick={() => go('dramas')}>
-          <ArrowLeft size={15} /> Séries
-        </button>
+      {/* Screen 3 Hero */}
+      <section className="drama-detail-hero" style={{ backgroundImage: `url("${drama.banner}")` }}>
+        <div className="drama-detail-copy">
+          <span className="kicker" style={{ color: '#c4b8b0' }}>{drama.subtitle}</span>
+          <h1>{drama.title}</h1>
 
           <div className="meta-line">
             <span>{drama.genre}</span>
@@ -87,9 +87,9 @@ export function DramaDetailPage({
             </div>
           </div>
 
-          <div className="hero-actions">
-            <button className="btn btn-gold btn-shine" onClick={() => onSelectEpisode(drama, resumeEp || drama.episodes[0])}>
-              <Play size={15} fill="currentColor" />
+          <div className="home-hero-actions">
+            <button className="btn btn-coral" onClick={() => onSelectEpisode(drama, resumeEp || drama.episodes[0])}>
+              <Play size={14} fill="currentColor" />
               {resumeEp ? `Reprendre l’épisode ${resumeEp.number}` : 'Regarder l’épisode 1'}
             </button>
 
@@ -108,88 +108,92 @@ export function DramaDetailPage({
           </div>
         </div>
       </section>
-      </Reveal>
 
-      <div className="detail-body">
-        <Reveal delay={0.16}>
-        <section>
-          <div className="episode-selector-head">
-            <div>
-              <span className="eyebrow">SAISON 1 · {drama.episodes.length} ÉPISODES</span>
-              <h2>Épisodes</h2>
-            </div>
-
-            <div className="chip-group">
-              {(['all', 'free', 'premium'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  className={`chip-btn ${filterMode === tab ? 'active' : ''}`}
-                  onClick={() => setFilterMode(tab)}
-                >
-                  {tab === 'all' ? 'Tous' : tab === 'free' ? 'Gratuits' : 'Premium'}
-                </button>
+      {/* Screen 3 Episodes Table */}
+      <section className="drama-detail-section">
+        <div className="season-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <strong style={{ fontFamily: 'var(--serif)', fontSize: 22 }}>Saison</strong>
+            <select
+              className="season-select"
+              value={season}
+              onChange={(e) => setSeason(Number(e.target.value))}
+              aria-label="Sélectionner une saison"
+            >
+              {Array.from({ length: drama.seasonsCount }, (_, i) => i + 1).map((s) => (
+                <option key={s} value={s}>
+                  Saison {s}
+                </option>
               ))}
             </select>
           </div>
 
-          <div className="episode-list reveal-stagger">
-            {filteredEpisodes.map((ep) => {
-              const isUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
-              const pct = episodeProgressMap[ep.id] || 0
-              return (
-                <button key={ep.id} className="episode-row" onClick={() => onSelectEpisode(drama, ep)}>
-                  <div className="episode-row-thumb">
-                    <img src={ep.image} alt={ep.title} loading="lazy" />
-                    <span className="episode-row-play">
-                      {isUnlocked ? (
-                        <Play size={20} fill="currentColor" style={{ color: 'var(--gold-bright)' }} />
-                      ) : (
-                        <LockKeyhole size={18} style={{ color: 'var(--gold)' }} />
-                      )}
-                    </span>
-                    {pct > 0 && (
-                      <span className="episode-row-progress">
-                        <i style={{ width: `${pct}%` }} />
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="episode-row-num">{String(ep.number).padStart(2, '0')}</span>
-
-                  <div className="episode-row-body">
-                    <strong>{ep.title}</strong>
-                    <p>{ep.synopsis}</p>
-                  </div>
-
-                  <div className="episode-row-meta">
-                    <span className="episode-duration">{ep.duration}</span>
-                    {ep.free ? (
-                      <span className="pill-badge free">GRATUIT</span>
-                    ) : isUnlocked ? (
-                      <span className="pill-badge gold">
-                        {hasPass ? <Crown size={11} /> : <Check size={11} />}
-                        {hasPass ? 'PASS' : 'DÉBLOQUÉ'}
-                      </span>
-                    ) : (
-                      <span className="pill-badge gold">
-                        <LockKeyhole size={11} /> {ep.price} pièces
-                      </span>
-                    )}
-                    <ArrowRight size={15} style={{ color: 'var(--text-muted)' }} />
-                  </div>
-                </button>
-              )
-            })}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <button
+              className="view-all-link"
+              onClick={() => go(`episodes/${drama.id}`)}
+            >
+              Vue détaillée <ArrowRight size={13} />
+            </button>
+            <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+              {drama.episodes.length} épisodes
+            </span>
           </div>
-        </section>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.3}>
-        <section>
+        <div>
+          {drama.episodes.map((ep) => {
+            const isUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
+            const pct = episodeProgressMap[ep.id] || 0
+            const watchedMin = Math.round((pct / 100) * ep.durationMinutes)
+            const statusText =
+              pct >= 100 ? 'Vu' : pct > 0 ? `${watchedMin} min / ${ep.duration}` : 'Non commencé'
+
+            return (
+              <button key={ep.id} className="episode-row-ref" onClick={() => onSelectEpisode(drama, ep)}>
+                <div className="episode-row-thumb">
+                  <img src={ep.image} alt={ep.title} loading="lazy" />
+                </div>
+
+                <div className="episode-row-text">
+                  <strong>
+                    {ep.number}. {ep.title}
+                  </strong>
+                  <p>{ep.synopsis}</p>
+                </div>
+
+                <span className="ep-dur-col" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                  {ep.duration}
+                </span>
+
+                <div className="ep-prog-col">
+                  <div className="progress-track" style={{ marginBottom: 6 }}>
+                    <i style={{ width: `${pct}%` }} />
+                  </div>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{statusText}</span>
+                </div>
+
+                <div>
+                  {ep.free ? (
+                    <span className="badge-pill outline">Gratuit</span>
+                  ) : isUnlocked ? (
+                    <span className="badge-pill coral">{hasPass ? 'Pass' : 'Débloqué'}</span>
+                  ) : (
+                    <span className="badge-pill burgundy">Premium</span>
+                  )}
+                </div>
+
+                <Play size={14} fill="currentColor" style={{ color: 'var(--ivory)', justifySelf: 'end' }} />
+              </button>
+            )
+          })}
+        </div>
+
+        <section style={{ marginTop: 64 }}>
           <div className="section-head">
             <h2>À découvrir ensuite</h2>
           </div>
-          <div className="drama-grid-4 reveal-stagger">
+          <div className="drama-grid-4">
             {dramas
               .filter((d) => d.id !== drama.id)
               .slice(0, 4)
@@ -205,8 +209,145 @@ export function DramaDetailPage({
               ))}
           </div>
         </section>
-        </Reveal>
-      </div>
+      </section>
+    </main>
+  )
+}
+
+export function DramaEpisodesPage({
+  drama,
+  unlockedIds,
+  hasPass,
+  watchProgress,
+  episodeProgressMap,
+  onSelectEpisode,
+  go,
+}: {
+  drama: Drama
+  unlockedIds: string[]
+  hasPass: boolean
+  watchProgress: WatchProgress | null
+  episodeProgressMap: Record<string, number>
+  onSelectEpisode: (d: Drama, ep: Episode) => void
+  go: (path: string) => void
+}) {
+  const [season, setSeason] = useState(1)
+  const resumeEp =
+    (watchProgress && watchProgress.dramaId === drama.id
+      ? drama.episodes.find((e) => e.id === watchProgress.episodeId)
+      : undefined) ||
+    drama.episodes.find((e) => (episodeProgressMap[e.id] || 0) < 100 && (episodeProgressMap[e.id] || 0) > 0) ||
+    drama.episodes[Math.min(2, drama.episodes.length - 1)]
+
+  return (
+    <main className="split-episodes-layout">
+      {/* Screen 5 Left Poster Column */}
+      <aside className="split-poster-col">
+        <button className="checkout-back-btn" style={{ marginBottom: 14 }} onClick={() => go(`drama/${drama.id}`)}>
+          <ArrowLeft size={14} /> Fiche de la série
+        </button>
+
+        <div className="split-poster-art">
+          <img src={drama.image} alt={drama.title} />
+        </div>
+
+        <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, lineHeight: 1.06, margin: '0 0 8px', color: 'var(--ivory)' }}>
+          {drama.title}
+        </h1>
+        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 12 }}>
+          Série · {drama.genre} · {drama.country}
+        </div>
+        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 18px' }}>
+          {drama.synopsis}
+        </p>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Saison</span>
+          <select
+            className="season-select"
+            style={{ flex: 1 }}
+            value={season}
+            onChange={(e) => setSeason(Number(e.target.value))}
+          >
+            {Array.from({ length: drama.seasonsCount }, (_, i) => i + 1).map((s) => (
+              <option key={s} value={s}>
+                Saison {s}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          className="btn btn-coral"
+          style={{ width: '100%' }}
+          onClick={() => onSelectEpisode(drama, resumeEp)}
+        >
+          <Play size={14} fill="currentColor" /> Reprendre la série
+        </button>
+      </aside>
+
+      {/* Screen 5 Right Episode Stack */}
+      <section>
+        <div style={{ marginBottom: 16 }}>
+          <h2 style={{ fontFamily: 'var(--sans)', fontSize: 24, margin: '0 0 4px' }}>Épisodes</h2>
+          <small style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+            Saison {season} — {drama.episodes.length} épisodes
+          </small>
+        </div>
+
+        <div>
+          {drama.episodes.map((ep) => {
+            const isNext = ep.id === resumeEp.id
+            const isUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
+            const pct = episodeProgressMap[ep.id] || 0
+            const progressLabel =
+              pct >= 100 ? 'Vu à 100 %' : pct > 0 ? `Repris à ${pct} %` : ''
+
+            return (
+              <button
+                key={ep.id}
+                className={`episode-row-ref ${isNext ? 'is-next' : ''}`}
+                style={{ gridTemplateColumns: '152px minmax(0, 1fr) 104px' }}
+                onClick={() => onSelectEpisode(drama, ep)}
+              >
+                <div className="episode-row-thumb">
+                  <img src={ep.image} alt={ep.title} loading="lazy" />
+                </div>
+
+                <div className="episode-row-text">
+                  <strong>
+                    Épisode {ep.number} — {ep.title}
+                  </strong>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{ep.duration}</div>
+                  <p>{ep.synopsis}</p>
+                  {pct > 0 && (
+                    <div className="progress-line-row" style={{ marginTop: 8, maxWidth: 260 }}>
+                      <span className="progress-track">
+                        <i style={{ width: `${pct}%` }} />
+                      </span>
+                      <span style={{ fontSize: 11, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                        {progressLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ justifySelf: 'end' }}>
+                  {isNext ? (
+                    <span className="badge-pill coral">À suivre</span>
+                  ) : ep.free ? (
+                    <span className="badge-pill outline">Gratuit</span>
+                  ) : isUnlocked ? (
+                    <span className="badge-pill coral">{hasPass ? 'Pass' : 'Débloqué'}</span>
+                  ) : (
+                    <span className="badge-pill burgundy">Premium</span>
+                  )}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </section>
     </main>
   )
 }
@@ -359,8 +500,8 @@ export function WatchPage({
                 <p>
                   Débloquez cet épisode pour {episode.price} crédits — ou profitez de tout le catalogue avec l’accès mensuel.
                 </p>
-                <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(drama, episode)}>
-                  <Coins size={16} /> Débloquer ({episode.price} pièces)
+                <button className="btn btn-coral" onClick={() => onRequestUnlock(drama, episode)}>
+                  Débloquer ({episode.price} crédits)
                 </button>
               </div>
             ) : (
@@ -394,7 +535,7 @@ export function WatchPage({
                         : `Premium · ${nextEp.price} crédits`}
                     </small>
                     <button
-                      className="btn btn-gold btn-shine btn-sm"
+                      className="btn btn-coral btn-sm"
                       style={{ width: '100%' }}
                       onClick={() => onSelectEpisode(drama, nextEp)}
                     >
@@ -485,7 +626,6 @@ export function WatchPage({
             )}
           </div>
 
-          <Reveal delay={0.2}>
           <div
             style={{
               display: 'flex',
@@ -522,11 +662,10 @@ export function WatchPage({
               </button>
             </div>
           </div>
-          </Reveal>
         </div>
 
-        <aside className="watch-sidebar">
-          <Reveal delay={0.3}>
+        {/* Right Episode Sidebar */}
+        <aside>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <strong style={{ display: 'block', fontSize: 18 }}>Épisodes</strong>
@@ -577,31 +716,6 @@ export function WatchPage({
               )
             })}
           </div>
-
-          {nextEp && (
-            <div
-              style={{
-                marginTop: 18,
-                paddingTop: 16,
-                borderTop: '1px solid var(--border)',
-              }}
-            >
-              <span className="eyebrow" style={{ fontSize: 9.5 }}>
-                À SUIVRE
-              </span>
-              <p style={{ margin: '6px 0 12px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                Ép. {nextEp.number} : {nextEp.title} ({nextEp.duration})
-              </p>
-              <button
-                className="btn btn-gold btn-shine btn-sm"
-                style={{ width: '100%' }}
-                onClick={() => onSelectEpisode(drama, nextEp)}
-              >
-                Lancer l’épisode suivant <ArrowRight size={14} />
-              </button>
-            </div>
-          )}
-        </Reveal>
         </aside>
       </div>
     </main>

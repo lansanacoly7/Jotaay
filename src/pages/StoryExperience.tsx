@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import { stories, type Chapter, type Story } from '../data'
 import type { ReadProgress, UserPreferences } from '../types'
-import { StoryPosterCard, Reveal } from '../components/Shared'
 
 export function StoryDetailPage({
   story,
@@ -46,14 +45,18 @@ export function StoryDetailPage({
   const recommendations = stories.filter((s) => s.id !== story.id).slice(0, 2)
 
   return (
-    <main>
-      <Reveal delay={0.05}>
-      <section className="story-detail-hero" style={{ backgroundImage: `url("${story.banner}")` }}>
-        <button className="back-btn" onClick={() => go('stories')}>
-          <ArrowLeft size={15} /> Histoires
-        </button>
-
-        <div className="story-detail-grid">
+    <main className="story-detail-layout">
+      {/* Screen 7 Left Cover + Recommendations */}
+      <aside>
+        <div
+          className="story-cover-large"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(245,237,227,0.88) 0%, rgba(245,237,227,0.72) 28%, rgba(12,10,10,0.22) 60%, rgba(12,10,10,0.78) 100%), url("${story.cover}")`,
+          }}
+        >
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#2b201f', textAlign: 'center' }}>
+            {story.author}
+          </span>
           <div
             style={{
               fontFamily: 'var(--serif)',
@@ -121,66 +124,47 @@ export function StoryDetailPage({
             <span style={{ color: 'var(--text-secondary)' }}>
               Chapitre {activeChapterNum} sur {story.totalChaptersLabel} Â· {overallPct} %
             </span>
-            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(36px, 4.4vw, 56px)', margin: '12px 0 8px' }}>
-              {story.title}
-            </h1>
-            <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--gold-bright)' }}>par {story.author}</p>
-
-            <div className="hero-meta">
-              <span style={{ color: 'var(--gold)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Star size={13} fill="currentColor" /> {story.rating}
-              </span>
-              <span className="dot">·</span>
-              <span>{story.genre}</span>
-              <span className="dot">·</span>
-              <span>{story.reads} lectures</span>
-              <span className="dot">·</span>
-              <span>{story.chapters.length} chapitres</span>
-            </div>
-
-            <p className="hero-desc">{story.synopsis}</p>
-
-            <div className="hero-actions">
-              <button
-                className="btn btn-gold btn-shine"
-                onClick={() => onSelectChapter(story, resumeCh || story.chapters[0])}
-              >
-                <BookOpen size={15} />
-                {resumeCh ? `Reprendre au chapitre ${resumeCh.number}` : 'Lire le chapitre 1 (gratuit)'}
-              </button>
-
-              <button
-                className="btn btn-ghost"
-                style={saved ? { borderColor: 'var(--gold)', color: 'var(--gold)' } : undefined}
-                onClick={() => onToggleSaveStory(story.id)}
-              >
-                <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />
-                {saved ? 'Enregistrée' : 'Ma liste'}
-              </button>
-
-              {story.dramaId && (
-                <button className="btn btn-outline-gold" onClick={() => go(`drama/${story.dramaId}`)}>
-                  <Clapperboard size={15} /> Voir la série liée
-                </button>
-              )}
-            </div>
           </div>
+          <div className="progress-track">
+            <i style={{ width: `${overallPct}%` }} />
           </div>
-        </section>
-      </Reveal>
+        </div>
 
-      <div className="detail-body">
-        <Reveal delay={0.16}>
-        <section>
-          <div className="episode-selector-head">
-            <div>
-              <span className="eyebrow">SOMMAIRE</span>
-              <h2>Chapitres</h2>
-            </div>
-            <span className="pill-badge free">Extrait gratuit sur tous les chapitres premium</span>
-          </div>
+        <div className="home-hero-actions">
+          <button
+            className="btn btn-coral"
+            onClick={() => onSelectChapter(story, resumeCh || story.chapters[0])}
+          >
+            <BookOpen size={15} /> Continuer la lecture
+          </button>
 
-          <div className="episode-list reveal-stagger">
+          <button
+            className="btn btn-ghost"
+            style={saved ? { borderColor: 'var(--coral)', color: 'var(--coral)' } : undefined}
+            onClick={() => onToggleSaveStory(story.id)}
+          >
+            <Bookmark size={14} fill={saved ? 'currentColor' : 'none'} />
+            {saved ? 'EnregistrÃ©e' : 'Enregistrer'}
+          </button>
+
+          {story.dramaId && (
+            <button className="btn btn-outline-accent" onClick={() => go(`drama/${story.dramaId}`)}>
+              Voir la sÃ©rie liÃ©e <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
+
+        <div className="story-tabs">
+          <button className={tab === 'chapters' ? 'active' : ''} onClick={() => setTab('chapters')}>
+            Chapitres
+          </button>
+          <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}>
+            Ã€ propos
+          </button>
+        </div>
+
+        {tab === 'chapters' ? (
+          <div className="chapter-list-ref">
             {story.chapters.map((ch) => {
               const unlocked = hasPass || ch.free || unlockedIds.includes(ch.id)
               const isIvoryRow = ch.free
@@ -260,25 +244,19 @@ export function StoryDetailPage({
               )
             })}
           </div>
-        </section>
-        </Reveal>
-
-        <Reveal delay={0.3}>
-        <section>
-          <div className="section-head">
-            <h2>Autres histoires à lire</h2>
+        ) : (
+          <div className="settings-card" style={{ marginTop: 18 }}>
+            <span className="kicker">NOTE Ã‰DITORIALE</span>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)' }}>
+              Ã‰crit par <strong>{story.author}</strong>, ce rÃ©cit explore les mÃ©moires familiales et les destins croisÃ©s
+              dâ€™Afrique de lâ€™Ouest. Les trois premiers chapitres sont accessibles librement en aperÃ§u gratuit.
+            </p>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+              Note des lecteurs : {story.rating} Â· {story.reads} lectures enregistrÃ©es
+            </div>
           </div>
-          <div className="stories-catalog-grid reveal-stagger">
-            {stories
-              .filter((s) => s.id !== story.id)
-              .slice(0, 5)
-              .map((s) => (
-                <StoryPosterCard key={s.id} story={s} onOpen={() => onOpenStory(s)} />
-              ))}
-          </div>
-        </section>
-        </Reveal>
-      </div>
+        )}
+      </section>
     </main>
   )
 }
@@ -448,8 +426,8 @@ export function ReaderPage({
                   Poursuivez la lecture de <em>{story.title}</em> immÃ©diatement pour {chapter.price} crÃ©dits ou avec
                   lâ€™accÃ¨s mensuel.
                 </p>
-                <button className="btn btn-gold btn-shine" onClick={() => onRequestUnlock(story, chapter)}>
-                  <Coins size={16} /> Débloquer · {chapter.price} pièces
+                <button className="btn btn-burgundy" onClick={() => onRequestUnlock(story, chapter)}>
+                  DÃ©bloquer Â· {chapter.price} crÃ©dits
                 </button>
               </div>
             </div>

@@ -34,7 +34,6 @@ import type {
   UserPreferences,
   WatchProgress,
 } from '../types'
-import { DramaCard, DramaTitle, StoryPosterCard, Reveal } from '../components/Shared'
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
@@ -51,7 +50,6 @@ export function PremiumWalletPage({
 }) {
   return (
     <main className="page-container">
-      <Reveal delay={0.05}>
       <div className="page-header">
         <span className="eyebrow eyebrow-rule">PREMIUM &amp; PORTEFEUILLE</span>
         <h1>
@@ -61,9 +59,7 @@ export function PremiumWalletPage({
           Abonnez-vous à l’accès mensuel AUREA ou rechargez vos crédits via Wave et Orange Money.
         </p>
       </div>
-      </Reveal>
 
-      <Reveal delay={0.16}>
       <section className="wallet-hero-card">
         <div>
           <span className="eyebrow">MON PORTEFEUILLE</span>
@@ -92,10 +88,8 @@ export function PremiumWalletPage({
           </small>
         </div>
       </section>
-      </Reveal>
 
-      <Reveal delay={0.28}>
-      <section style={{ marginBottom: 60 }}>
+      <section style={{ marginBottom: 56 }}>
         <div className="section-head">
           <h2>Abonnements</h2>
         </div>
@@ -123,7 +117,7 @@ export function PremiumWalletPage({
               </ul>
 
               <button
-                className={`btn ${plan.badge ? 'btn-gold btn-shine' : 'btn-outline-gold'}`}
+                className={`btn ${plan.badge ? 'btn-coral' : 'btn-outline-accent'}`}
                 style={{ marginTop: 'auto' }}
                 disabled={hasPass}
                 onClick={() => onStartCheckout({ kind: 'subscription', plan })}
@@ -142,10 +136,8 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
-      </Reveal>
 
-      <Reveal delay={0.4}>
-      <section style={{ marginBottom: 60 }}>
+      <section style={{ marginBottom: 56 }}>
         <div className="section-head">
           <h2>Recharges de crédits</h2>
         </div>
@@ -171,7 +163,7 @@ export function PremiumWalletPage({
               <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{fmt(pack.price)} FCFA</div>
 
               <button
-                className={`btn btn-sm ${pack.popular ? 'btn-gold btn-shine' : 'btn-ghost'}`}
+                className={`btn btn-sm ${pack.popular ? 'btn-coral' : 'btn-ghost'}`}
                 style={{ marginTop: 'auto', width: '100%' }}
                 onClick={() => onStartCheckout({ kind: 'pack', pack })}
               >
@@ -181,9 +173,7 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
-      </Reveal>
 
-      <Reveal delay={0.52}>
       <section>
         <div className="section-head">
           <h2>Historique récent</h2>
@@ -230,7 +220,6 @@ export function PremiumWalletPage({
           ))}
         </div>
       </section>
-      </Reveal>
     </main>
   )
 }
@@ -299,56 +288,47 @@ export function LibraryPage({
   ]
 
   return (
-    <main className="page-container">
-      <Reveal delay={0.05}>
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <span className="eyebrow eyebrow-rule">MA BIBLIOTHÈQUE</span>
-          <h1>
-            Votre salon de <em>cinéma et lecture.</em>
+    <main className="library-split-layout">
+      {/* Screen 9 Left Main Column */}
+      <div>
+        <div style={{ marginBottom: 26 }}>
+          <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(34px, 3.8vw, 44px)', margin: '0 0 6px', color: 'var(--ivory)' }}>
+            Ma bibliothèque
           </h1>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>
             Mes visionnages, mes lectures et mon compte
           </p>
         </div>
-        <button className="btn btn-outline-gold btn-sm" onClick={() => go('profile')}>
-          Mon profil <ArrowRight size={14} />
-        </button>
-      </div>
-      </Reveal>
 
-      <Reveal delay={0.16}>
-      <div className="chip-group" style={{ marginBottom: 40 }}>
-        {(['all', 'dramas', 'stories', 'unlocked'] as const).map((t) => (
-          <button key={t} className={`chip-btn ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {t === 'all'
-              ? 'Tout'
-              : t === 'dramas'
-                ? `Séries (${myDramas.length})`
-                : t === 'stories'
-                  ? `Histoires (${myStories.length})`
-                  : `Débloqués (${unlockedIds.length})`}
-          </button>
-        ))}
-      </div>
-      </Reveal>
+        <section style={{ marginBottom: 38 }}>
+          <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, margin: '0 0 14px', color: 'var(--ivory)' }}>
+            Reprendre
+          </h2>
 
-      {tab === 'all' && (
-        <Reveal delay={0.28}>
-        <section style={{ marginBottom: 60 }}>
-          <div className="section-head">
-            <h2>Reprendre</h2>
-          </div>
-          <div className="continue-grid reveal-stagger">
-            {resumeDrama && resumeEp && (
-              <button className="resume-card" onClick={() => onWatchEpisode(resumeDrama, resumeEp)}>
-                <div className="resume-thumb">
-                  <img src={resumeEp.image} alt={resumeDrama.title} />
-                  <span className="resume-thumb-play">
-                    <Play size={14} fill="currentColor" />
-                  </span>
-                  <span className="resume-progress-track">
-                    <i style={{ width: `${watchProgress?.percent ?? 42}%` }} />
+          <div className="resume-duo-grid">
+            <button className="resume-visual-card" onClick={() => onWatchEpisode(resumeDrama, resumeEp)}>
+              <img src={resumeDrama.banner} alt={resumeDrama.title} />
+              <div className="resume-visual-content">
+                <span className="kicker" style={{ fontSize: 10 }}>
+                  VIDÉO · SÉRIE
+                </span>
+                <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--ivory)', margin: '2px 0' }}>
+                  {resumeDrama.title}
+                </strong>
+                <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 10 }}>
+                  Saison 1, Épisode {resumeEp.number}
+                </small>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="progress-line-row" style={{ flex: 1 }}>
+                    <span className="progress-track">
+                      <i style={{ width: `${watchPct}%` }} />
+                    </span>
+                    <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                      {watchPct} % visionné
+                    </span>
+                  </div>
+                  <span className="btn btn-coral btn-sm" style={{ height: 32, padding: '0 12px' }}>
+                    <Play size={12} fill="currentColor" /> Continuer
                   </span>
                 </div>
               </div>
@@ -383,56 +363,7 @@ export function LibraryPage({
             </button>
           </div>
         </section>
-        </Reveal>
-      )}
 
-      {(tab === 'all' || tab === 'dramas') && (
-        <Reveal delay={0.4}>
-        <section style={{ marginBottom: 60 }}>
-          <div className="section-head">
-            <h2>Séries enregistrées</h2>
-          </div>
-          {myDramas.length > 0 ? (
-            <div className="drama-grid-4 reveal-stagger">
-              {myDramas.map((d) => (
-                <DramaCard
-                  key={d.id}
-                  drama={d}
-                  compact
-                  saved
-                  onToggleSave={() => onToggleSaveDrama(d.id)}
-                  onOpen={() => onOpenDrama(d)}
-                />
-              ))}
-            </div>
-          ) : (
-            <p style={{ color: 'var(--text-muted)' }}>Aucune série enregistrée pour le moment.</p>
-          )}
-        </section>
-        </Reveal>
-      )}
-
-      {(tab === 'all' || tab === 'stories') && (
-        <Reveal delay={0.4}>
-        <section style={{ marginBottom: 60 }}>
-          <div className="section-head">
-            <h2>Histoires enregistrées</h2>
-          </div>
-          {myStories.length > 0 ? (
-            <div className="stories-catalog-grid reveal-stagger">
-              {myStories.map((s) => (
-                <StoryPosterCard key={s.id} story={s} onOpen={() => onOpenStory(s)} />
-              ))}
-            </div>
-          ) : (
-            <p style={{ color: 'var(--text-muted)' }}>Aucune histoire enregistrée pour le moment.</p>
-          )}
-        </section>
-        </Reveal>
-      )}
-
-      {tab === 'unlocked' && (
-        <Reveal delay={0.52}>
         <section>
           <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, margin: '0 0 14px', color: 'var(--ivory)' }}>
             Mes titres sauvegardés
@@ -529,8 +460,88 @@ export function LibraryPage({
             </div>
           )}
         </section>
-        </Reveal>
-      )}
+      </div>
+
+      {/* Screen 9 Right Account & Wallet Panel */}
+      <aside className="profile-sidebar-panel">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+          <span className="avatar-circle" style={{ width: 54, height: 54 }}>
+            <img src={ARTWORK.story3} alt="Aïssatou Koné" />
+          </span>
+          <div>
+            <strong style={{ display: 'block', fontSize: 18, color: 'var(--ivory)' }}>Aïssatou Koné</strong>
+            <span className="badge-pill burgundy" style={{ marginTop: 4 }}>
+              {hasPass ? 'Premium' : 'Membre'}
+            </span>
+            <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+              {hasPass ? 'Membre Premium' : 'Accès libre AUREA'}
+            </small>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+          <Calendar size={17} style={{ color: 'var(--text-secondary)' }} />
+          <div>
+            <small style={{ display: 'block', fontSize: 11.5, color: 'var(--text-muted)' }}>
+              {hasPass ? 'Prochain renouvellement' : 'Formule disponible'}
+            </small>
+            <strong style={{ fontSize: 14 }}>{hasPass ? '15 mars 2026' : 'Accès mensuel · 3 000 FCFA'}</strong>
+          </div>
+        </div>
+
+        <button className="wallet-panel-burgundy" onClick={() => go('premium')}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Coins size={22} style={{ color: 'var(--coral)' }} />
+            <div>
+              <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)' }}>Mon portefeuille</small>
+              <strong style={{ fontSize: 22, color: 'var(--ivory)' }}>{coins} crédits</strong>
+            </div>
+          </div>
+          <ChevronRight size={18} style={{ color: 'var(--text-secondary)' }} />
+        </button>
+
+        <div>
+          <button className="profile-menu-item" onClick={() => go('premium')}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <Crown size={16} style={{ color: 'var(--text-secondary)' }} /> Abonnement
+            </span>
+            <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
+          </button>
+
+          <button className="profile-menu-item" onClick={() => go('premium')}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <CreditCard size={16} style={{ color: 'var(--text-secondary)' }} /> Paiements
+            </span>
+            <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
+          </button>
+
+          <button className="profile-menu-item" onClick={() => go('profile')}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <BookOpen size={16} style={{ color: 'var(--text-secondary)' }} /> Préférences de lecture
+            </span>
+            <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
+          </button>
+
+          <button className="profile-menu-item" onClick={() => onNotify?.('Langue de l’interface : Français')}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <Globe size={16} style={{ color: 'var(--text-secondary)' }} /> Langue
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', fontSize: 12.5 }}>
+              Français <ChevronRight size={15} />
+            </span>
+          </button>
+
+          <button
+            className="profile-menu-item"
+            style={{ borderBottom: 0, color: 'var(--coral)', marginTop: 4 }}
+            onClick={() => onNotify?.('Session active · Aïssatou Koné')}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <LogOut size={16} /> Déconnexion
+            </span>
+          </button>
+        </div>
+      </aside>
     </main>
   )
 }
@@ -554,7 +565,6 @@ export function ProfilePage({
 }) {
   return (
     <main className="page-container">
-      <Reveal delay={0.05}>
       <section className="profile-hero">
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <span className="avatar-circle" style={{ width: 64, height: 64 }}>
@@ -569,14 +579,12 @@ export function ProfilePage({
           </div>
         </div>
 
-        <button className="btn btn-gold btn-shine" onClick={() => go('premium')}>
-          <Sparkles size={15} /> {hasPass ? 'Pass AUREA Actif' : 'Passer au Pass AUREA'}
+        <button className="btn btn-coral" onClick={() => go('premium')}>
+          {hasPass ? 'Membre Premium Actif' : 'Passer au Premium · 3 000 FCFA'}
         </button>
       </section>
-      </Reveal>
 
-      <Reveal delay={0.16}>
-      <section className="stats-grid-3 reveal-stagger">
+      <section className="stats-grid-3">
         <button className="stat-tile" onClick={() => go('premium')}>
           <span className="eyebrow">
             <Coins size={11} /> PORTEFEUILLE
@@ -607,9 +615,7 @@ export function ProfilePage({
           <small style={{ color: 'var(--text-muted)' }}>Gérer mon abonnement →</small>
         </button>
       </section>
-      </Reveal>
 
-      <Reveal delay={0.3}>
       <section className="settings-card">
         <div>
           <span className="eyebrow">PRÉFÉRENCES</span>
@@ -691,7 +697,6 @@ export function ProfilePage({
           </div>
         </div>
       </section>
-      </Reveal>
     </main>
   )
 }
