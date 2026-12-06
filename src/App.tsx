@@ -47,21 +47,21 @@ const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>(parseRoute)
-  const [coins, setCoins] = useState<number>(() => readStore('aurea-coins', 20))
-  const [hasPass, setHasPass] = useState<boolean>(() => readStore('aurea-pass', false))
+  const [coins, setCoins] = useState<number>(() => readStore('jotaay-coins', 20))
+  const [hasPass, setHasPass] = useState<boolean>(() => readStore('jotaay-pass', false))
   const [savedDramas, setSavedDramas] = useState<string[]>(() => {
-    const stored = readStore<string[]>('aurea-saved-dramas', [])
+    const stored = readStore<string[]>('jotaay-saved-dramas', [])
     const valid = stored.filter((id) => dramas.some((d) => d.id === id))
     return valid.length > 0 ? valid : ['le-poids-des-heritages', 'les-heritiers-de-dakar', 'sang-de-freres']
   })
   const [savedStories, setSavedStories] = useState<string[]>(() => {
-    const stored = readStore<string[]>('aurea-saved-stories', [])
+    const stored = readStore<string[]>('jotaay-saved-stories', [])
     const valid = stored.filter((id) => stories.some((s) => s.id === id))
     return valid.length > 0 ? valid : ['les-lettres-de-saint-louis', 'carnets-de-lagos']
   })
-  const [unlockedIds, setUnlockedIds] = useState<string[]>(() => readStore('aurea-unlocked', []))
+  const [unlockedIds, setUnlockedIds] = useState<string[]>(() => readStore('jotaay-unlocked', []))
   const [watchProgress, setWatchProgress] = useState<WatchProgress | null>(() => {
-    const stored = readStore<WatchProgress | null>('aurea-watch-progress', null)
+    const stored = readStore<WatchProgress | null>('jotaay-watch-progress', null)
     if (stored && dramas.some((d) => d.id === stored.dramaId)) return stored
     return {
       dramaId: 'le-poids-des-heritages',
@@ -72,10 +72,10 @@ export default function App() {
     }
   })
   const [episodeProgressMap, setEpisodeProgressMap] = useState<Record<string, number>>(() =>
-    readStore('aurea-ep-progress', { 'pdh-e1': 50, 'pdh-e2': 100, 'pdh-e4': 68, 'hdd-e1': 34, 'hdd-e2': 100 })
+    readStore('jotaay-ep-progress', { 'pdh-e1': 50, 'pdh-e2': 100, 'pdh-e4': 68, 'hdd-e1': 34, 'hdd-e2': 100 })
   )
   const [readProgress, setReadProgress] = useState<ReadProgress | null>(() => {
-    const stored = readStore<ReadProgress | null>('aurea-read-progress', null)
+    const stored = readStore<ReadProgress | null>('jotaay-read-progress', null)
     if (stored && stories.some((s) => s.id === stored.storyId)) return stored
     return {
       storyId: 'les-lettres-de-saint-louis',
@@ -85,11 +85,11 @@ export default function App() {
     }
   })
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
-    readStore('aurea-transactions-fr', [
+    readStore('jotaay-transactions-fr', [
       {
         id: 'tx-welcome',
         title: 'Crédits de bienvenue',
-        detail: 'Offert à la création du compte AUREA',
+        detail: 'Offert à la création du compte JOTAAY',
         date: 'Aujourd’hui',
         amountLabel: '+20 crédits',
         kind: 'credit',
@@ -98,7 +98,7 @@ export default function App() {
     ])
   )
   const [prefs, setPrefs] = useState<UserPreferences>(() => {
-    const stored = readStore<Partial<UserPreferences>>('aurea-prefs-v2', {})
+    const stored = readStore<Partial<UserPreferences>>('jotaay-prefs-v2', {})
     return {
       defaultQuality: stored.defaultQuality ?? 'Auto (1080p)',
       autoPlayNext: stored.autoPlayNext ?? true,
@@ -143,16 +143,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  useEffect(() => { localStorage.setItem('aurea-coins', JSON.stringify(coins)) }, [coins])
-  useEffect(() => { localStorage.setItem('aurea-pass', JSON.stringify(hasPass)) }, [hasPass])
-  useEffect(() => { localStorage.setItem('aurea-saved-dramas', JSON.stringify(savedDramas)) }, [savedDramas])
-  useEffect(() => { localStorage.setItem('aurea-saved-stories', JSON.stringify(savedStories)) }, [savedStories])
-  useEffect(() => { localStorage.setItem('aurea-unlocked', JSON.stringify(unlockedIds)) }, [unlockedIds])
-  useEffect(() => { localStorage.setItem('aurea-watch-progress', JSON.stringify(watchProgress)) }, [watchProgress])
-  useEffect(() => { localStorage.setItem('aurea-ep-progress', JSON.stringify(episodeProgressMap)) }, [episodeProgressMap])
-  useEffect(() => { localStorage.setItem('aurea-read-progress', JSON.stringify(readProgress)) }, [readProgress])
-  useEffect(() => { localStorage.setItem('aurea-transactions-fr', JSON.stringify(transactions)) }, [transactions])
-  useEffect(() => { localStorage.setItem('aurea-prefs-v2', JSON.stringify(prefs)) }, [prefs])
+  useEffect(() => { localStorage.setItem('jotaay-coins', JSON.stringify(coins)) }, [coins])
+  useEffect(() => { localStorage.setItem('jotaay-pass', JSON.stringify(hasPass)) }, [hasPass])
+  useEffect(() => { localStorage.setItem('jotaay-saved-dramas', JSON.stringify(savedDramas)) }, [savedDramas])
+  useEffect(() => { localStorage.setItem('jotaay-saved-stories', JSON.stringify(savedStories)) }, [savedStories])
+  useEffect(() => { localStorage.setItem('jotaay-unlocked', JSON.stringify(unlockedIds)) }, [unlockedIds])
+  useEffect(() => { localStorage.setItem('jotaay-watch-progress', JSON.stringify(watchProgress)) }, [watchProgress])
+  useEffect(() => { localStorage.setItem('jotaay-ep-progress', JSON.stringify(episodeProgressMap)) }, [episodeProgressMap])
+  useEffect(() => { localStorage.setItem('jotaay-read-progress', JSON.stringify(readProgress)) }, [readProgress])
+  useEffect(() => { localStorage.setItem('jotaay-transactions-fr', JSON.stringify(transactions)) }, [transactions])
+  useEffect(() => { localStorage.setItem('jotaay-prefs-v2', JSON.stringify(prefs)) }, [prefs])
 
   useEffect(() => {
     if (!toast) return

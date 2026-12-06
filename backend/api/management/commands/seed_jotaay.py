@@ -112,7 +112,7 @@ DRAMAS_SEED = [
     {
         "id": "la-maison-de-soie",
         "title": "La Maison de Soie",
-        "subtitle": "AUREA ORIGINAL · SÉNÉGAL",
+        "subtitle": "JOTAAY ORIGINAL · SÉNÉGAL",
         "genre": "Drame · Haute couture",
         "category": "Drame",
         "country": "Sénégal",
@@ -409,7 +409,7 @@ COIN_PACKS_SEED = [
     {"id": "pack-starter", "coins": 20, "bonus": None, "price": 500, "label": "Découverte", "popular": False, "display_order": 1},
     {"id": "pack-popular", "coins": 50, "bonus": "+10 offerts", "price": 1000, "label": "Populaire", "popular": True, "display_order": 2},
     {"id": "pack-cinema", "coins": 120, "bonus": "+25 offerts", "price": 2000, "label": "Cinéphile", "popular": False, "display_order": 3},
-    {"id": "pack-patron", "coins": 350, "bonus": "+80 offerts", "price": 5000, "label": "Mécène AUREA", "popular": False, "display_order": 4},
+    {"id": "pack-patron", "coins": 350, "bonus": "+80 offerts", "price": 5000, "label": "Mécène JOTAAY", "popular": False, "display_order": 4},
 ]
 
 PLANS_SEED = [
@@ -442,7 +442,7 @@ PLANS_SEED = [
         "perks": [
             "12 mois d’accès illimité à tout le catalogue vidéo & écriture",
             "50 crédits offerts sur votre portefeuille",
-            "Accès prioritaire aux avant-premières AUREA",
+            "Accès prioritaire aux avant-premières JOTAAY",
         ],
         "display_order": 2,
     },
@@ -522,7 +522,7 @@ class Command(BaseCommand):
             SubscriptionPlan.objects.update_or_create(id=plan["id"], defaults={k: v for k, v in plan.items() if k != "id"})
 
         demo_user, created = User.objects.get_or_create(
-            email="aissatou.kone@aurea.sn",
+            email="aissatou.kone@jotaay.sn",
             defaults={
                 "full_name": "Aïssatou Koné",
                 "phone": "+221 77 123 45 67",
@@ -536,7 +536,7 @@ class Command(BaseCommand):
             Transaction.objects.create(
                 user=demo_user,
                 title="Crédits de bienvenue",
-                detail="Offert à la création du compte AUREA",
+                detail="Offert à la création du compte JOTAAY",
                 amount_label="+20 crédits",
                 kind="credit",
                 provider="wallet",

@@ -1,4 +1,4 @@
-# Contrat d'API — Jotaay (AUREA Streaming)
+# Contrat d'API — Jotaay (JOTAAY Streaming)
 
 Ce document résume le contrat d'API conçu à partir des écrans et types du frontend (`src/types.ts`, `src/data.ts`, `src/App.tsx`).  
 La spécification complète au format standard **OpenAPI 3.0.3** se trouve dans [`openapi.yaml`](./openapi.yaml) (importable directement dans **Swagger UI**, **Postman**, **Insomnia** ou **Bruno**).

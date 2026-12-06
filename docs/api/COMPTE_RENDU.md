@@ -1,4 +1,4 @@
-# Compte-rendu — Préparation du contrat d'API Backend (Jotaay / AUREA)
+# Compte-rendu — Préparation du contrat d'API Backend (Jotaay / JOTAAY)
 
 ## 1. Objectif
 Définir un contrat d'API clair entre le **backend** et le **frontend** avant de démarrer le développement serveur, afin que toute l'équipe travaille sur la même base sans malentendus.
@@ -31,7 +31,7 @@ Définir un contrat d'API clair entre le **backend** et le **frontend** avant de
 Le backend complet a été initialisé dans un dossier séparé `backend/` (sans toucher au frontend `src/`) :
 - **Stack :** Django 5.2, Django REST Framework, SimpleJWT (rotation + blacklist), `django-cors-headers`, `drf-spectacular` (Swagger UI & ReDoc), `PyMySQL` (MySQL 8).
 - **Modèles & migrations :** `backend/api/models.py` et `backend/api/migrations/0001_initial.py` (15 tables MySQL).
-- **Seed du catalogue :** `python manage.py seed_jotaay` charge les 8 séries, 33 épisodes, 6 histoires, 26 chapitres, 4 packs de crédits, 2 plans d'abonnement et le compte démo (`aissatou.kone@aurea.sn` / `Jotaay2025!`).
+- **Seed du catalogue :** `python manage.py seed_jotaay` charge les 8 séries, 33 épisodes, 6 histoires, 26 chapitres, 4 packs de crédits, 2 plans d'abonnement et le compte démo (`aissatou.kone@jotaay.sn` / `Jotaay2025!`).
 - **Documentation interactive :** Swagger UI sur `http://localhost:8000/api/docs/` et ReDoc sur `http://localhost:8000/api/redoc/`.
 - **Tests automatisés :** 5 suites de tests (`backend/api/tests.py`) validant auth, profil, préférences, catalogue, paywall, bibliothèque, progression, déblocage et paiements Wave / Orange Money.
 

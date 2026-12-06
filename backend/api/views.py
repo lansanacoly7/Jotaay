@@ -117,7 +117,7 @@ class RegisterView(APIView):
         Transaction.objects.create(
             user=user,
             title="Crédits de bienvenue",
-            detail="Offert à la création du compte AUREA",
+            detail="Offert à la création du compte JOTAAY",
             amount_label=f"+{welcome_coins} crédits",
             kind="credit",
             provider="wallet",

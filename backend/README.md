@@ -1,4 +1,4 @@
-# Backend Jotaay / AUREA (Django + MySQL)
+# Backend Jotaay / JOTAAY (Django + MySQL)
 
 API REST complète construite avec **Django 5**, **Django REST Framework**, **SimpleJWT**, **drf-spectacular (Swagger UI)** et **MySQL** (`PyMySQL`).
 
@@ -33,7 +33,7 @@ python manage.py runserver 8000
 - **Admin Django :** `http://localhost:8000/admin/`
 
 ## 5. Compte démo créé par `seed_jotaay`
-- **Email :** `aissatou.kone@aurea.sn`
+- **Email :** `aissatou.kone@jotaay.sn`
 - **Mot de passe :** `Jotaay2025!`
 
 ## 6. Lancer les tests automatisés

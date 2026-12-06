@@ -196,7 +196,7 @@ export function CheckoutModal({
     intent.kind === 'pack' ? 'Recharger votre portefeuille' : 'Finaliser votre abonnement'
   const itemTitle =
     intent.kind === 'pack'
-      ? `${intent.pack.coins} crédits AUREA`
+      ? `${intent.pack.coins} crédits JOTAAY`
       : intent.plan.name
   const itemSub =
     intent.kind === 'pack'
@@ -223,7 +223,7 @@ export function CheckoutModal({
             <ArrowLeft size={16} /> Retour
           </button>
           <span className="brand" style={{ fontSize: 16 }}>
-            AUREA
+            JOTAAY
           </span>
           <span style={{ width: 58 }} />
         </div>
@@ -251,7 +251,7 @@ export function CheckoutModal({
           {heading}
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          Accédez aux meilleures séries, drames et fictions ouest-africaines sur AUREA.
+          Accédez aux meilleures séries, drames et fictions ouest-africaines sur JOTAAY.
         </p>
 
         <div className="ivory-summary-box">
@@ -479,7 +479,7 @@ export function SearchModal({
   if (!open) return null
 
   return (
-    <div className="search-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Rechercher sur AUREA">
+    <div className="search-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Rechercher sur JOTAAY">
       <div className="search-panel" onClick={(e) => e.stopPropagation()}>
         <div className="search-input-bar">
           <Search size={17} style={{ color: 'var(--coral)' }} />

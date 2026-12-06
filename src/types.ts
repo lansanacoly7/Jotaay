@@ -1,4 +1,4 @@
-import type { Chapter, CoinPack, Drama, Episode, Story, SubscriptionPlan, VideoQuality } from './data'
+﻿import type { CoinPack, Drama, Episode, Story, SubscriptionPlan, VideoQuality, Chapter } from './data'
 
 export type Page =
   | 'home'
@@ -13,27 +13,10 @@ export type Page =
   | 'library'
   | 'profile'
 
-export type RouteState = {
-  page: Page
-  id?: string
-  subId?: string
-}
+export type RouteState = { page: Page; id?: string; subId?: string }
 
-export type WatchProgress = {
-  dramaId: string
-  episodeId: string
-  percent: number
-  seconds: number
-  updatedAt: number
-}
-
-export type ReadProgress = {
-  storyId: string
-  chapterId: string
-  percent: number
-  updatedAt: number
-}
-
+export type WatchProgress = { dramaId: string; episodeId: string; percent: number; seconds: number; updatedAt: number }
+export type ReadProgress = { storyId: string; chapterId: string; percent: number; updatedAt: number }
 export type PaymentProvider = 'wave' | 'orange'
 
 export type Transaction = {

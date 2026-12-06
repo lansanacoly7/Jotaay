@@ -1,9 +1,11 @@
 ﻿import React, { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { loadCatalog } from './data'
 import './styles.css'
 
 const root = createRoot(document.getElementById('root')!)
+const message = (text: string) => root.render(<p role="status" style={{ padding: 32, color: '#fff' }}>{text}</p>)
 const isAdmin = () => /^#\/?admin(\/|$)/.test(window.location.hash)
 const inAdmin = isAdmin()
 
@@ -22,9 +24,12 @@ if (inAdmin) {
     </React.StrictMode>,
   )
 } else {
-  root.render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  )
+  message('Chargement…')
+  loadCatalog().finally(() => {
+    root.render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>,
+    )
+  })
 }

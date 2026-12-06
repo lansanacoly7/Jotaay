@@ -56,7 +56,7 @@ export function PremiumWalletPage({
           Regardez et lisez <em>sans limites.</em>
         </h1>
         <p>
-          Abonnez-vous à l’accès mensuel AUREA ou rechargez vos crédits via Wave et Orange Money.
+          Abonnez-vous à l’accès mensuel JOTAAY ou rechargez vos crédits via Wave et Orange Money.
         </p>
       </div>
 
@@ -474,7 +474,7 @@ export function LibraryPage({
               {hasPass ? 'Premium' : 'Membre'}
             </span>
             <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-              {hasPass ? 'Membre Premium' : 'Accès libre AUREA'}
+              {hasPass ? 'Membre Premium' : 'Accès libre JOTAAY'}
             </small>
           </div>
         </div>
@@ -571,10 +571,10 @@ export function ProfilePage({
             <img src={ARTWORK.story3} alt="Aïssatou Koné" />
           </span>
           <div>
-            <span className="eyebrow">MEMBRE AUREA · DAKAR</span>
+            <span className="eyebrow">MEMBRE JOTAAY · DAKAR</span>
             <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, margin: '6px 0 4px' }}>Aïssatou Koné</h1>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              aissatou.kone@aurea.sn · Membre depuis 2025
+              aissatou.kone@jotaay.sn · Membre depuis 2025
             </p>
           </div>
         </div>

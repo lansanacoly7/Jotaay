@@ -359,7 +359,7 @@ export const dramas: Drama[] = [
   {
     id: 'la-maison-de-soie',
     title: 'La Maison de Soie',
-    subtitle: 'AUREA ORIGINAL · SÉNÉGAL',
+    subtitle: 'JOTAAY ORIGINAL · SÉNÉGAL',
     genre: 'Drame · Haute couture',
     category: 'Drame',
     country: 'Sénégal',
@@ -1001,7 +1001,7 @@ const coinPacksBase: CoinPack[] = [
   { id: 'pack-starter', coins: 20, price: 500, label: 'Découverte' },
   { id: 'pack-popular', coins: 50, bonus: '+10 offerts', price: 1000, label: 'Populaire', popular: true },
   { id: 'pack-cinema', coins: 120, bonus: '+25 offerts', price: 2000, label: 'Cinéphile' },
-  { id: 'pack-patron', coins: 350, bonus: '+80 offerts', price: 5000, label: 'Mécène AUREA' },
+  { id: 'pack-patron', coins: 350, bonus: '+80 offerts', price: 5000, label: 'Mécène JOTAAY' },
 ]
 
 export const subscriptionPlans: SubscriptionPlan[] = [
@@ -1027,7 +1027,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     perks: [
       '12 mois d’accès illimité à tout le catalogue vidéo & écriture',
       '50 crédits offerts sur votre portefeuille',
-      'Accès prioritaire aux avant-premières AUREA',
+      'Accès prioritaire aux avant-premières JOTAAY',
     ],
   },
 ]
@@ -1036,8 +1036,54 @@ export const videoQualities: VideoQuality[] = ['Auto (1080p)', '1080p HD', '720p
 
 export const coinPacks = coinPacksBase
 
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(path)
+  if (!res.ok) throw new Error(`API ${res.status} sur ${path}`)
+  return (await res.json()) as T
+}
+
 export async function loadCatalog() {
-  // Compatibility hook: admin branch expects this. Aurea data is bundled locally.
-  return { dramas, stories, coinPacks: coinPacksBase }
+  // Connecte le front au backend Jotaay (API v1). Fallback sur les données locales si backend indisponible.
+  try {
+    const [dramaList, storyList, packs, plans] = await Promise.all([
+      getJson<{ items: Drama[] }>('/api/v1/dramas?limit=50'),
+      getJson<{ items: Story[] }>('/api/v1/stories?limit=50'),
+      getJson<CoinPack[]>('/api/v1/monetization/coin-packs').catch(() => null),
+      getJson<SubscriptionPlan[]>('/api/v1/monetization/plans').catch(() => null),
+    ])
+
+    const dramaDetails = await Promise.all(
+      (dramaList.items || []).map((d) => getJson<Drama>(`/api/v1/dramas/${d.id}`).catch(() => null))
+    )
+    const storyDetails = await Promise.all(
+      (storyList.items || []).map((s) => getJson<Story>(`/api/v1/stories/${s.id}`).catch(() => null))
+    )
+
+    const nextDramas = dramaDetails.filter(Boolean) as Drama[]
+    const nextStories = storyDetails.filter(Boolean) as Story[]
+
+    if (nextDramas.length) {
+      dramas.splice(0, dramas.length, ...nextDramas)
+    }
+    if (nextStories.length) {
+      stories.splice(0, stories.length, ...nextStories)
+    }
+    if (packs && packs.length) {
+      coinPacks.splice(0, coinPacks.length, ...packs)
+    }
+    if (plans && plans.length) {
+      subscriptionPlans.splice(0, subscriptionPlans.length, ...plans)
+    }
+
+    const cats = ['Tout', ...Array.from(new Set(nextDramas.map((d) => d.category)))]
+    const storyCats = ['Tout', ...Array.from(new Set(nextStories.map((s) => s.category)))]
+    if (cats.length > 1) { dramaCategories.splice(0, dramaCategories.length, ...cats) }
+    if (storyCats.length > 1) { storyCategories.splice(0, storyCategories.length, ...storyCats) }
+
+    return { dramas, stories, coinPacks }
+  } catch (error) {
+    console.warn('Catalogue API indisponible, utilisation des données locales.', error)
+    return { dramas, stories, coinPacks: coinPacksBase }
+  }
 }
 

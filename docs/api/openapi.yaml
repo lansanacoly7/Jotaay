@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: Jotaay / AUREA Streaming API
+  title: Jotaay / JOTAAY Streaming API
   version: 1.0.0
   description: |
-    Contrat d'API REST entre le frontend React/TypeScript et le backend du projet **Jotaay (AUREA)**.
+    Contrat d'API REST entre le frontend React/TypeScript et le backend du projet **Jotaay (JOTAAY)**.
     Couvre l'authentification, le catalogue (séries vidéo & histoires écrites), la recherche,
     la bibliothèque utilisateur, le suivi de progression, le portefeuille de crédits, le déblocage
     de contenus premium et les paiements Mobile Money (Wave & Orange Money).
@@ -130,7 +130,7 @@ components:
         email:
           type: string
           format: email
-          example: aissatou.kone@aurea.sn
+          example: aissatou.kone@jotaay.sn
         phone:
           type: string
           nullable: true
