@@ -1791,7 +1791,7 @@ a {
   border-radius: 4px;
 }
 
-/* ===== Premium Unlock Modal (Ivory Card â€” Screen 6) ===== */
+/* ===== Premium Unlock Modal (Ivory Card — Screen 6) ===== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1870,7 +1870,7 @@ a {
   border-top: 1px solid rgba(27, 20, 20, 0.1);
 }
 
-/* ===== Written Story Detail (Ivory Free Preview Chapters â€” Screen 7) ===== */
+/* ===== Written Story Detail (Ivory Free Preview Chapters — Screen 7) ===== */
 .story-detail-layout {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -1939,7 +1939,7 @@ a {
   background: #1c1616;
 }
 
-/* ===== Reading Interface (Ivory Paper Book â€” Screen 8) ===== */
+/* ===== Reading Interface (Ivory Paper Book — Screen 8) ===== */
 .reader-shell {
   min-height: 100vh;
   display: flex;
@@ -2084,7 +2084,7 @@ a {
   color: var(--text);
 }
 
-/* ===== Payment Interface (Wave & Orange Money â€” Screen 10) ===== */
+/* ===== Payment Interface (Wave & Orange Money — Screen 10) ===== */
 .checkout-page-wrap {
   max-width: 520px;
   margin: 0 auto;
