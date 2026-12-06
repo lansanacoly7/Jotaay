@@ -28,7 +28,9 @@ tags:
   - name: Library & Progress
     description: Favoris, contenus débloqués et progression de visionnage/lecture
   - name: Wallet & Payments
-    description: Offres, packs de crédits, déblocage et paiements Wave / Orange Money
+    description: Offres, packs de crédits, déblocage et paiements Wave / Orange Money (idempotents)
+  - name: Admin
+    description: Back-office administrateur (/api/v1/admin/*) protégé par JWT + rôle staff
 
 components:
   securitySchemes:
@@ -68,6 +70,11 @@ components:
         totalPages:
           type: integer
           example: 3
+
+    PublishStatus:
+      type: string
+      enum: ['draft', 'scheduled', 'published']
+      default: published
 
     VideoQuality:
       type: string
@@ -149,6 +156,9 @@ components:
         hasPass:
           type: boolean
           example: false
+        isStaff:
+          type: boolean
+          example: false
         subscription:
           $ref: '#/components/schemas/UserSubscription'
         preferences:
@@ -186,6 +196,11 @@ components:
         id:
           type: string
           example: pdh-e1
+        dramaId:
+          type: string
+          example: le-poids-des-heritages
+        status:
+          $ref: '#/components/schemas/PublishStatus'
         seasonNumber:
           type: integer
           default: 1
@@ -253,6 +268,8 @@ components:
         id:
           type: string
           example: le-poids-des-heritages
+        status:
+          $ref: '#/components/schemas/PublishStatus'
         title:
           type: string
           example: Le Poids des Héritages
@@ -336,6 +353,11 @@ components:
         id:
           type: string
           example: les-lettres-de-saint-louis-c1
+        storyId:
+          type: string
+          example: les-lettres-de-saint-louis
+        status:
+          $ref: '#/components/schemas/PublishStatus'
         number:
           type: integer
           example: 1
@@ -389,6 +411,8 @@ components:
         id:
           type: string
           example: les-lettres-de-saint-louis
+        status:
+          $ref: '#/components/schemas/PublishStatus'
         title:
           type: string
         author:
@@ -591,6 +615,9 @@ components:
         hasPass:
           type: boolean
           nullable: true
+        idempotentReplay:
+          type: boolean
+          description: true si la réponse correspond à un paiement déjà traité (double clic / retry)
 
 paths:
   # ==================== AUTH ====================
@@ -1342,9 +1369,21 @@ paths:
   /payments/checkout:
     post:
       tags: [Wallet & Payments]
-      summary: Initier un paiement Mobile Money (Wave ou Orange Money)
+      summary: Initier un paiement Mobile Money idempotent (Wave ou Orange Money)
+      description: |
+        Idempotent via le header `Idempotency-Key` (ou le champ `idempotencyKey`), plus une protection
+        automatique anti-double-clic sur 10 secondes. Un retry renvoie `200` avec `idempotentReplay: true`
+        sans jamais créditer deux fois.
       security:
         - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+          description: Clé unique côté client pour garantir l'idempotence en cas de retry
       requestBody:
         required: true
         content:
@@ -1365,15 +1404,37 @@ paths:
                 phone:
                   type: string
                   example: '+221 77 123 45 67'
+                idempotencyKey:
+                  type: string
+                  maxLength: 128
+                  nullable: true
       responses:
         '201':
-          description: Paiement initié (ou confirmé immédiatement en mode sandbox)
+          description: Nouveau paiement créé (et confirmé immédiatement en mode sandbox)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentResponse'
+        '200':
+          description: "Rejeu idempotent d'un paiement déjà enregistré (idempotentReplay = true)"
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaymentIntentResponse'
         '400':
-          description: Numéro ou offre invalide
+          description: Numéro ou payload invalide (`VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Pack ou abonnement introuvable (`NOT_FOUND`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Clé d'idempotence réutilisée avec un autre paiement (`IDEMPOTENCY_KEY_CONFLICT`)
           content:
             application/json:
               schema:
@@ -1400,3 +1461,300 @@ paths:
                 $ref: '#/components/schemas/PaymentIntentResponse'
         '404':
           description: Paiement introuvable
+
+  # ==================== ADMIN (/api/v1/admin/*) ====================
+  /admin/login:
+    post:
+      tags: [Admin]
+      summary: Connexion administrateur (vérifie le rôle staff)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authentification staff réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Identifiants invalides (`INVALID_CREDENTIALS`)
+        '403':
+          description: Compte non administrateur (`ADMIN_REQUIRED`)
+
+  /admin/stats:
+    get:
+      tags: [Admin]
+      summary: Indicateurs clés du tableau de bord administrateur
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Statistiques globales
+        '401':
+          description: Non authentifié
+        '403':
+          description: Accès réservé aux administrateurs
+
+  /admin/members:
+    get:
+      tags: [Admin]
+      summary: Lister les membres inscrits et leur total dépensé
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des membres
+
+  /admin/payments:
+    get:
+      tags: [Admin]
+      summary: Lister les 100 derniers paiements
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des paiements
+
+  /admin/dramas:
+    get:
+      tags: [Admin]
+      summary: Lister toutes les séries (y compris brouillons et programmées)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/PublishStatus' }
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Liste des séries
+    post:
+      tags: [Admin]
+      summary: Créer une série
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Série créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DramaDetail'
+        '400':
+          description: Données invalides (`VALIDATION_ERROR`)
+        '409':
+          description: Identifiant déjà utilisé (`DUPLICATE_RESOURCE`)
+
+  /admin/dramas/{dramaId}:
+    parameters:
+      - name: dramaId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Admin]
+      summary: Détail complet d'une série (tous statuts)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Détail série
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DramaDetail'
+        '404':
+          description: Introuvable
+    patch:
+      tags: [Admin]
+      summary: Modifier une série (titre, statut de publication, médias URL, etc.)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Série mise à jour
+    delete:
+      tags: [Admin]
+      summary: Supprimer une série et ses épisodes
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Série supprimée
+
+  /admin/episodes:
+    get:
+      tags: [Admin]
+      summary: Lister tous les épisodes (filtre optionnel dramaId / status)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dramaId
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/PublishStatus' }
+      responses:
+        '200':
+          description: Liste des épisodes
+    post:
+      tags: [Admin]
+      summary: Créer un épisode
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Épisode créé
+        '409':
+          description: Numéro ou identifiant déjà pris (`DUPLICATE_RESOURCE`)
+
+  /admin/episodes/{episodeId}:
+    parameters:
+      - name: episodeId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Admin]
+      summary: Détail d'un épisode (avec streamUrl)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Détail épisode
+    patch:
+      tags: [Admin]
+      summary: Modifier un épisode
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Épisode mis à jour
+    delete:
+      tags: [Admin]
+      summary: Supprimer un épisode
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Épisode supprimé
+
+  /admin/stories:
+    get:
+      tags: [Admin]
+      summary: Lister toutes les histoires (tous statuts)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des histoires
+    post:
+      tags: [Admin]
+      summary: Créer une histoire
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Histoire créée
+        '409':
+          description: Identifiant déjà utilisé (`DUPLICATE_RESOURCE`)
+
+  /admin/stories/{storyId}:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Admin]
+      summary: Détail d'une histoire (tous chapitres)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Détail histoire
+    patch:
+      tags: [Admin]
+      summary: Modifier une histoire
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Histoire mise à jour
+    delete:
+      tags: [Admin]
+      summary: Supprimer une histoire et ses chapitres
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Histoire supprimée
+
+  /admin/chapters:
+    get:
+      tags: [Admin]
+      summary: Lister tous les chapitres (filtre optionnel storyId / status)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des chapitres
+    post:
+      tags: [Admin]
+      summary: Créer un chapitre (content accepte string[] ou texte séparé par lignes vides)
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Chapitre créé
+        '409':
+          description: Numéro ou identifiant déjà pris (`DUPLICATE_RESOURCE`)
+
+  /admin/chapters/{chapterId}:
+    parameters:
+      - name: chapterId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Admin]
+      summary: Détail complet d'un chapitre
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Détail chapitre
+    patch:
+      tags: [Admin]
+      summary: Modifier un chapitre
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Chapitre mis à jour
+    delete:
+      tags: [Admin]
+      summary: Supprimer un chapitre
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Chapitre supprimé

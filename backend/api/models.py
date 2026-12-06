@@ -96,10 +96,18 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.active_subscription is not None
 
 
+PUBLISH_STATUS_CHOICES = [
+    ("draft", "Brouillon"),
+    ("scheduled", "Programmé"),
+    ("published", "Publié"),
+]
+
+
 class Drama(models.Model):
     BADGE_CHOICES = [("Original", "Original"), ("Nouveau", "Nouveau")]
 
     id = models.CharField(max_length=120, primary_key=True)
+    status = models.CharField(max_length=20, choices=PUBLISH_STATUS_CHOICES, default="published", db_index=True)
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=200)
     genre = models.CharField(max_length=120)
@@ -134,6 +142,7 @@ class Drama(models.Model):
 class Episode(models.Model):
     id = models.CharField(max_length=120, primary_key=True)
     drama = models.ForeignKey(Drama, on_delete=models.CASCADE, related_name="episodes")
+    status = models.CharField(max_length=20, choices=PUBLISH_STATUS_CHOICES, default="published", db_index=True)
     season_number = models.PositiveSmallIntegerField(default=1)
     number = models.PositiveSmallIntegerField()
     title = models.CharField(max_length=200)
@@ -164,6 +173,7 @@ class Story(models.Model):
     ]
 
     id = models.CharField(max_length=120, primary_key=True)
+    status = models.CharField(max_length=20, choices=PUBLISH_STATUS_CHOICES, default="published", db_index=True)
     title = models.CharField(max_length=200)
     author = models.CharField(max_length=150)
     genre = models.CharField(max_length=120)
@@ -191,6 +201,7 @@ class Story(models.Model):
 class Chapter(models.Model):
     id = models.CharField(max_length=140, primary_key=True)
     story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="chapters")
+    status = models.CharField(max_length=20, choices=PUBLISH_STATUS_CHOICES, default="published", db_index=True)
     number = models.PositiveIntegerField()
     title = models.CharField(max_length=200)
     free = models.BooleanField(default=False)
@@ -356,6 +367,7 @@ class Payment(models.Model):
 
     id = models.CharField(max_length=40, primary_key=True, default=gen_pay_id, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="payments")
+    idempotency_key = models.CharField(max_length=128, blank=True, null=True)
     kind = models.CharField(max_length=20, choices=KIND_CHOICES)
     item_id = models.CharField(max_length=80)
     provider = models.CharField(max_length=20, choices=PROVIDER_CHOICES)
@@ -370,3 +382,9 @@ class Payment(models.Model):
     class Meta:
         db_table = "payments"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "idempotency_key"],
+                name="uniq_payment_user_idempotency_key",
+            )
+        ]

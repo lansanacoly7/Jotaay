@@ -1,4 +1,4 @@
-﻿import os
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -147,4 +147,5 @@ SPECTACULAR_SETTINGS = {
 }
 
 PAYMENT_SANDBOX_MODE = os.getenv("PAYMENT_SANDBOX_MODE", "True").lower() == "true"
+PAYMENT_DEDUP_WINDOW_SECONDS = int(os.getenv("PAYMENT_DEDUP_WINDOW_SECONDS", "10"))
 WELCOME_COINS_BONUS = 20

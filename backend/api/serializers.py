@@ -1,5 +1,10 @@
+"""DRF serializers for public, user, library, wallet, and payment endpoints."""
+
+import re
+
 from rest_framework import serializers
 
+from .access import is_chapter_unlocked, is_episode_unlocked
 from .models import (
     Chapter,
     CoinPack,
@@ -14,6 +19,8 @@ from .models import (
     UserSubscription,
     WatchProgress,
 )
+
+PHONE_DIGITS_RE = re.compile(r"\d")
 
 
 class UserPreferencesSerializer(serializers.Serializer):
@@ -36,9 +43,10 @@ class UserPreferencesSerializer(serializers.Serializer):
     readerSize = serializers.IntegerField(source="reader_size", min_value=16, max_value=25, required=False)
 
     def update(self, instance, validated_data):
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save(update_fields=list(validated_data.keys()))
+        if validated_data:
+            for attr, value in validated_data.items():
+                setattr(instance, attr, value)
+            instance.save(update_fields=list(validated_data.keys()))
         return instance
 
 
@@ -56,6 +64,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
     fullName = serializers.CharField(source="full_name")
     avatarUrl = serializers.URLField(source="avatar_url", allow_null=True, required=False)
     hasPass = serializers.BooleanField(source="has_pass", read_only=True)
+    isStaff = serializers.BooleanField(source="is_staff", read_only=True)
     subscription = serializers.SerializerMethodField()
     preferences = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at", read_only=True)
@@ -71,11 +80,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "avatarUrl",
             "coins",
             "hasPass",
+            "isStaff",
             "subscription",
             "preferences",
             "createdAt",
         ]
-        read_only_fields = ["id", "email", "coins", "hasPass", "subscription", "preferences", "createdAt"]
+        read_only_fields = ["id", "email", "coins", "hasPass", "isStaff", "subscription", "preferences", "createdAt"]
 
     def get_subscription(self, obj):
         sub = obj.active_subscription
@@ -98,6 +108,7 @@ class LoginSerializer(serializers.Serializer):
 
 
 class EpisodeSerializer(serializers.ModelSerializer):
+    dramaId = serializers.CharField(source="drama_id", read_only=True)
     seasonNumber = serializers.IntegerField(source="season_number")
     durationMinutes = serializers.IntegerField(source="duration_minutes")
     durationSeconds = serializers.IntegerField(source="duration_seconds")
@@ -109,6 +120,8 @@ class EpisodeSerializer(serializers.ModelSerializer):
         model = Episode
         fields = [
             "id",
+            "dramaId",
+            "status",
             "seasonNumber",
             "number",
             "title",
@@ -125,11 +138,11 @@ class EpisodeSerializer(serializers.ModelSerializer):
         ]
 
     def _is_unlocked(self, obj: Episode) -> bool:
-        if obj.free:
-            return True
-        unlocked_ids = self.context.get("unlocked_ids", set())
-        has_pass = self.context.get("has_pass", False)
-        return has_pass or (obj.id in unlocked_ids)
+        return is_episode_unlocked(
+            obj,
+            has_pass=self.context.get("has_pass", False),
+            unlocked_ids=self.context.get("unlocked_ids", set()),
+        )
 
     def get_unlocked(self, obj: Episode) -> bool:
         return self._is_unlocked(obj)
@@ -154,6 +167,7 @@ class DramaSummarySerializer(serializers.ModelSerializer):
         model = Drama
         fields = [
             "id",
+            "status",
             "title",
             "subtitle",
             "genre",
@@ -179,30 +193,42 @@ class DramaSummarySerializer(serializers.ModelSerializer):
         ]
 
     def get_episodesCount(self, obj: Drama) -> int:
-        return getattr(obj, "episodes_count", None) or obj.episodes.count()
+        annotated = getattr(obj, "episodes_count", None)
+        if annotated is not None:
+            return annotated
+        if self.context.get("published_only", True):
+            return obj.episodes.filter(status="published").count()
+        return obj.episodes.count()
 
 
 class DramaDetailSerializer(DramaSummarySerializer):
-    episodes = EpisodeSerializer(many=True, read_only=True)
+    episodes = serializers.SerializerMethodField()
 
     class Meta(DramaSummarySerializer.Meta):
         fields = DramaSummarySerializer.Meta.fields + ["episodes"]
 
+    def get_episodes(self, obj: Drama):
+        qs = obj.episodes.all()
+        if self.context.get("published_only", True):
+            qs = qs.filter(status="published")
+        return EpisodeSerializer(qs, many=True, context=self.context).data
+
 
 class ChapterSummarySerializer(serializers.ModelSerializer):
+    storyId = serializers.CharField(source="story_id", read_only=True)
     previewLine = serializers.CharField(source="preview_line")
     unlocked = serializers.SerializerMethodField()
 
     class Meta:
         model = Chapter
-        fields = ["id", "number", "title", "free", "price", "minutes", "previewLine", "unlocked"]
+        fields = ["id", "storyId", "status", "number", "title", "free", "price", "minutes", "previewLine", "unlocked"]
 
     def get_unlocked(self, obj: Chapter) -> bool:
-        if obj.free:
-            return True
-        unlocked_ids = self.context.get("unlocked_ids", set())
-        has_pass = self.context.get("has_pass", False)
-        return has_pass or (obj.id in unlocked_ids)
+        return is_chapter_unlocked(
+            obj,
+            has_pass=self.context.get("has_pass", False),
+            unlocked_ids=self.context.get("unlocked_ids", set()),
+        )
 
 
 class ChapterDetailSerializer(ChapterSummarySerializer):
@@ -229,6 +255,7 @@ class StorySummarySerializer(serializers.ModelSerializer):
         model = Story
         fields = [
             "id",
+            "status",
             "title",
             "author",
             "genre",
@@ -247,10 +274,16 @@ class StorySummarySerializer(serializers.ModelSerializer):
 
 
 class StoryDetailSerializer(StorySummarySerializer):
-    chapters = ChapterSummarySerializer(many=True, read_only=True)
+    chapters = serializers.SerializerMethodField()
 
     class Meta(StorySummarySerializer.Meta):
         fields = StorySummarySerializer.Meta.fields + ["chapters"]
+
+    def get_chapters(self, obj: Story):
+        qs = obj.chapters.all()
+        if self.context.get("published_only", True):
+            qs = qs.filter(status="published")
+        return ChapterSummarySerializer(qs, many=True, context=self.context).data
 
 
 class WatchProgressSerializer(serializers.ModelSerializer):
@@ -324,6 +357,14 @@ class CheckoutRequestSerializer(serializers.Serializer):
     itemId = serializers.CharField()
     provider = serializers.ChoiceField(choices=["wave", "orange"])
     phone = serializers.CharField(max_length=40)
+    idempotencyKey = serializers.CharField(max_length=128, required=False, allow_blank=True, allow_null=True)
+
+    def validate_phone(self, value: str) -> str:
+        cleaned = value.strip()
+        digits = PHONE_DIGITS_RE.findall(cleaned)
+        if len(digits) < 7:
+            raise serializers.ValidationError("Numéro de téléphone invalide (au moins 7 chiffres requis).")
+        return cleaned
 
 
 class PaymentSerializer(serializers.ModelSerializer):
@@ -332,6 +373,7 @@ class PaymentSerializer(serializers.ModelSerializer):
     transaction = TransactionSerializer(read_only=True)
     newCoinsBalance = serializers.SerializerMethodField()
     hasPass = serializers.SerializerMethodField()
+    idempotentReplay = serializers.SerializerMethodField()
 
     class Meta:
         model = Payment
@@ -345,6 +387,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "transaction",
             "newCoinsBalance",
             "hasPass",
+            "idempotentReplay",
         ]
 
     def get_newCoinsBalance(self, obj: Payment):
@@ -352,3 +395,6 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     def get_hasPass(self, obj: Payment):
         return obj.user.has_pass if obj.status == "succeeded" else None
+
+    def get_idempotentReplay(self, obj: Payment) -> bool:
+        return bool(self.context.get("idempotent_replay", False))

@@ -542,6 +542,21 @@ class Command(BaseCommand):
                 provider="wallet",
             )
 
+        admin_user, admin_created = User.objects.get_or_create(
+            email="admin@jotaay.sn",
+            defaults={
+                "full_name": "Admin Jotaay",
+                "phone": "+221 77 000 00 01",
+                "city": "Dakar",
+                "coins": 100,
+                "is_staff": True,
+                "is_superuser": True,
+            },
+        )
+        if admin_created:
+            admin_user.set_password("AdminJotaay2025!")
+            admin_user.save()
+
         self.stdout.write(
             self.style.SUCCESS(
                 f"Catalogue Jotaay initialisé : {Drama.objects.count()} séries, "

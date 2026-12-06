@@ -68,9 +68,25 @@ La spécification complète au format standard **OpenAPI 3.0.3** se trouve dans 
 | `GET` | `/monetization/plans` | Non | Abonnements (`monthly`, `annual`) |
 | `GET` | `/monetization/coin-packs` | Non | Packs de crédits (`pack-starter`, `pack-popular`, etc.) |
 | `GET` | `/wallet` | Oui | Solde `coins`, statut `hasPass` et historique `transactions` |
-| `POST` | `/wallet/unlock` | Oui | Débloquer un `episode` ou `chapter` avec des crédits (`402` si solde insuffisant) |
-| `POST` | `/payments/checkout` | Oui | Initier un paiement `wave` ou `orange` (pack ou abonnement) |
+| `POST` | `/wallet/unlock` | Oui | Débloquer un `episode` ou `chapter` avec des crédits (`402` si solde insuffisant, `409` si déjà débloqué) |
+| `POST` | `/payments/checkout` | Oui | Initier un paiement `wave` ou `orange` **idempotent** (`Idempotency-Key` + anti-double-clic 10 s ; renvoie `201` ou `200` si rejeu) |
 | `GET` | `/payments/{paymentId}` | Oui | Vérifier le statut (`pending`, `succeeded`, `failed`) |
+
+### Administration (`/admin/*` — JWT + rôle `isStaff`)
+| Méthode | Route | Auth | Rôle |
+| --- | --- | --- | --- |
+| `POST` | `/admin/login` | Non | Connexion staff (`403 ADMIN_REQUIRED` si non-staff) |
+| `GET` | `/admin/stats` | Admin | KPIs catalogue, membres et revenus FCFA |
+| `GET` | `/admin/members` | Admin | Liste des membres et total dépensé |
+| `GET` | `/admin/payments` | Admin | Historique des paiements |
+| `GET` / `POST` | `/admin/dramas` | Admin | Lister (tous statuts) / créer une série |
+| `GET` / `PATCH` / `DELETE` | `/admin/dramas/{dramaId}` | Admin | Lire / modifier / supprimer une série |
+| `GET` / `POST` | `/admin/episodes` | Admin | Lister / créer un épisode |
+| `GET` / `PATCH` / `DELETE` | `/admin/episodes/{episodeId}` | Admin | Lire / modifier / supprimer un épisode |
+| `GET` / `POST` | `/admin/stories` | Admin | Lister (tous statuts) / créer une histoire |
+| `GET` / `PATCH` / `DELETE` | `/admin/stories/{storyId}` | Admin | Lire / modifier / supprimer une histoire |
+| `GET` / `POST` | `/admin/chapters` | Admin | Lister / créer un chapitre |
+| `GET` / `PATCH` / `DELETE` | `/admin/chapters/{chapterId}` | Admin | Lire / modifier / supprimer un chapitre |
 
 ---
 

@@ -1,5 +1,19 @@
 from django.urls import path
 
+from .admin_views import (
+    AdminChapterDetailView,
+    AdminChapterListCreateView,
+    AdminDramaDetailView,
+    AdminDramaListCreateView,
+    AdminEpisodeDetailView,
+    AdminEpisodeListCreateView,
+    AdminLoginView,
+    AdminMembersView,
+    AdminPaymentsView,
+    AdminStatsView,
+    AdminStoryDetailView,
+    AdminStoryListCreateView,
+)
 from .views import (
     ChapterDetailView,
     CheckoutView,
@@ -61,4 +75,17 @@ urlpatterns = [
     path("wallet/unlock", WalletUnlockView.as_view(), name="wallet-unlock"),
     path("payments/checkout", CheckoutView.as_view(), name="payments-checkout"),
     path("payments/<str:payment_id>", PaymentDetailView.as_view(), name="payments-detail"),
+    # Admin (/api/v1/admin/*)
+    path("admin/login", AdminLoginView.as_view(), name="admin-login"),
+    path("admin/stats", AdminStatsView.as_view(), name="admin-stats"),
+    path("admin/members", AdminMembersView.as_view(), name="admin-members"),
+    path("admin/payments", AdminPaymentsView.as_view(), name="admin-payments"),
+    path("admin/dramas", AdminDramaListCreateView.as_view(), name="admin-drama-list"),
+    path("admin/dramas/<str:drama_id>", AdminDramaDetailView.as_view(), name="admin-drama-detail"),
+    path("admin/episodes", AdminEpisodeListCreateView.as_view(), name="admin-episode-list"),
+    path("admin/episodes/<str:episode_id>", AdminEpisodeDetailView.as_view(), name="admin-episode-detail"),
+    path("admin/stories", AdminStoryListCreateView.as_view(), name="admin-story-list"),
+    path("admin/stories/<str:story_id>", AdminStoryDetailView.as_view(), name="admin-story-detail"),
+    path("admin/chapters", AdminChapterListCreateView.as_view(), name="admin-chapter-list"),
+    path("admin/chapters/<str:chapter_id>", AdminChapterDetailView.as_view(), name="admin-chapter-detail"),
 ]
