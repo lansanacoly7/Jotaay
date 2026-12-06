@@ -1,0 +1,1402 @@
+openapi: 3.0.3
+info:
+  title: Jotaay / AUREA Streaming API
+  version: 1.0.0
+  description: |
+    Contrat d'API REST entre le frontend React/TypeScript et le backend du projet **Jotaay (AUREA)**.
+    Couvre l'authentification, le catalogue (séries vidéo & histoires écrites), la recherche,
+    la bibliothèque utilisateur, le suivi de progression, le portefeuille de crédits, le déblocage
+    de contenus premium et les paiements Mobile Money (Wave & Orange Money).
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Serveur de développement local (Django)
+  - url: https://api.jotaay.sn/api/v1
+    description: Serveur de production (exemple)
+
+tags:
+  - name: Auth
+    description: Inscription, connexion et gestion des tokens JWT
+  - name: Users
+    description: Profil utilisateur et préférences (vidéo & liseuse)
+  - name: Catalog - Dramas
+    description: Séries vidéo, saisons et épisodes
+  - name: Catalog - Stories
+    description: Feuilletons littéraires et chapitres
+  - name: Discovery
+    description: Page d'accueil éditoriale et recherche globale
+  - name: Library & Progress
+    description: Favoris, contenus débloqués et progression de visionnage/lecture
+  - name: Wallet & Payments
+    description: Offres, packs de crédits, déblocage et paiements Wave / Orange Money
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: INSUFFICIENT_COINS
+        message:
+          type: string
+          example: Solde de crédits insuffisant pour débloquer cet épisode.
+        details:
+          type: object
+          additionalProperties: true
+
+    PaginationMeta:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 42
+        totalPages:
+          type: integer
+          example: 3
+
+    VideoQuality:
+      type: string
+      enum: ['Auto (1080p)', '1080p HD', '720p', '480p']
+
+    PaymentProvider:
+      type: string
+      enum: ['wave', 'orange']
+
+    UserPreferences:
+      type: object
+      required: [defaultQuality, autoPlayNext, readerTheme, readerSpacing, readerSize]
+      properties:
+        defaultQuality:
+          $ref: '#/components/schemas/VideoQuality'
+        autoPlayNext:
+          type: boolean
+          example: true
+        readerTheme:
+          type: string
+          enum: ['ivory', 'dark', 'sepia']
+          example: ivory
+        readerSpacing:
+          type: string
+          enum: ['compact', 'normal', 'airy']
+          example: normal
+        readerSize:
+          type: integer
+          minimum: 16
+          maximum: 25
+          example: 19
+
+    UserSubscription:
+      type: object
+      nullable: true
+      properties:
+        planId:
+          type: string
+          enum: ['monthly', 'annual']
+        status:
+          type: string
+          enum: ['active', 'expired', 'cancelled']
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+
+    UserProfile:
+      type: object
+      required: [id, fullName, email, coins, hasPass, createdAt, preferences]
+      properties:
+        id:
+          type: string
+          example: usr_01j9x7a2
+        fullName:
+          type: string
+          example: Aïssatou Koné
+        email:
+          type: string
+          format: email
+          example: aissatou.kone@aurea.sn
+        phone:
+          type: string
+          nullable: true
+          example: '+221 77 123 45 67'
+        city:
+          type: string
+          nullable: true
+          example: Dakar
+        avatarUrl:
+          type: string
+          format: uri
+          nullable: true
+        coins:
+          type: integer
+          example: 20
+        hasPass:
+          type: boolean
+          example: false
+        subscription:
+          $ref: '#/components/schemas/UserSubscription'
+        preferences:
+          $ref: '#/components/schemas/UserPreferences'
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    Episode:
+      type: object
+      required:
+        - id
+        - number
+        - title
+        - synopsis
+        - duration
+        - durationMinutes
+        - durationSeconds
+        - free
+        - price
+        - image
+        - previewCue
+      properties:
+        id:
+          type: string
+          example: pdh-e1
+        seasonNumber:
+          type: integer
+          default: 1
+        number:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Le Testament
+        synopsis:
+          type: string
+        duration:
+          type: string
+          example: 52 min
+        durationMinutes:
+          type: integer
+          example: 52
+        durationSeconds:
+          type: integer
+          example: 3120
+        free:
+          type: boolean
+          example: true
+        price:
+          type: integer
+          description: Prix en crédits (0 si gratuit)
+          example: 0
+        image:
+          type: string
+          example: /images/blood-and-gold.jpg
+        previewCue:
+          type: string
+          description: Sous-titre / réplique d'aperçu
+        unlocked:
+          type: boolean
+          description: Calculé par le backend pour l'utilisateur connecté (free || hasPass || acheté)
+        streamUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: URL vidéo (HLS/MP4) fournie uniquement si l'épisode est accessible
+
+    DramaSummary:
+      type: object
+      required:
+        - id
+        - title
+        - subtitle
+        - genre
+        - category
+        - country
+        - ageRating
+        - seasonsCount
+        - synopsis
+        - year
+        - rating
+        - qualityBadge
+        - cast
+        - director
+        - image
+        - banner
+        - trailerDuration
+        - trailerTagline
+      properties:
+        id:
+          type: string
+          example: le-poids-des-heritages
+        title:
+          type: string
+          example: Le Poids des Héritages
+        subtitle:
+          type: string
+          example: SÉRIE SÉNÉGALAISE · ORIGINAL
+        genre:
+          type: string
+          example: Drame familial
+        category:
+          type: string
+          example: Drame
+        country:
+          type: string
+          example: Sénégal
+        ageRating:
+          type: string
+          example: '13+'
+        seasonsCount:
+          type: integer
+          example: 2
+        episodesCount:
+          type: integer
+          example: 5
+        synopsis:
+          type: string
+        year:
+          type: integer
+          example: 2025
+        rating:
+          type: string
+          example: '4,9'
+        qualityBadge:
+          type: string
+          example: HD
+        cast:
+          type: array
+          items:
+            type: string
+        director:
+          type: string
+        image:
+          type: string
+        banner:
+          type: string
+        badge:
+          type: string
+          enum: ['Original', 'Nouveau']
+          nullable: true
+        exclusive:
+          type: boolean
+          default: false
+        trailerDuration:
+          type: string
+          example: '1:48'
+        trailerTagline:
+          type: string
+        trailerUrl:
+          type: string
+          format: uri
+          nullable: true
+        companionStoryId:
+          type: string
+          nullable: true
+
+    DramaDetail:
+      allOf:
+        - $ref: '#/components/schemas/DramaSummary'
+        - type: object
+          required: [episodes]
+          properties:
+            episodes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Episode'
+
+    ChapterSummary:
+      type: object
+      required: [id, number, title, free, price, minutes, previewLine]
+      properties:
+        id:
+          type: string
+          example: les-lettres-de-saint-louis-c1
+        number:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Le retour au fleuve
+        free:
+          type: boolean
+          example: true
+        price:
+          type: integer
+          example: 0
+        minutes:
+          type: integer
+          example: 13
+        previewLine:
+          type: string
+        unlocked:
+          type: boolean
+
+    ChapterDetail:
+      allOf:
+        - $ref: '#/components/schemas/ChapterSummary'
+        - type: object
+          required: [content, isPreviewOnly]
+          properties:
+            isPreviewOnly:
+              type: boolean
+              description: true si l'utilisateur n'a pas accès au chapitre complet (seul un extrait est retourné)
+            content:
+              type: array
+              items:
+                type: string
+
+    StorySummary:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - genre
+        - category
+        - totalChaptersLabel
+        - synopsis
+        - rating
+        - reads
+        - cover
+        - banner
+        - accent
+      properties:
+        id:
+          type: string
+          example: les-lettres-de-saint-louis
+        title:
+          type: string
+        author:
+          type: string
+        genre:
+          type: string
+        category:
+          type: string
+        totalChaptersLabel:
+          type: integer
+          example: 34
+        synopsis:
+          type: string
+        rating:
+          type: string
+          example: '4,9'
+        reads:
+          type: string
+          example: 148 k
+        cover:
+          type: string
+        banner:
+          type: string
+        accent:
+          type: string
+          example: '#d4af37'
+        badge:
+          type: string
+          enum: ['Original', 'Nouveau', 'Feuilleton']
+          nullable: true
+        exclusive:
+          type: boolean
+          default: false
+        dramaId:
+          type: string
+          nullable: true
+
+    StoryDetail:
+      allOf:
+        - $ref: '#/components/schemas/StorySummary'
+        - type: object
+          required: [chapters]
+          properties:
+            chapters:
+              type: array
+              items:
+                $ref: '#/components/schemas/ChapterSummary'
+
+    WatchProgress:
+      type: object
+      required: [dramaId, episodeId, percent, seconds, updatedAt]
+      properties:
+        dramaId:
+          type: string
+        episodeId:
+          type: string
+        percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 68
+        seconds:
+          type: number
+          minimum: 0
+          example: 2040
+        updatedAt:
+          type: integer
+          format: int64
+          description: Timestamp Unix en millisecondes
+
+    ReadProgress:
+      type: object
+      required: [storyId, chapterId, percent, updatedAt]
+      properties:
+        storyId:
+          type: string
+        chapterId:
+          type: string
+        percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 70
+        updatedAt:
+          type: integer
+          format: int64
+          description: Timestamp Unix en millisecondes
+
+    CoinPack:
+      type: object
+      required: [id, coins, price, label]
+      properties:
+        id:
+          type: string
+          example: pack-popular
+        coins:
+          type: integer
+          example: 50
+        bonus:
+          type: string
+          nullable: true
+          example: '+10 offerts'
+        price:
+          type: integer
+          description: Prix en FCFA
+          example: 1000
+        label:
+          type: string
+          example: Populaire
+        popular:
+          type: boolean
+          default: false
+
+    SubscriptionPlan:
+      type: object
+      required: [id, name, price, period, perks]
+      properties:
+        id:
+          type: string
+          enum: ['monthly', 'annual']
+        name:
+          type: string
+          example: Accès mensuel
+        price:
+          type: integer
+          description: Prix en FCFA
+          example: 3000
+        period:
+          type: string
+          example: mois
+        badge:
+          type: string
+          nullable: true
+          example: RECOMMANDÉ
+        savings:
+          type: string
+          nullable: true
+          example: '−22 %'
+        perks:
+          type: array
+          items:
+            type: string
+
+    Transaction:
+      type: object
+      required: [id, title, detail, date, amountLabel, kind]
+      properties:
+        id:
+          type: string
+          example: tx_01j9x901
+        title:
+          type: string
+          example: Recharge 50 crédits
+        detail:
+          type: string
+          example: Wave (+221 77 123 45 67) · 1 000 FCFA
+        date:
+          type: string
+          format: date-time
+        amountLabel:
+          type: string
+          example: '+50 crédits'
+        kind:
+          type: string
+          enum: ['credit', 'debit', 'subscription']
+        provider:
+          type: string
+          enum: ['wave', 'orange', 'wallet']
+          nullable: true
+
+    PaymentIntentResponse:
+      type: object
+      required: [paymentId, status, provider, amount, currency]
+      properties:
+        paymentId:
+          type: string
+          example: pay_01j9xa11
+        status:
+          type: string
+          enum: ['pending', 'succeeded', 'failed']
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        amount:
+          type: integer
+          example: 3000
+        currency:
+          type: string
+          example: XOF
+        redirectUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Lien de confirmation Wave / Orange Money si applicable
+        transaction:
+          $ref: '#/components/schemas/Transaction'
+          nullable: true
+        newCoinsBalance:
+          type: integer
+          nullable: true
+        hasPass:
+          type: boolean
+          nullable: true
+
+paths:
+  # ==================== AUTH ====================
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Créer un compte utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password]
+              properties:
+                fullName:
+                  type: string
+                  example: Aïssatou Koné
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                  example: '+221 77 123 45 67'
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        '201':
+          description: Compte créé (avec crédits de bienvenue)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '409':
+          description: Email déjà utilisé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authentification réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Identifiants invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rafraîchir le token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Nouveau couple de tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accessToken, refreshToken]
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+        '401':
+          description: Refresh token invalide ou expiré
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Déconnexion (révocation du refresh token)
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Déconnecté
+
+  # ==================== USERS & PREFERENCES ====================
+  /me:
+    get:
+      tags: [Users]
+      summary: Récupérer le profil de l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Non authentifié
+
+    patch:
+      tags: [Users]
+      summary: Mettre à jour les informations du profil
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                phone:
+                  type: string
+                city:
+                  type: string
+                avatarUrl:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+
+  /me/preferences:
+    get:
+      tags: [Users]
+      summary: Récupérer les préférences vidéo et liseuse
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Préférences utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+
+    patch:
+      tags: [Users]
+      summary: Mettre à jour partiellement les préférences vidéo et liseuse
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                defaultQuality:
+                  $ref: '#/components/schemas/VideoQuality'
+                autoPlayNext:
+                  type: boolean
+                readerTheme:
+                  type: string
+                  enum: ['ivory', 'dark', 'sepia']
+                readerSpacing:
+                  type: string
+                  enum: ['compact', 'normal', 'airy']
+                readerSize:
+                  type: integer
+                  minimum: 16
+                  maximum: 25
+      responses:
+        '200':
+          description: Préférences mises à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPreferences'
+
+  # ==================== DISCOVERY ====================
+  /home:
+    get:
+      tags: [Discovery]
+      summary: Données éditoriales de la page d'accueil
+      description: Retourne les sections mises en avant (Hero, Sélection de la rédaction, Tendances, Histoires).
+      responses:
+        '200':
+          description: Feed de la page d'accueil
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [heroDramas, editorSelection, featuredDramas, curatedDramas, shelfStories]
+                properties:
+                  heroDramas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DramaSummary'
+                  editorSelection:
+                    $ref: '#/components/schemas/DramaSummary'
+                  featuredDramas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DramaSummary'
+                  curatedDramas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DramaSummary'
+                  shelfStories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StorySummary'
+
+  /search:
+    get:
+      tags: [Discovery]
+      summary: Recherche globale (séries, histoires, acteurs, auteurs)
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Terme recherché
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: ['all', 'dramas', 'stories']
+            default: all
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Résultats de recherche
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dramas, stories]
+                properties:
+                  dramas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DramaSummary'
+                  stories:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StorySummary'
+
+  # ==================== CATALOG - DRAMAS ====================
+  /dramas:
+    get:
+      tags: [Catalog - Dramas]
+      summary: Lister les séries vidéo avec filtres
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Recherche par titre, genre, pays ou synopsis
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Ex. Drame, Thriller, Romance
+        - name: exclusive
+          in: query
+          schema:
+            type: boolean
+          description: Filtrer uniquement les Originaux
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Liste paginée de séries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DramaSummary'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /dramas/{dramaId}:
+    get:
+      tags: [Catalog - Dramas]
+      summary: Détail d'une série et liste de ses épisodes
+      parameters:
+        - name: dramaId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Détail de la série
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DramaDetail'
+        '404':
+          description: Série introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /dramas/{dramaId}/episodes/{episodeId}:
+    get:
+      tags: [Catalog - Dramas]
+      summary: Détail d'un épisode et URL de lecture vidéo
+      description: |
+        Retourne `streamUrl` si l'épisode est gratuit, débloqué par l'utilisateur ou couvert par le Pass Premium.
+        Sinon retourne `403` avec le code `CONTENT_LOCKED` et le prix en crédits.
+      parameters:
+        - name: dramaId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: episodeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Épisode prêt à la lecture
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Episode'
+        '403':
+          description: Épisode premium non débloqué
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Épisode introuvable
+
+  # ==================== CATALOG - STORIES ====================
+  /stories:
+    get:
+      tags: [Catalog - Stories]
+      summary: Lister les histoires écrites avec filtres
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Recherche par titre, auteur, genre ou synopsis
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Ex. Drame, Romance
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Liste paginée d'histoires
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, meta]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StorySummary'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /stories/{storyId}:
+    get:
+      tags: [Catalog - Stories]
+      summary: Détail d'une histoire et sommaire de ses chapitres
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Détail de l'histoire
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryDetail'
+        '404':
+          description: Histoire introuvable
+
+  /stories/{storyId}/chapters/{chapterId}:
+    get:
+      tags: [Catalog - Stories]
+      summary: Contenu d'un chapitre (complet ou extrait gratuit)
+      description: |
+        Si le chapitre est gratuit, débloqué ou couvert par le Pass, retourne tout le texte (`isPreviewOnly: false`).
+        Sinon, retourne uniquement l'extrait gratuit (`isPreviewOnly: true`) pour afficher le paywall dans la liseuse.
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Contenu ou extrait du chapitre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChapterDetail'
+        '404':
+          description: Chapitre introuvable
+
+  # ==================== LIBRARY & PROGRESS ====================
+  /me/library:
+    get:
+      tags: [Library & Progress]
+      summary: Récupérer toute la bibliothèque de l'utilisateur
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Bibliothèque complète
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [savedDramaIds, savedStoryIds, unlockedIds, watchProgress, readProgress, episodeProgressMap]
+                properties:
+                  savedDramaIds:
+                    type: array
+                    items:
+                      type: string
+                  savedStoryIds:
+                    type: array
+                    items:
+                      type: string
+                  unlockedIds:
+                    type: array
+                    items:
+                      type: string
+                  watchProgress:
+                    allOf:
+                      - $ref: '#/components/schemas/WatchProgress'
+                    nullable: true
+                  readProgress:
+                    allOf:
+                      - $ref: '#/components/schemas/ReadProgress'
+                    nullable: true
+                  episodeProgressMap:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                    example:
+                      pdh-e1: 50
+                      pdh-e2: 100
+
+  /me/library/dramas/{dramaId}:
+    post:
+      tags: [Library & Progress]
+      summary: Ajouter une série à la bibliothèque
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dramaId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Série ajoutée
+    delete:
+      tags: [Library & Progress]
+      summary: Retirer une série de la bibliothèque
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dramaId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Série retirée
+
+  /me/library/stories/{storyId}:
+    post:
+      tags: [Library & Progress]
+      summary: Ajouter une histoire à la bibliothèque
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Histoire ajoutée
+    delete:
+      tags: [Library & Progress]
+      summary: Retirer une histoire de la bibliothèque
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: storyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Histoire retirée
+
+  /me/progress/watch:
+    put:
+      tags: [Library & Progress]
+      summary: Enregistrer la progression de visionnage d'un épisode
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dramaId, episodeId, percent, seconds]
+              properties:
+                dramaId:
+                  type: string
+                episodeId:
+                  type: string
+                percent:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                seconds:
+                  type: number
+                  minimum: 0
+      responses:
+        '200':
+          description: Progression enregistrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchProgress'
+
+  /me/progress/read:
+    put:
+      tags: [Library & Progress]
+      summary: Enregistrer la progression de lecture d'un chapitre
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [storyId, chapterId, percent]
+              properties:
+                storyId:
+                  type: string
+                chapterId:
+                  type: string
+                percent:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                bookmarked:
+                  type: boolean
+      responses:
+        '200':
+          description: Progression enregistrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadProgress'
+
+  # ==================== WALLET & PAYMENTS ====================
+  /monetization/plans:
+    get:
+      tags: [Wallet & Payments]
+      summary: Lister les offres d'abonnement (mensuel, annuel)
+      responses:
+        '200':
+          description: Liste des abonnements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubscriptionPlan'
+
+  /monetization/coin-packs:
+    get:
+      tags: [Wallet & Payments]
+      summary: Lister les packs de recharge de crédits
+      responses:
+        '200':
+          description: Liste des packs de crédits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CoinPack'
+
+  /wallet:
+    get:
+      tags: [Wallet & Payments]
+      summary: Consulter le portefeuille, l'abonnement et l'historique des transactions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: État du portefeuille
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coins, hasPass, transactions]
+                properties:
+                  coins:
+                    type: integer
+                  hasPass:
+                    type: boolean
+                  subscription:
+                    $ref: '#/components/schemas/UserSubscription'
+                  transactions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+
+  /wallet/unlock:
+    post:
+      tags: [Wallet & Payments]
+      summary: Débloquer un épisode ou un chapitre avec des crédits
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, targetId]
+              properties:
+                kind:
+                  type: string
+                  enum: ['episode', 'chapter']
+                targetId:
+                  type: string
+                  example: pdh-e3
+      responses:
+        '200':
+          description: Contenu débloqué avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coins, unlockedId, transaction]
+                properties:
+                  coins:
+                    type: integer
+                    description: Nouveau solde de crédits
+                  unlockedId:
+                    type: string
+                  transaction:
+                    $ref: '#/components/schemas/Transaction'
+        '402':
+          description: Solde insuffisant (`INSUFFICIENT_COINS`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Déjà débloqué (`ALREADY_UNLOCKED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /payments/checkout:
+    post:
+      tags: [Wallet & Payments]
+      summary: Initier un paiement Mobile Money (Wave ou Orange Money)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, itemId, provider, phone]
+              properties:
+                kind:
+                  type: string
+                  enum: ['pack', 'subscription']
+                itemId:
+                  type: string
+                  description: ID du CoinPack (ex. pack-popular) ou du SubscriptionPlan (monthly / annual)
+                  example: pack-popular
+                provider:
+                  $ref: '#/components/schemas/PaymentProvider'
+                phone:
+                  type: string
+                  example: '+221 77 123 45 67'
+      responses:
+        '201':
+          description: Paiement initié (ou confirmé immédiatement en mode sandbox)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentResponse'
+        '400':
+          description: Numéro ou offre invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /payments/{paymentId}:
+    get:
+      tags: [Wallet & Payments]
+      summary: Vérifier le statut d'un paiement Mobile Money
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Statut actuel du paiement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentResponse'
+        '404':
+          description: Paiement introuvable
