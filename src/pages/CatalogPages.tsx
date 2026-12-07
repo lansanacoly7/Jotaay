@@ -53,7 +53,32 @@ export function DramasPage({
         </div>
       </div>
 
-      {filtered.length > 0 ? (
+      {filter === 'Tout' && !query.trim() ? (
+        <div className="catalog-sections">
+          {(['Drame', 'Thriller', 'Romance', 'Originaux'] as const).map((theme) => {
+            const items = dramas.filter(
+              (d) => d.category === theme || d.genre.toLowerCase().includes(theme.toLowerCase()),
+            )
+            if (items.length === 0) return null
+            return (
+              <section key={theme} className="catalog-theme-section">
+                <h2 className="catalog-theme-title">{theme}</h2>
+                <div className="drama-grid-4">
+                  {items.map((drama) => (
+                    <DramaCard
+                      key={drama.id}
+                      drama={drama}
+                      saved={savedDramas.includes(drama.id)}
+                      onToggleSave={() => onToggleSaveDrama(drama.id)}
+                      onOpen={() => onOpenDrama(drama)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="drama-grid-4">
           {filtered.map((drama) => (
             <DramaCard
@@ -121,11 +146,32 @@ export function StoriesPage({ onOpenStory }: { onOpenStory: (s: Story) => void }
         </div>
       </div>
 
-      <div className="stories-catalog-grid">
-        {filtered.map((story) => (
-          <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
-        ))}
-      </div>
+      {category === 'Tout' && !query.trim() ? (
+        <div className="catalog-sections">
+          {(['Drame', 'Romance'] as const).map((theme) => {
+            const items = stories.filter(
+              (s) => s.category === theme || s.genre.toLowerCase().includes(theme.toLowerCase()),
+            )
+            if (items.length === 0) return null
+            return (
+              <section key={theme} className="catalog-theme-section">
+                <h2 className="catalog-theme-title">{theme}</h2>
+                <div className="stories-catalog-grid">
+                  {items.map((story) => (
+                    <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="stories-catalog-grid">
+          {filtered.map((story) => (
+            <StoryPosterCard key={story.id} story={story} onOpen={() => onOpenStory(story)} />
+          ))}
+        </div>
+      )}
     </main>
   )
 }

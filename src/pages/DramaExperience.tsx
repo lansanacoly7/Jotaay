@@ -20,6 +20,7 @@ import {
 import { dramas, videoQualities, type Drama, type Episode, type VideoQuality } from '../data'
 import type { WatchProgress } from '../types'
 import { DramaCard } from '../components/Shared'
+import { ErrorPanel, SkeletonBlock } from '../components/States'
 
 export function DramaDetailPage({
   drama,
@@ -359,7 +360,89 @@ const formatClock = (seconds: number) => {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`
 }
 
-export function WatchPage({
+type WatchPageProps = {
+  drama?: Drama | null
+  episode?: Episode | null
+  unlockedIds: string[]
+  hasPass: boolean
+  defaultQuality: VideoQuality
+  autoPlayNext: boolean
+  episodeProgressMap: Record<string, number>
+  onSaveProgress: (dramaId: string, episodeId: string, percent: number, seconds: number) => void
+  onRequestUnlock: (drama: Drama, ep: Episode) => void
+  onSelectEpisode: (d: Drama, ep: Episode) => void
+  go: (path: string) => void
+}
+
+export function WatchPage(props: WatchPageProps) {
+  const [status, setStatus] = useState<'loading' | 'ready'>('loading')
+  const [reloadKey, setReloadKey] = useState(0)
+  const drama = props.drama
+  const episode = props.episode
+  const hasContent = Boolean(drama && episode)
+
+  useEffect(() => {
+    if (!hasContent) return
+    setStatus('loading')
+    // Local catalog data is instant, but a short skeleton keeps navigation calm and covers slow devices.
+    const timer = window.setTimeout(() => setStatus('ready'), 320)
+    return () => window.clearTimeout(timer)
+  }, [hasContent, drama?.id, episode?.id, reloadKey])
+
+  if (!drama || !episode) {
+    return (
+      <main className="media-state-shell">
+        <ErrorPanel
+          title="Épisode introuvable"
+          message="Cet épisode n’existe pas ou a été retiré du catalogue. Vérifiez le lien ou revenez à la liste des séries."
+          onRetry={() => window.location.reload()}
+          extra={
+            <button className="btn btn-ghost btn-sm" onClick={() => props.go('dramas')}>
+              <ArrowLeft size={14} /> Retour au catalogue
+            </button>
+          }
+        />
+      </main>
+    )
+  }
+
+  if (status === 'loading') {
+    return (
+      <main className="media-state-shell" role="status" aria-live="polite">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <SkeletonBlock width={74} height={14} />
+          <SkeletonBlock width={220} height={20} />
+        </div>
+        <div className="watch-player-grid" style={{ marginTop: 18 }}>
+          <div>
+            <span className="skeleton-block media-skeleton-player" style={{ display: 'block' }} />
+            <SkeletonBlock width="55%" height={22} style={{ marginTop: 20 }} />
+            <SkeletonBlock width="85%" height={13} style={{ marginTop: 10 }} />
+            <SkeletonBlock width="70%" height={13} style={{ marginTop: 8 }} />
+          </div>
+          <aside className="media-skeleton-sidebar">
+            <SkeletonBlock width="45%" height={18} />
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="media-skeleton-row">
+                <SkeletonBlock height={58} radius={10} />
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <SkeletonBlock width="38%" height={11} />
+                  <SkeletonBlock width="82%" height={14} />
+                  <SkeletonBlock width="50%" height={11} />
+                </div>
+              </div>
+            ))}
+          </aside>
+        </div>
+        <span className="sr-only">Préparation de l’épisode…</span>
+      </main>
+    )
+  }
+
+  return <WatchPageContent {...props} drama={drama} episode={episode} />
+}
+
+function WatchPageContent({
   drama,
   episode,
   unlockedIds,
@@ -371,19 +454,7 @@ export function WatchPage({
   onRequestUnlock,
   onSelectEpisode,
   go,
-}: {
-  drama: Drama
-  episode: Episode
-  unlockedIds: string[]
-  hasPass: boolean
-  defaultQuality: VideoQuality
-  autoPlayNext: boolean
-  episodeProgressMap: Record<string, number>
-  onSaveProgress: (dramaId: string, episodeId: string, percent: number, seconds: number) => void
-  onRequestUnlock: (drama: Drama, ep: Episode) => void
-  onSelectEpisode: (d: Drama, ep: Episode) => void
-  go: (path: string) => void
-}) {
+}: WatchPageProps & { drama: Drama; episode: Episode }) {
   const isUnlocked = hasPass || episode.free || unlockedIds.includes(episode.id)
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -393,6 +464,7 @@ export function WatchPage({
   const [percent, setPercent] = useState(initialPct)
   const [quality, setQuality] = useState<VideoQuality>(defaultQuality)
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false)
+  const [episodesOpen, setEpisodesOpen] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [captionsOn, setCaptionsOn] = useState(true)
 
@@ -406,6 +478,17 @@ export function WatchPage({
     setPlaying(isUnlocked)
     setQualityMenuOpen(false)
   }, [drama.id, episode.id, isUnlocked])
+
+  // Restore the saved progress once per episode, including after a server/library hydration.
+  const restoredKeyRef = useRef('')
+  useEffect(() => {
+    const key = `${drama.id}:${episode.id}`
+    if (restoredKeyRef.current === key) return
+    const stored = episodeProgressMap[episode.id]
+    if (stored === undefined) return
+    restoredKeyRef.current = key
+    setPercent(Math.max(0, Math.min(100, stored)))
+  }, [drama.id, episode.id, episodeProgressMap])
 
   useEffect(() => {
     if (!playing || !isUnlocked) return
@@ -666,17 +749,40 @@ export function WatchPage({
 
         {/* Right Episode Sidebar */}
         <aside>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => setEpisodesOpen((open) => !open)}
+            aria-expanded={episodesOpen}
+            style={{
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              background: 'transparent',
+              border: 0,
+              padding: 0,
+              color: 'inherit',
+              textAlign: 'left',
+              cursor: 'pointer',
+            }}
+          >
             <div>
               <strong style={{ display: 'block', fontSize: 18 }}>Épisodes</strong>
               <small style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                 Saison 1 ({drama.episodes.length} épisodes)
               </small>
             </div>
-            <ChevronDown size={16} style={{ color: 'var(--text-secondary)' }} />
-          </div>
+            <ChevronDown
+              size={16}
+              style={{
+                color: 'var(--text-secondary)',
+                transform: episodesOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                transition: 'transform 0.22s var(--ease)',
+              }}
+            />
+          </button>
 
-          <div className="player-sidebar-list">
+          {episodesOpen && <div className="player-sidebar-list">
             {drama.episodes.map((ep, idx) => {
               const epUnlocked = hasPass || ep.free || unlockedIds.includes(ep.id)
               const current = ep.id === episode.id
@@ -715,7 +821,7 @@ export function WatchPage({
                 </button>
               )
             })}
-          </div>
+          </div>}
         </aside>
       </div>
     </main>

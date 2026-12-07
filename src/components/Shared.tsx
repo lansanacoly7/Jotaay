@@ -11,6 +11,8 @@ import {
   Coins,
   Home,
   Library,
+  LogIn,
+  LogOut,
   Menu,
   Play,
   Search,
@@ -19,13 +21,36 @@ import {
 } from 'lucide-react'
 import { ARTWORK, type Drama, type Story } from '../data'
 import type { Page } from '../types'
+import { useAuth, getUserDisplayName, getUserInitials } from '../lib/auth'
 
 export function AureaLogo({ className = '' }: { className?: string }) {
   return (
-    <svg className={`brand-svg ${className}`} width="20" height="18" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-      <path d="M11.5 2L2 22H6.4L11.5 10.6L16.6 22H21L11.5 2Z" fill="currentColor" />
-      <path d="M16.8 6.5L13.8 13.2H15.8L17.4 9.5L22.5 22H26.4L19.1 6.5H16.8Z" fill="currentColor" opacity="0.88" />
-    </svg>
+    <img
+      src="/images/jotaay-icon.png"
+      alt="JOTAAY"
+      className={`brand-icon-official ${className}`}
+      width={40}
+      height={42}
+    />
+  )
+}
+
+export function JotaaySplash({ visible }: { visible: boolean }) {
+  if (!visible) return null
+  return (
+    <div className="jotaay-splash" aria-hidden="true">
+      <img
+        src="/images/jotaay-icon.png"
+        alt="JOTAAY"
+        className="jotaay-splash-icon"
+      />
+      <span className="jotaay-splash-title">JOTAAY</span>
+      <div className="jotaay-splash-tagline">
+        <span className="jotaay-splash-line" />
+        <span>Des histoires qui nous ressemblent.</span>
+        <span className="jotaay-splash-line" />
+      </div>
+    </div>
   )
 }
 
@@ -86,6 +111,7 @@ export function Header({
   setMobileMenuOpen,
   onOpenSearch,
   onNotify,
+  onOpenAuth,
   go,
 }: {
   page: Page
@@ -97,9 +123,14 @@ export function Header({
   setMobileMenuOpen: (v: boolean) => void
   onOpenSearch: () => void
   onNotify?: (msg: string) => void
+  onOpenAuth: () => void
   go: (path: string) => void
 }) {
   const [scrolled, setScrolled] = useState(false)
+  const { user, isAuthenticated, logout } = useAuth()
+  const displayName = getUserDisplayName(user) || 'Mon compte'
+  const initials = getUserInitials(user)
+  const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -116,10 +147,12 @@ export function Header({
         onClick={(e) => {
           e.preventDefault()
           go('home')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
-        aria-label="Accueil AUREA"
+        aria-label="Accueil JOTAAY"
       >
-        <span>AUREA</span>
+        <AureaLogo />
+        <span>JOTAAY</span>
       </a>
 
       <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Navigation principale">
@@ -340,7 +373,7 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
           <div>
             <div className="brand">
               <AureaLogo />
-              <span>AUREA</span>
+              <span>JOTAAY</span>
             </div>
             <p className="footer-manifesto">
               Des récits ouest-africains, filmés et écrits avec la <em>plus haute exigence du cinéma.</em>
@@ -403,7 +436,7 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
 
         <div className="footer-bottom">
           <div className="footer-meta-group">
-            <span>© 2026 AUREA Studios</span>
+            <span>© 2026 JOTAAY Studios</span>
             <span>·</span>
             <span>Dakar, Sénégal</span>
           </div>

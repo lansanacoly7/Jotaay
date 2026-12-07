@@ -1,6 +1,7 @@
-﻿import React, { lazy, Suspense } from 'react'
+import React, { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { AuthProvider } from './lib/auth'
 import './styles.css'
 
 const root = createRoot(document.getElementById('root')!)
@@ -24,7 +25,9 @@ if (inAdmin) {
 } else {
   root.render(
     <React.StrictMode>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </React.StrictMode>,
   )
 }
