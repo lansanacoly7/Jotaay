@@ -121,6 +121,7 @@ class Drama(models.Model):
     trailer_tagline = models.CharField(max_length=300, blank=True, default="")
     trailer_url = models.URLField(max_length=500, blank=True, null=True)
     companion_story_id = models.CharField(max_length=120, blank=True, null=True)
+    is_published = models.BooleanField(default=True, db_index=True)
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -146,6 +147,7 @@ class Episode(models.Model):
     image = models.CharField(max_length=500)
     preview_cue = models.CharField(max_length=400, blank=True, default="")
     stream_url = models.URLField(max_length=500, blank=True, null=True)
+    is_published = models.BooleanField(default=True)
 
     class Meta:
         db_table = "episodes"
@@ -178,6 +180,7 @@ class Story(models.Model):
     badge = models.CharField(max_length=30, choices=BADGE_CHOICES, blank=True, null=True)
     exclusive = models.BooleanField(default=False)
     drama = models.ForeignKey(Drama, on_delete=models.SET_NULL, blank=True, null=True, related_name="stories")
+    is_published = models.BooleanField(default=True, db_index=True)
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -198,6 +201,7 @@ class Chapter(models.Model):
     minutes = models.PositiveSmallIntegerField(default=12)
     preview_line = models.TextField()
     content = models.JSONField(default=list)
+    is_published = models.BooleanField(default=True)
 
     class Meta:
         db_table = "chapters"

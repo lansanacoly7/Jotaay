@@ -21,17 +21,20 @@ export function List({ resource, query = '', onOpen, onNew }: { resource: string
   const config = resources[resource]
   const [rows, setRows] = useState<Row[] | null>(null)
   const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   useEffect(() => { api<{ items: Row[] }>(`${resource}${query}`).then(d => setRows(d.items)).catch(e => setError(message(e))) }, [resource, query])
 
+  const badge = (row: Row) => <span className={`adm-status ${row.is_published ? 'published' : 'draft'}`}>{row.is_published ? 'Publié' : 'Brouillon'}</span>
   const show = (row: Row, name: string) => name === 'price' ? (row.free ? 'Gratuit' : `${row.price} crédits`) : row[name]
-  const visible = rows?.filter(row => config.columns.some(c => String(show(row, c) ?? '').toLowerCase().includes(search.toLowerCase())))
+  const visible = rows?.filter(row => (!status || String(row.is_published) === status) && config.columns.some(c => String(show(row, c) ?? '').toLowerCase().includes(search.toLowerCase())))
 
   return <section>
     <div className="adm-head"><h2>{config.title} {rows && <em>{rows.length}</em>}</h2>
       <label className="adm-search"><Search size={16} /><input placeholder="Rechercher…" aria-label="Rechercher" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <button className="adm-primary" onClick={onNew}><Plus size={15} /> Ajouter {config.one}</button>
     </div>
+    <div className="adm-chips">{[['', 'Tous'], ['true', 'Publiés'], ['false', 'Brouillons']].map(([key, label]) => <button key={key} aria-pressed={status === key} className={status === key ? 'active' : ''} onClick={() => setStatus(key)}>{label}</button>)}</div>
     {!visible ? <Loading error={error} />
       : !visible.length ? <div className="adm-card adm-empty"><Film size={30} /><p>Aucun élément.</p></div>
       : cards.includes(resource)
@@ -40,14 +43,15 @@ export function List({ resource, query = '', onOpen, onNew }: { resource: string
             <button className="adm-cover" onClick={() => onOpen(row)} aria-label={`Ouvrir ${row.title}`}>
               {picture(row) ? <img src={picture(row)} alt="" loading="lazy" /> : <ImageIcon size={28} />}
               {row.stream_url?.match(/\.(mp4|mov|webm)$/i) && <><video src={row.stream_url} muted loop playsInline preload="none" /><span className="adm-has-video"><Play size={11} fill="currentColor" /> Vidéo</span></>}
+              {badge(row)}
               <span className="adm-cover-action"><Pencil size={15} /> Modifier</span>
             </button>
             <strong>{resource === 'episodes' ? `Épisode ${row.number} · ${row.title}` : row.title}</strong>
             <small>{resource === 'dramas' ? `${row.category} · ${row.year}` : resource === 'stories' ? row.author : show(row, 'price')}</small>
           </article>)}</div>
         : <div className="adm-card adm-scroll"><table>
-            <thead><tr>{config.columns.map(c => <th key={c}>{config.fields.find(f => f.name === c)!.label}</th>)}<th /></tr></thead>
-            <tbody>{visible.map(row => <tr key={row.id}>{config.columns.map(c => <td key={c}>{show(row, c)}</td>)}
+            <thead><tr>{config.columns.map(c => <th key={c}>{config.fields.find(f => f.name === c)!.label}</th>)}<th>Statut</th><th /></tr></thead>
+            <tbody>{visible.map(row => <tr key={row.id}>{config.columns.map(c => <td key={c}>{show(row, c)}</td>)}<td>{badge(row)}</td>
               <td className="adm-actions"><button onClick={() => onOpen(row)} aria-label={`Ouvrir ${row.title}`}><Pencil size={14} /> Modifier</button></td></tr>)}</tbody>
           </table></div>}
   </section>

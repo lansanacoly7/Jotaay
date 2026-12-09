@@ -5,6 +5,7 @@ export type Field = {
   initial?: string | number | boolean; required?: boolean; help?: string; wide?: boolean
 }
 
+const published: Field = { name: 'is_published', label: 'Publié sur le site', type: 'checkbox', initial: false, help: 'Décoché : brouillon, invisible pour les visiteurs.' }
 const image = (name: string, label: string, help?: string): Field => ({ name, label, type: 'image', required: true, wide: true, help })
 const badge = (...names: string[]): Field => ({ name: 'badge', label: 'Badge', type: 'select', nullable: true, options: names.map(n => [n, n]) })
 const price = (what: string): Field[] => [
@@ -27,6 +28,7 @@ export const resources: Record<string, Resource> = {
     title: 'Séries', one: 'une série', columns: ['title', 'category', 'year'], child: { resource: 'episodes', parent: 'drama' },
     autoId: v => slug(v.title ?? ''),
     fields: [
+      published,
       { name: 'title', label: 'Titre', required: true }, idField,
       { name: 'subtitle', label: 'Sous-titre', required: true },
       { name: 'genre', label: 'Genre affiché', required: true }, { name: 'category', label: 'Catégorie', required: true },
@@ -52,6 +54,7 @@ export const resources: Record<string, Resource> = {
     title: 'Histoires', one: 'une histoire', columns: ['title', 'author', 'category'], child: { resource: 'chapters', parent: 'story' },
     autoId: v => slug(v.title ?? ''),
     fields: [
+      published,
       { name: 'title', label: 'Titre', required: true }, idField,
       { name: 'author', label: 'Auteur', required: true },
       { name: 'genre', label: 'Genre affiché', required: true }, { name: 'category', label: 'Catégorie', required: true },
@@ -71,6 +74,7 @@ export const resources: Record<string, Resource> = {
     title: 'Épisodes', one: 'un épisode', columns: ['number', 'title', 'price'],
     autoId: (v, parent) => `${parent}-s${v.season_number || 1}e${v.number || ''}`,
     fields: [
+      published,
       { name: 'season_number', label: 'Saison', type: 'number', initial: 1, required: true },
       { name: 'number', label: 'Numéro', type: 'number', required: true },
       { name: 'title', label: 'Titre', required: true }, idField,
@@ -86,6 +90,7 @@ export const resources: Record<string, Resource> = {
     title: 'Chapitres', one: 'un chapitre', columns: ['number', 'title', 'price'],
     autoId: (v, parent) => `${parent}-${v.number || ''}`,
     fields: [
+      published,
       { name: 'number', label: 'Numéro', type: 'number', required: true },
       { name: 'title', label: 'Titre', required: true }, idField,
       ...price('ce chapitre'),

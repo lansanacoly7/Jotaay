@@ -4,7 +4,7 @@ from math import ceil
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.db import transaction as db_transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, status
@@ -81,6 +81,10 @@ def _paginate(queryset, request):
     items = queryset[offset : offset + limit]
     meta = {"page": page, "limit": limit, "total": total, "totalPages": total_pages}
     return items, meta
+
+
+# Nombre d'épisodes visibles sur le site (les brouillons ne comptent pas).
+_published_episodes = Count("episodes", filter=Q(episodes__is_published=True))
 
 
 def _fmt_fcfa(amount: int) -> str:
@@ -238,8 +242,8 @@ class HomeView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        dramas_qs = list(Drama.objects.annotate(episodes_count=Count("episodes")).order_by("display_order"))
-        stories_qs = list(Story.objects.order_by("display_order"))
+        dramas_qs = list(Drama.objects.filter(is_published=True).annotate(episodes_count=_published_episodes).order_by("display_order"))
+        stories_qs = list(Story.objects.filter(is_published=True).order_by("display_order"))
 
         editor_selection = next((d for d in dramas_qs if d.id == "dunes-et-promesses"), dramas_qs[0] if dramas_qs else None)
         hero_dramas = dramas_qs[:5]
@@ -273,7 +277,7 @@ class SearchView(APIView):
         stories_data = []
 
         if scope in ("all", "dramas"):
-            qs = Drama.objects.annotate(episodes_count=Count("episodes"))
+            qs = Drama.objects.filter(is_published=True).annotate(episodes_count=_published_episodes)
             if q:
                 qs = qs.filter(
                     Q(title__icontains=q)
@@ -285,7 +289,7 @@ class SearchView(APIView):
             dramas_data = DramaSummarySerializer(qs[:limit], many=True).data
 
         if scope in ("all", "stories"):
-            qs = Story.objects.all()
+            qs = Story.objects.filter(is_published=True)
             if q:
                 qs = qs.filter(
                     Q(title__icontains=q)
@@ -305,7 +309,7 @@ class DramaListView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        qs = Drama.objects.annotate(episodes_count=Count("episodes"))
+        qs = Drama.objects.filter(is_published=True).annotate(episodes_count=_published_episodes)
         q = (request.query_params.get("q") or "").strip()
         category = (request.query_params.get("category") or "").strip()
         exclusive = request.query_params.get("exclusive")
@@ -330,7 +334,10 @@ class DramaDetailView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, drama_id: str):
-        drama = get_object_or_404(Drama.objects.prefetch_related("episodes"), id=drama_id)
+        drama = get_object_or_404(
+            Drama.objects.filter(is_published=True).prefetch_related(Prefetch("episodes", queryset=Episode.objects.filter(is_published=True))),
+            id=drama_id,
+        )
         ctx = _user_access_context(request, include_stream_url=False)
         return Response(DramaDetailSerializer(drama, context=ctx).data)
 
@@ -339,7 +346,7 @@ class EpisodeDetailView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, drama_id: str, episode_id: str):
-        episode = get_object_or_404(Episode, id=episode_id, drama_id=drama_id)
+        episode = get_object_or_404(Episode, id=episode_id, drama_id=drama_id, is_published=True, drama__is_published=True)
         ctx = _user_access_context(request, include_stream_url=True)
         is_unlocked = episode.free or ctx["has_pass"] or (episode.id in ctx["unlocked_ids"])
 
@@ -363,7 +370,7 @@ class StoryListView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        qs = Story.objects.all()
+        qs = Story.objects.filter(is_published=True)
         q = (request.query_params.get("q") or "").strip()
         category = (request.query_params.get("category") or "").strip()
 
@@ -385,7 +392,10 @@ class StoryDetailView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, story_id: str):
-        story = get_object_or_404(Story.objects.prefetch_related("chapters"), id=story_id)
+        story = get_object_or_404(
+            Story.objects.filter(is_published=True).prefetch_related(Prefetch("chapters", queryset=Chapter.objects.filter(is_published=True))),
+            id=story_id,
+        )
         ctx = _user_access_context(request)
         return Response(StoryDetailSerializer(story, context=ctx).data)
 
@@ -394,7 +404,7 @@ class ChapterDetailView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, story_id: str, chapter_id: str):
-        chapter = get_object_or_404(Chapter, id=chapter_id, story_id=story_id)
+        chapter = get_object_or_404(Chapter, id=chapter_id, story_id=story_id, is_published=True, story__is_published=True)
         ctx = _user_access_context(request)
         return Response(ChapterDetailSerializer(chapter, context=ctx).data)
 
@@ -548,11 +558,11 @@ class WalletUnlockView(APIView):
         user = User.objects.select_for_update().get(id=request.user.id)
 
         if kind == "episode":
-            target = get_object_or_404(Episode.objects.select_related("drama"), id=target_id)
+            target = get_object_or_404(Episode.objects.select_related("drama"), id=target_id, is_published=True, drama__is_published=True)
             title = "Épisode débloqué"
             detail = f"{target.drama.title} · Ép. {target.number}"
         else:
-            target = get_object_or_404(Chapter.objects.select_related("story"), id=target_id)
+            target = get_object_or_404(Chapter.objects.select_related("story"), id=target_id, is_published=True, story__is_published=True)
             title = "Chapitre débloqué"
             detail = f"{target.story.title} · Ch. {target.number}"
 

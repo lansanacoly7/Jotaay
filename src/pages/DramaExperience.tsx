@@ -395,6 +395,18 @@ export function WatchPage({
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [captionsOn, setCaptionsOn] = useState(true)
+  // Vidéo envoyée depuis l'administration : lue pour de vrai quand l'API l'autorise.
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  useEffect(() => {
+    setVideoUrl(null)
+    if (!isUnlocked || !episode.hasVideo) return
+    let live = true
+    fetch(`/api/v1/dramas/${drama.id}/episodes/${episode.id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.streamUrl) setVideoUrl(d.streamUrl) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [drama.id, episode.id, episode.hasVideo, isUnlocked])
 
   const epIndex = drama.episodes.findIndex((e) => e.id === episode.id)
   const prevEp = drama.episodes[epIndex - 1]
@@ -408,7 +420,7 @@ export function WatchPage({
   }, [drama.id, episode.id, isUnlocked])
 
   useEffect(() => {
-    if (!playing || !isUnlocked) return
+    if (!playing || !isUnlocked || videoUrl) return
     const interval = window.setInterval(() => {
       setPercent((prev) => {
         const next = Math.min(100, prev + 0.55)
@@ -421,7 +433,7 @@ export function WatchPage({
       })
     }, 800)
     return () => window.clearInterval(interval)
-  }, [playing, isUnlocked, drama.id, episode.id, episode.durationSeconds, onSaveProgress])
+  }, [playing, isUnlocked, videoUrl, drama.id, episode.id, episode.durationSeconds, onSaveProgress])
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
@@ -504,6 +516,20 @@ export function WatchPage({
                   Débloquer ({episode.price} crédits)
                 </button>
               </div>
+            ) : videoUrl ? (
+              <video
+                key={videoUrl}
+                className="player-real-video"
+                src={videoUrl}
+                poster={episode.image}
+                controls
+                autoPlay
+                playsInline
+                onTimeUpdate={(e) => {
+                  const v = e.currentTarget
+                  if (v.duration) onSaveProgress(drama.id, episode.id, (v.currentTime / v.duration) * 100, v.currentTime)
+                }}
+              />
             ) : (
               <>
                 <button

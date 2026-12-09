@@ -12,6 +12,7 @@ export type Episode = {
   price: number
   image: string
   previewCue: string
+  hasVideo?: boolean
 }
 
 export type Drama = {

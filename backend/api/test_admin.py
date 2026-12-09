@@ -71,3 +71,57 @@ class AdminApiTests(APITestCase):
             self.assertTrue(ok.data["url"].startswith("/media/images/"))
             bad = self.client.post("/api/v1/admin/upload", {"kind": "image", "file": SimpleUploadedFile("a.exe", b"x")}, format="multipart")
             self.assertEqual(bad.status_code, 400)
+
+
+class PublicationAndAccessTests(APITestCase):
+    """Ce que l'administration publie ou cache est bien ce que le site affiche."""
+
+    def setUp(self):
+        self.staff = User.objects.create_user("equipe@jotaay.sn", "Secret-2026", full_name="Équipe", is_staff=True)
+        token = self.client.post("/api/v1/admin/login", {"email": "equipe@jotaay.sn", "password": "Secret-2026"}, format="json").data["accessToken"]
+        self.admin = {"HTTP_AUTHORIZATION": f"Bearer {token}"}
+        base = {"subtitle": "s", "genre": "g", "category": "Drame", "country": "SN", "synopsis": "x", "director": "d", "image": "/a.png", "banner": "/b.png"}
+        self.client.post("/api/v1/admin/dramas", {**base, "id": "visible", "title": "Visible", "is_published": True}, format="json", **self.admin)
+        self.client.post("/api/v1/admin/dramas", {**base, "id": "cache", "title": "Brouillon", "is_published": False}, format="json", **self.admin)
+        ep = {"drama": "visible", "title": "E", "synopsis": "x", "duration_seconds": 60, "image": "/a.png", "stream_url": "/media/videos/v.mp4"}
+        for suffix, number, extra in [("libre", 1, {"free": True}), ("payant", 2, {"free": False, "price": 10}), ("brouillon", 3, {"free": True, "is_published": False})]:
+            r = self.client.post("/api/v1/admin/episodes", {**ep, "id": f"visible-{suffix}", "number": number, **extra}, format="json", **self.admin)
+            self.assertEqual(r.status_code, 201, r.data)
+
+    def ids(self, path, key="items"):
+        return [x["id"] for x in self.client.get(path).data[key]]
+
+    def test_drafts_are_hidden_everywhere(self):
+        self.assertEqual(self.ids("/api/v1/dramas"), ["visible"])
+        self.assertEqual(self.client.get("/api/v1/dramas/cache").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/search?q=Brouillon").data["dramas"], [])
+        home = self.client.get("/api/v1/home").data
+        self.assertEqual([d["id"] for d in home["heroDramas"]], ["visible"])
+        detail = self.client.get("/api/v1/dramas/visible").data
+        self.assertEqual([e["id"] for e in detail["episodes"]], ["visible-libre", "visible-payant"])
+        self.assertEqual(detail["episodesCount"], 2)
+        self.assertEqual(self.client.get("/api/v1/dramas/visible/episodes/visible-brouillon").status_code, 404)
+
+    def test_publishing_makes_it_appear(self):
+        self.client.patch("/api/v1/admin/dramas/cache", {"is_published": True}, format="json", **self.admin)
+        self.assertEqual(sorted(self.ids("/api/v1/dramas")), ["cache", "visible"])
+        self.client.patch("/api/v1/admin/episodes/visible-brouillon", {"is_published": True}, format="json", **self.admin)
+        self.assertEqual(self.client.get("/api/v1/dramas/visible").data["episodesCount"], 3)
+
+    def test_paid_episode_unlocks_with_credits(self):
+        # gratuit : lisible sans compte ; payant : verrouillé, sans lien vidéo dans le catalogue
+        self.assertEqual(self.client.get("/api/v1/dramas/visible/episodes/visible-libre").data["streamUrl"], "/media/videos/v.mp4")
+        self.assertEqual(self.client.get("/api/v1/dramas/visible/episodes/visible-payant").status_code, 403)
+        detail = self.client.get("/api/v1/dramas/visible").data["episodes"]
+        self.assertTrue(all(e["streamUrl"] is None and e["hasVideo"] for e in detail))
+        # un lecteur avec 20 crédits débloque l'épisode à 10 crédits, puis le lit
+        User.objects.create_user("lecteur@jotaay.sn", "Secret-2026", full_name="L", coins=20)
+        token = self.client.post("/api/v1/auth/login", {"email": "lecteur@jotaay.sn", "password": "Secret-2026"}, format="json").data["accessToken"]
+        reader = {"HTTP_AUTHORIZATION": f"Bearer {token}"}
+        r = self.client.post("/api/v1/wallet/unlock", {"kind": "episode", "targetId": "visible-payant"}, format="json", **reader)
+        self.assertEqual((r.status_code, r.data["coins"]), (200, 10))
+        played = self.client.get("/api/v1/dramas/visible/episodes/visible-payant", **reader)
+        self.assertEqual((played.status_code, played.data["streamUrl"]), (200, "/media/videos/v.mp4"))
+        # un brouillon ne se débloque pas
+        r = self.client.post("/api/v1/wallet/unlock", {"kind": "episode", "targetId": "visible-brouillon"}, format="json", **reader)
+        self.assertEqual(r.status_code, 404)

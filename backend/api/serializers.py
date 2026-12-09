@@ -104,6 +104,7 @@ class EpisodeSerializer(serializers.ModelSerializer):
     previewCue = serializers.CharField(source="preview_cue")
     unlocked = serializers.SerializerMethodField()
     streamUrl = serializers.SerializerMethodField()
+    hasVideo = serializers.SerializerMethodField()
 
     class Meta:
         model = Episode
@@ -122,7 +123,11 @@ class EpisodeSerializer(serializers.ModelSerializer):
             "previewCue",
             "unlocked",
             "streamUrl",
+            "hasVideo",
         ]
+
+    def get_hasVideo(self, obj: Episode) -> bool:
+        return bool(obj.stream_url)
 
     def _is_unlocked(self, obj: Episode) -> bool:
         if obj.free:
@@ -179,7 +184,8 @@ class DramaSummarySerializer(serializers.ModelSerializer):
         ]
 
     def get_episodesCount(self, obj: Drama) -> int:
-        return getattr(obj, "episodes_count", None) or obj.episodes.count()
+        count = getattr(obj, "episodes_count", None)
+        return count if count is not None else obj.episodes.filter(is_published=True).count()
 
 
 class DramaDetailSerializer(DramaSummarySerializer):
