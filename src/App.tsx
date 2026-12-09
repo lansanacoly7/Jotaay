@@ -229,7 +229,7 @@ export default function App() {
       setLibraryError(null)
     } catch (error) {
       if (epoch !== userDataEpochRef.current) return
-      const msg = getErrorMessage(error, 'Impossible de charger votre bibliothÃ¨que.')
+      const msg = getErrorMessage(error, 'Impossible de charger votre bibliothèque.')
       setLibraryError(msg)
     } finally {
       if (epoch === userDataEpochRef.current) setLibraryLoading(false)
@@ -264,7 +264,7 @@ export default function App() {
     if (wasAuthenticatedRef.current) {
       wasAuthenticatedRef.current = false
       resetUserData()
-      setToast('Vous Ãªtes dÃ©connectÃ©.')
+      setToast('Vous êtes déconnecté.')
     }
   }, [isAuthenticated, user?.id, loadLibrary, resetUserData])
 
@@ -323,7 +323,7 @@ export default function App() {
 
   const persistWatchProgress = useCallback((payload: WatchProgress) => {
     void saveWatchProgress(payload).catch((error: unknown) => {
-      reportError(error, 'Impossible dâ€™enregistrer votre progression vidÃ©o.')
+      reportError(error, 'Impossible d’enregistrer votre progression vidéo.')
     })
   }, [reportError])
 
@@ -339,7 +339,7 @@ export default function App() {
 
   const persistReadProgress = useCallback((payload: ReadProgress) => {
     void saveReadProgress(payload).catch((error: unknown) => {
-      reportError(error, 'Impossible dâ€™enregistrer votre progression de lecture.')
+      reportError(error, 'Impossible d’enregistrer votre progression de lecture.')
     })
   }, [reportError])
 
@@ -358,7 +358,7 @@ export default function App() {
     const timer = window.setTimeout(() => {
       prefsDirtyRef.current = false
       void savePreferences(prefs).catch((error: unknown) => {
-        reportError(error, 'Impossible dâ€™enregistrer vos prÃ©fÃ©rences.')
+        reportError(error, 'Impossible d’enregistrer vos préférences.')
       })
     }, 700)
     return () => window.clearTimeout(timer)
@@ -407,12 +407,12 @@ export default function App() {
   const toggleSaveDrama = async (id: string) => {
     if (!isAuthenticated) {
       openAuth('login')
-      setToast('Connectez-vous pour gÃ©rer vos sÃ©ries favorites.')
+      setToast('Connectez-vous pour gérer vos séries favorites.')
       return
     }
     const wasSaved = savedDramas.includes(id)
     setSavedDramas((prev) => (wasSaved ? prev.filter((x) => x !== id) : [...prev, id]))
-    setToast(wasSaved ? 'RetirÃ©e de votre bibliothÃ¨que' : 'AjoutÃ©e Ã  votre bibliothÃ¨que')
+    setToast(wasSaved ? 'Retirée de votre bibliothèque' : 'Ajoutée à votre bibliothèque')
     try {
       await setDramaFavorite(id, !wasSaved)
     } catch (error) {
@@ -420,19 +420,19 @@ export default function App() {
         if (wasSaved) return prev.includes(id) ? prev : [...prev, id]
         return prev.filter((x) => x !== id)
       })
-      reportError(error, 'Impossible de mettre Ã  jour vos favoris.')
+      reportError(error, 'Impossible de mettre à jour vos favoris.')
     }
   }
 
   const toggleSaveStory = async (id: string) => {
     if (!isAuthenticated) {
       openAuth('login')
-      setToast('Connectez-vous pour gÃ©rer vos histoires favorites.')
+      setToast('Connectez-vous pour gérer vos histoires favorites.')
       return
     }
     const wasSaved = savedStories.includes(id)
     setSavedStories((prev) => (wasSaved ? prev.filter((x) => x !== id) : [...prev, id]))
-    setToast(wasSaved ? 'Histoire retirÃ©e de votre liste' : 'Histoire enregistrÃ©e dans votre liste')
+    setToast(wasSaved ? 'Histoire retirée de votre liste' : 'Histoire enregistrée dans votre liste')
     try {
       await setStoryFavorite(id, !wasSaved)
     } catch (error) {
@@ -440,7 +440,7 @@ export default function App() {
         if (wasSaved) return prev.includes(id) ? prev : [...prev, id]
         return prev.filter((x) => x !== id)
       })
-      reportError(error, 'Impossible de mettre Ã  jour vos favoris.')
+      reportError(error, 'Impossible de mettre à jour vos favoris.')
     }
   }
 
@@ -524,7 +524,7 @@ export default function App() {
     const id = target.kind === 'episode' ? target.episode.id : target.chapter.id
 
     if (!isAuthenticated) {
-      setUnlockError('Connectez-vous pour dÃ©bloquer ce contenu.')
+      setUnlockError('Connectez-vous pour débloquer ce contenu.')
       openAuth('login')
       return false
     }
@@ -539,7 +539,7 @@ export default function App() {
     }
 
     if (coins < price) {
-      setUnlockError(`Solde insuffisant : il vous faut ${price} crÃ©dits (solde actuel : ${coins} crÃ©dits).`)
+      setUnlockError(`Solde insuffisant : il vous faut ${price} crédits (solde actuel : ${coins} crédits).`)
       return false
     }
 
@@ -557,7 +557,7 @@ export default function App() {
       setUnlockTarget(null)
       setPendingUnlockAfterCheckout(null)
       setUnlockError(null)
-      if (!options?.silentSuccessToast) setToast('DÃ©bloquÃ© ! Bonne sÃ©ance.')
+      if (!options?.silentSuccessToast) setToast('Débloqué ! Bonne séance.')
       if (target.kind === 'episode') {
         go(`watch/${target.drama.id}/${target.episode.id}`)
       } else {
@@ -566,9 +566,9 @@ export default function App() {
       return true
     } catch (error) {
       if (isInsufficientBalanceError(error)) {
-        setUnlockError(`Solde insuffisant : il vous faut ${price} crÃ©dits (solde actuel : ${coins} crÃ©dits).`)
+        setUnlockError(`Solde insuffisant : il vous faut ${price} crédits (solde actuel : ${coins} crédits).`)
       } else {
-        setUnlockError(getErrorMessage(error, 'Impossible de dÃ©bloquer ce contenu pour le moment.'))
+        setUnlockError(getErrorMessage(error, 'Impossible de débloquer ce contenu pour le moment.'))
       }
       try { await loadWallet() } catch { /* ignore */ }
       return false
@@ -595,8 +595,8 @@ export default function App() {
     const providerLabel = provider === 'wave' ? 'Wave' : 'Orange Money'
     setToast(
       intent.kind === 'pack'
-        ? `${intent.pack.coins} crÃ©dits ajoutÃ©s via ${providerLabel}.`
-        : `Abonnement activÃ© via ${providerLabel} !`
+        ? `${intent.pack.coins} crédits ajoutés via ${providerLabel}.`
+        : `Abonnement activé via ${providerLabel} !`
     )
 
     const pending = pendingUnlockAfterCheckout
@@ -607,11 +607,11 @@ export default function App() {
       setUnlockError(null)
       const unlocked = await performUnlock(pending, { silentSuccessToast: true })
       if (unlocked) {
-        setToast('Paiement confirmÃ© et contenu dÃ©bloquÃ©. Bonne sÃ©ance !')
+        setToast('Paiement confirmé et contenu débloqué. Bonne séance !')
       } else {
         setPendingUnlockAfterCheckout(pending)
         setUnlockTarget(pending)
-        setToast('Paiement confirmÃ©. Solde mis Ã  jour, vous pouvez finaliser le dÃ©blocage.')
+        setToast('Paiement confirmé. Solde mis à jour, vous pouvez finaliser le déblocage.')
       }
     }
   }
@@ -836,7 +836,7 @@ export default function App() {
         initialMode={authMode}
         onClose={() => setAuthOpen(false)}
         onSuccess={(mode) => {
-          setToast(mode === 'register' ? 'Compte crÃ©Ã©. Bienvenue sur AUREA !' : 'Connexion rÃ©ussie. Bon retour sur AUREA !')
+          setToast(mode === 'register' ? 'Compte créé. Bienvenue sur JOTAAY !' : 'Connexion réussie. Bon retour sur JOTAAY !')
           handleAuthSuccess()
         }}
       />

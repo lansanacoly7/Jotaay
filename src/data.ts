@@ -198,7 +198,7 @@ export const dramas: Drama[] = [
         free: false,
         price: 10,
         image: ARTWORK.theLastVow,
-        previewCue: 'On ne cède jamais ce que nos mères ont bâti.',
+        previewCue: "On ne cède jamais ce que nos mères ont bâti.",
       },
     ],
   },
@@ -667,14 +667,14 @@ export const dramas: Drama[] = [
   {
     id: 'entre-deux-rives',
     title: 'Entre Deux Rives',
-    subtitle: 'ROMANCE · CÃ”TE D’IVOIRE',
+    subtitle: "ROMANCE · CÔTE D'IVOIRE",
     genre: 'Romance',
     category: 'Romance',
     country: 'Côte d’Ivoire',
     ageRating: '13+',
     seasonsCount: 1,
     synopsis:
-      'À Abidjan, deux cÅ“urs que tout oppose tentent de bâtir une histoire durable face aux pressions sociales.',
+      "À Abidjan, deux cœurs que tout oppose tentent de bâtir une histoire durable face aux pressions sociales.",
     year: 2025,
     rating: '4,7',
     qualityBadge: 'HD',
@@ -861,7 +861,7 @@ export const stories: Story[] = [
         'Il n’a prononcé qu’une phrase : « Vous ne venez pas vendre des vêtements, vous venez raconter une lignée. »'
       ]),
       makeChapter('carnets-de-lagos', 3, 'Le défilé', 'Dix minutes avant l’ouverture des portes.', [
-        'Sous les projecteurs, le trac laisse place à la grâce. Les mannequins s’avancent lentement au rythme des cordes.'
+        "Sous les projecteurs, le trac laisse place à la grâce. Les mannequins s'avancent lentement au rythme des cordes.",
       ]),
       makeChapter('carnets-de-lagos', 4, 'Minuit à Ikoyi', 'Une proposition inattendue change l’avenir de la maison.', [
         'Signer pour trois ans à Lagos ou rentrer à Dakar reprendre l’atelier familial : le choix doit être fait avant lundi.'
@@ -888,7 +888,7 @@ export const stories: Story[] = [
     badge: 'Nouveau',
     chapters: [
       makeChapter('saison-a-abidjan', 1, 'Les tours de verre', 'Le soleil reflété sur la lagune Ébrié.', [
-        'Chaque plan dessiné porte un compromis invisible. À vingt-neuf ans, Ibrahim pensait bâtir un centre culturel ; il ignorait qu’on l’utilisait pour effacer l’histoire d’un quartier entier.'
+        "Chaque plan dessiné porte un compromis invisible. À vingt-neuf ans, Ibrahim pensait bâtir un centre culturel ; il ignorait qu'on l'utilisait pour effacer l'histoire d'un quartier entier.",
       ]),
       makeChapter('saison-a-abidjan', 2, 'Le dossier manquant', 'Une signature manque sur l’acte foncier.', [
         'La nuit tombe sur Cocody. Dans les archives du cabinet, la page trois du contrat a été remplacée.'

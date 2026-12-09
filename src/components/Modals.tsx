@@ -59,7 +59,7 @@ export function UnlockModal({
   const price = isEpisode ? target.episode.price : target.chapter.price
   const enoughCoins = coins >= price
   const itemHeading = isEpisode
-    ? `Ã‰pisode ${target.episode.number} : ${target.episode.title}`
+    ? `Épisode ${target.episode.number} : ${target.episode.title}`
     : `Chapitre ${target.chapter.number} : ${target.chapter.title}`
   const monthlyPlan = subscriptionPlans[0]
 
@@ -77,14 +77,14 @@ export function UnlockModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="AccÃ¨s premium">
+    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="Accès premium">
       <div className="ivory-modal" onClick={(e) => e.stopPropagation()}>
         <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer" disabled={loading}>
           <X size={20} />
         </button>
 
         <span className="kicker" style={{ color: '#8d6815', letterSpacing: '0.12em' }}>
-          ACCÃˆS PREMIUM
+          ACCÈS PREMIUM
         </span>
 
         <h2
@@ -100,13 +100,13 @@ export function UnlockModal({
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: '#564744' }}>
           {isEpisode
-            ? "Cet Ã©pisode est rÃ©servÃ© aux membres premium."
-            : "Ce chapitre est rÃ©servÃ© aux membres premium."}
+            ? "Cet épisode est réservé aux membres premium."
+            : "Ce chapitre est réservé aux membres premium."}
         </p>
 
         {!isAuthenticated && (
           <div className="auth-error" style={{ marginTop: 14 }}>
-            Connectez-vous pour dÃ©bloquer ce contenu et utiliser votre portefeuille.
+            Connectez-vous pour débloquer ce contenu et utiliser votre portefeuille.
           </div>
         )}
 
@@ -122,7 +122,7 @@ export function UnlockModal({
             Votre portefeuille
           </span>
           <strong style={{ color: enoughCoins ? '#8d6815' : '#a23b2f', fontSize: 16 }}>
-            {coins} crÃ©dits
+            {coins} crédits
           </strong>
         </div>
 
@@ -136,14 +136,14 @@ export function UnlockModal({
             <Play size={15} fill="currentColor" />
             <span>
               {enoughCoins
-                ? `DÃ©bloquer ${isEpisode ? 'cet Ã©pisode' : 'ce chapitre'} Â· ${price} crÃ©dits`
-                : `Solde insuffisant (${coins} / ${price} crÃ©dits)`}
+                ? `Débloquer ${isEpisode ? 'cet épisode' : 'ce chapitre'} · ${price} crédits`
+                : `Solde insuffisant (${coins} / ${price} crédits)`}
             </span>
           </div>
           <small style={{ display: 'block', marginTop: 4, opacity: 0.9, fontSize: 12.5 }}>
             {enoughCoins
-              ? `AccÃ©dez immÃ©diatement ${isEpisode ? `Ã  l'Ã©pisode ${target.episode.number}` : `au chapitre ${target.chapter.number}`}.`
-              : `Il vous manque ${Math.max(0, price - coins)} crÃ©dits. Rechargez via Wave ou Orange Money, puis le dÃ©blocage reprendra automatiquement.`}
+              ? `Accédez immédiatement ${isEpisode ? `à l'épisode ${target.episode.number}` : `au chapitre ${target.chapter.number}`}.`
+              : `Il vous manque ${Math.max(0, price - coins)} crédits. Rechargez via Wave ou Orange Money, puis le déblocage reprendra automatiquement.`}
           </small>
         </button>
 
@@ -155,21 +155,21 @@ export function UnlockModal({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15.5, fontWeight: 700 }}>
             <Calendar size={16} />
-            <span>AccÃ¨s mensuel Â· {fmt(monthlyPlan.price)} FCFA</span>
+            <span>Accès mensuel · {fmt(monthlyPlan.price)} FCFA</span>
           </div>
           <small style={{ display: 'block', marginTop: 4, opacity: 0.95, fontSize: 12.5 }}>
-            Profitez de tous les Ã©pisodes de la sÃ©rie et de nos autres drames, sans limite pendant 1 mois.
+            Profitez de tous les épisodes de la série et de nos autres drames, sans limite pendant 1 mois.
           </small>
         </button>
 
         <div className="ivory-perks">
           <div>
             <Tv size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
-            <div>AccÃ¨s Ã  plus de sÃ©ries et drames</div>
+            <div>Accès à plus de séries et drames</div>
           </div>
           <div>
             <Layers size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
-            <div>De nouveaux Ã©pisodes rÃ©guliÃ¨rement</div>
+            <div>De nouveaux épisodes régulièrement</div>
           </div>
           <div>
             <MonitorSmartphone size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
@@ -186,11 +186,11 @@ export function UnlockModal({
         >
           <Check size={16} />
           {loading
-            ? 'DÃ©blocage en coursâ€¦'
+            ? 'Déblocage en cours…'
             : selectedChoice === 'monthly'
-              ? "Choisir l'accÃ¨s mensuel"
+              ? "Choisir l'accès mensuel"
               : enoughCoins
-                ? 'Confirmer le dÃ©blocage'
+                ? 'Confirmer le déblocage'
                 : 'Recharger mon portefeuille'}
         </button>
       </div>
@@ -224,12 +224,12 @@ export function CheckoutModal({
     intent.kind === 'pack' ? 'Recharger votre portefeuille' : 'Finaliser votre abonnement'
   const itemTitle =
     intent.kind === 'pack'
-      ? `${intent.pack.coins} crÃ©dits JOTAAY`
+      ? `${intent.pack.coins} crédits JOTAAY`
       : intent.plan.name
   const itemSub =
     intent.kind === 'pack'
-      ? `${intent.pack.label}${intent.pack.bonus ? ` Â· ${intent.pack.bonus}` : ''}`
-      : 'Streaming illimitÃ© Â· SÃ©ries et fictions'
+      ? `${intent.pack.label}${intent.pack.bonus ? ` · ${intent.pack.bonus}` : ''}`
+      : 'Streaming illimité · Séries et fictions'
 
   const handleConfirm = async () => {
     if (!phoneDigits.trim() || processing) return
@@ -238,7 +238,7 @@ export function CheckoutModal({
     try {
       await onConfirm(intent, provider, `+221 ${phoneDigits.trim()}`)
     } catch (err) {
-      setError(getErrorMessage(err, 'Le paiement a Ã©chouÃ©. Veuillez rÃ©essayer.'))
+      setError(getErrorMessage(err, 'Le paiement a échoué. Veuillez réessayer.'))
     } finally {
       setProcessing(false)
     }
@@ -278,7 +278,7 @@ export function CheckoutModal({
           {heading}
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          AccÃ©dez aux meilleures sÃ©ries, drames et fictions ouest-africaines sur JOTAAY.
+          Accédez aux meilleures séries, drames et fictions ouest-africaines sur JOTAAY.
         </p>
 
         {error && <div className="auth-error" role="alert" style={{ marginTop: 14 }}>{error}</div>}
@@ -329,7 +329,7 @@ export function CheckoutModal({
           htmlFor="checkout-phone-input"
           style={{ display: 'block', fontSize: 13.5, fontWeight: 600, marginTop: 18 }}
         >
-          NumÃ©ro de tÃ©lÃ©phone (SÃ©nÃ©gal)
+          Numéro de téléphone (Sénégal)
         </label>
         <div className="phone-ivory-group">
           <span style={{ fontWeight: 700, paddingRight: 12, borderRight: '1px solid rgba(27,20,20,0.18)' }}>
@@ -348,8 +348,8 @@ export function CheckoutModal({
         <div className="security-banner-burgundy">
           <LockKeyhole size={17} style={{ color: 'var(--coral)', flexShrink: 0 }} />
           <span>
-            Vous allez autoriser un paiement sÃ©curisÃ© via {provider === 'wave' ? 'Wave' : 'Orange Money'}. Aucun
-            montant supplÃ©mentaire ne sera prÃ©levÃ©.
+            Vous allez autoriser un paiement sécurisé via {provider === 'wave' ? 'Wave' : 'Orange Money'}. Aucun
+            montant supplémentaire ne sera prélevé.
           </span>
         </div>
 
@@ -362,7 +362,7 @@ export function CheckoutModal({
             fontSize: 16,
           }}
         >
-          <span style={{ color: 'var(--text-secondary)' }}>Total Ã  payer</span>
+          <span style={{ color: 'var(--text-secondary)' }}>Total à payer</span>
           <strong style={{ fontSize: 20, color: 'var(--ivory)' }}>{fmt(amount)} FCFA</strong>
         </div>
 
@@ -374,7 +374,7 @@ export function CheckoutModal({
           onClick={handleConfirm}
         >
           {processing ? (
-            <>Autorisation {provider === 'wave' ? 'Wave' : 'Orange Money'} en coursâ€¦</>
+            <>Autorisation {provider === 'wave' ? 'Wave' : 'Orange Money'} en cours…</>
           ) : (
             'Confirmer le paiement'
           )}
@@ -428,7 +428,7 @@ export function TrailerModal({
 
           <div className="player-hud-top">
             <span className="badge-pill burgundy">
-              BANDE-ANNONCE Â· {drama.trailerDuration}
+              BANDE-ANNONCE · {drama.trailerDuration}
             </span>
             <button className="icon-btn" style={{ background: 'rgba(12,10,10,0.72)' }} onClick={onClose} aria-label="Fermer">
               <X size={16} />
@@ -443,7 +443,7 @@ export function TrailerModal({
             {playing ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" style={{ marginLeft: 3 }} />}
           </button>
 
-          <div className="player-subtitle">Â« {drama.trailerTagline} Â»</div>
+          <div className="player-subtitle">« {drama.trailerTagline} »</div>
 
           <div className="player-controls-bar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <div
@@ -464,11 +464,11 @@ export function TrailerModal({
                   {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </button>
                 <span className="player-time">
-                  {drama.title} Â· Bande-annonce
+                  {drama.title} · Bande-annonce
                 </span>
               </div>
               <button className="btn btn-coral btn-sm" onClick={() => onWatchEpisodeOne(drama)}>
-                <Play size={12} fill="currentColor" /> Regarder lâ€™Ã©pisode 1
+                <Play size={12} fill="currentColor" /> Regarder l’épisode 1
               </button>
             </div>
           </div>
@@ -515,7 +515,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher une sÃ©rie, une histoire, un acteurâ€¦"
+            placeholder="Rechercher une série, une histoire, un acteur…"
           />
           <button className="icon-btn" onClick={onClose} aria-label="Fermer la recherche">
             <X size={16} />
@@ -529,7 +529,7 @@ export function SearchModal({
               className={`chip-btn ${scope === tab ? 'active' : ''}`}
               onClick={() => setScope(tab)}
             >
-              {tab === 'all' ? 'Tout' : tab === 'dramas' ? 'SÃ©ries' : 'Histoires'}
+              {tab === 'all' ? 'Tout' : tab === 'dramas' ? 'Séries' : 'Histoires'}
             </button>
           ))}
         </div>
@@ -538,7 +538,7 @@ export function SearchModal({
           {scope !== 'stories' && matchedDramas.length > 0 && (
             <div style={{ marginBottom: 18 }}>
               <span className="kicker" style={{ marginBottom: 10 }}>
-                SÃ‰RIES ({matchedDramas.length})
+                SÉRIES ({matchedDramas.length})
               </span>
               {matchedDramas.slice(0, 5).map((d) => (
                 <button
@@ -555,10 +555,10 @@ export function SearchModal({
                       {d.title}
                     </strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      {d.genre} Â· {d.episodes.length} Ã©pisodes Â· {d.country}
+                      {d.genre} · {d.episodes.length} épisodes · {d.country}
                     </small>
                   </div>
-                  <span className="badge-pill outline">SÃ©rie</span>
+                  <span className="badge-pill outline">Série</span>
                 </button>
               ))}
             </div>
@@ -582,7 +582,7 @@ export function SearchModal({
                   <div style={{ flex: 1 }}>
                     <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 16 }}>{s.title}</strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      par {s.author} Â· {s.totalChaptersLabel} chapitres
+                      par {s.author} · {s.totalChaptersLabel} chapitres
                     </small>
                   </div>
                   <span className="badge-pill outline">Histoire</span>
@@ -593,7 +593,7 @@ export function SearchModal({
 
           {matchedDramas.length === 0 && matchedStories.length === 0 && (
             <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '26px 0' }}>
-              Aucun rÃ©sultat pour Â« {query} Â».
+              Aucun résultat pour « {query} ».
             </p>
           )}
         </div>
@@ -663,7 +663,7 @@ export function AuthModal({
       onSuccess?.('login')
       onClose()
     } catch (err) {
-      setError(getErrorMessage(err, 'Impossible de vous connecter. VÃ©rifiez vos identifiants.'))
+      setError(getErrorMessage(err, 'Impossible de vous connecter. Vérifiez vos identifiants.'))
     } finally {
       setLoading(false)
     }
@@ -673,7 +673,7 @@ export function AuthModal({
     e.preventDefault()
     setError(null)
     if (registerPassword.length < 8) {
-      setError('Le mot de passe doit contenir au moins 8 caractÃ¨res.')
+      setError('Le mot de passe doit contenir au moins 8 caractères.')
       return
     }
     if (registerPassword !== registerPasswordConfirm) {
@@ -693,14 +693,14 @@ export function AuthModal({
       onSuccess?.('register')
       onClose()
     } catch (err) {
-      setError(getErrorMessage(err, "Impossible de crÃ©er le compte. VÃ©rifiez les informations saisies."))
+      setError(getErrorMessage(err, "Impossible de créer le compte. Vérifiez les informations saisies."))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="Connexion Ã  AUREA">
+    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="Connexion à JOTAAY">
       <div className="ivory-modal auth-modal" onClick={(e) => e.stopPropagation()}>
         <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer" disabled={loading}>
           <X size={20} />
@@ -718,12 +718,12 @@ export function AuthModal({
             color: 'var(--ivory-ink)',
           }}
         >
-          {mode === 'login' ? 'Bon retour sur AUREA' : 'CrÃ©er votre compte'}
+          {mode === 'login' ? 'Bon retour sur JOTAAY' : 'Créer votre compte'}
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: '#564744' }}>
           {mode === 'login'
-            ? 'Connectez-vous pour retrouver vos sÃ©ries, vos histoires et votre portefeuille.'
-            : 'Rejoignez AUREA pour sauvegarder vos titres et profiter du premium.'}
+            ? 'Connectez-vous pour retrouver vos séries, vos histoires et votre portefeuille.'
+            : 'Rejoignez JOTAAY pour sauvegarder vos titres et profiter du premium.'}
         </p>
 
         <div className="auth-tabs" role="tablist" aria-label="Authentification">
@@ -745,7 +745,7 @@ export function AuthModal({
             onClick={() => switchMode('register')}
             disabled={loading}
           >
-            CrÃ©er un compte
+            Créer un compte
           </button>
         </div>
 
@@ -783,14 +783,14 @@ export function AuthModal({
             </div>
             <button type="submit" className="btn btn-burgundy auth-submit" disabled={loading}>
               <LogIn size={16} />
-              {loading ? 'Connexion en coursâ€¦' : 'Se connecter'}
+              {loading ? 'Connexion en cours…' : 'Se connecter'}
             </button>
           </form>
         ) : (
           <form className="auth-form" onSubmit={handleRegister}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div className="auth-field">
-                <label htmlFor="auth-reg-first">PrÃ©nom</label>
+                <label htmlFor="auth-reg-first">Prénom</label>
                 <input
                   id="auth-reg-first"
                   className="auth-input"
@@ -798,7 +798,7 @@ export function AuthModal({
                   autoComplete="given-name"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="AÃ¯ssatou"
+                  placeholder="Aïssatou"
                   disabled={loading}
                 />
               </div>
@@ -811,7 +811,7 @@ export function AuthModal({
                   autoComplete="family-name"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="KonÃ©"
+                  placeholder="Koné"
                   disabled={loading}
                 />
               </div>
@@ -841,7 +841,7 @@ export function AuthModal({
                 minLength={8}
                 value={registerPassword}
                 onChange={(e) => setRegisterPassword(e.target.value)}
-                placeholder="Au moins 8 caractÃ¨res"
+                placeholder="Au moins 8 caractères"
                 disabled={loading}
               />
             </div>
@@ -856,13 +856,13 @@ export function AuthModal({
                 minLength={8}
                 value={registerPasswordConfirm}
                 onChange={(e) => setRegisterPasswordConfirm(e.target.value)}
-                placeholder="RÃ©pÃ©tez le mot de passe"
+                placeholder="Répétez le mot de passe"
                 disabled={loading}
               />
             </div>
             <button type="submit" className="btn btn-burgundy auth-submit" disabled={loading}>
               <UserPlus size={16} />
-              {loading ? 'CrÃ©ation du compteâ€¦' : 'CrÃ©er mon compte'}
+              {loading ? 'Création du compte…' : 'Créer mon compte'}
             </button>
           </form>
         )}
@@ -872,12 +872,12 @@ export function AuthModal({
             <>
               Pas encore de compte ?{' '}
               <button type="button" onClick={() => switchMode('register')} disabled={loading}>
-                CrÃ©er un compte
+                Créer un compte
               </button>
             </>
           ) : (
             <>
-              DÃ©jÃ  membre ?{' '}
+              Déjà membre ?{' '}
               <button type="button" onClick={() => switchMode('login')} disabled={loading}>
                 Se connecter
               </button>
@@ -886,7 +886,7 @@ export function AuthModal({
         </p>
 
         <p className="auth-note">
-          Vos donnÃ©es sont utilisÃ©es uniquement pour votre compte AUREA.
+          Vos données sont utilisées uniquement pour votre compte JOTAAY.
         </p>
       </div>
     </div>

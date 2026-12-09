@@ -1,4 +1,4 @@
-# Backend Jotaay / AUREA (Django REST Framework)
+# Backend Jotaay (Django REST Framework)
 
 API REST complète (`/api/v1/*` + `/api/v1/admin/*`) construite avec **Django 5**, **Django REST Framework**, **SimpleJWT**, **drf-spectacular (Swagger UI)** et support **SQLite (démarrage rapide)** ou **MySQL 8 (`PyMySQL`)**.
 

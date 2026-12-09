@@ -85,7 +85,7 @@ export function PremiumWalletPage({
           Regardez et lisez <em>sans limites.</em>
         </h1>
         <p>
-          Abonnez-vous à l’accès mensuel AUREA ou rechargez vos crédits via Wave et Orange Money.
+          Abonnez-vous à l’accès mensuel JOTAAY ou rechargez vos crédits via Wave et Orange Money.
         </p>
       </div>
 
@@ -759,7 +759,7 @@ export function LibraryPage({
 
 function LibrarySidebarIdentity({ hasPass }: { hasPass: boolean }) {
   const { user, isAuthenticated } = useAuth()
-  const displayName = getUserDisplayName(user) || 'Invité AUREA'
+  const displayName = getUserDisplayName(user) || 'Invité JOTAAY'
   const initials = getUserInitials(user)
   const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
   return (
@@ -773,7 +773,7 @@ function LibrarySidebarIdentity({ hasPass }: { hasPass: boolean }) {
           {isAuthenticated ? (hasPass ? 'Premium' : 'Membre') : 'Invité'}
         </span>
         <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-          {isAuthenticated ? (user?.email || (hasPass ? 'Membre Premium' : 'Accès libre AUREA')) : 'Connectez-vous pour personnaliser votre espace'}
+          {isAuthenticated ? (user?.email || (hasPass ? 'Membre Premium' : 'Accès libre JOTAAY')) : 'Connectez-vous pour personnaliser votre espace'}
         </small>
       </div>
     </div>
@@ -838,7 +838,7 @@ export function ProfilePage({
   go: (path: string) => void
 }) {
   const { user, isAuthenticated, logout, isLoading } = useAuth()
-  const displayName = getUserDisplayName(user) || 'Invité AUREA'
+  const displayName = getUserDisplayName(user) || 'Invité JOTAAY'
   const initials = getUserInitials(user)
   const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
   const email = user?.email || 'Connectez-vous pour synchroniser votre compte.'
@@ -851,7 +851,7 @@ export function ProfilePage({
             {avatarUrl ? <img src={avatarUrl} alt={displayName} /> : <span className="avatar-initials" style={{ fontSize: 18 }}>{initials}</span>}
           </span>
           <div>
-            <span className="eyebrow">{isAuthenticated ? 'MEMBRE AUREA' : 'BIENVENUE SUR AUREA'}</span>
+            <span className="eyebrow">{isAuthenticated ? 'MEMBRE JOTAAY' : 'BIENVENUE SUR JOTAAY'}</span>
             <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, margin: '6px 0 4px' }}>{displayName}</h1>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
               {email}
