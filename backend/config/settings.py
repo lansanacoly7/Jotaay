@@ -148,3 +148,8 @@ SPECTACULAR_SETTINGS = {
 
 PAYMENT_SANDBOX_MODE = os.getenv("PAYMENT_SANDBOX_MODE", "True").lower() == "true"
 WELCOME_COINS_BONUS = 20
+
+# Fichiers envoyés depuis l'administration (images, vidéos)
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024

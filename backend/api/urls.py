@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import admin_views
 from .views import (
     ChapterDetailView,
     CheckoutView,
@@ -61,4 +62,10 @@ urlpatterns = [
     path("wallet/unlock", WalletUnlockView.as_view(), name="wallet-unlock"),
     path("payments/checkout", CheckoutView.as_view(), name="payments-checkout"),
     path("payments/<str:payment_id>", PaymentDetailView.as_view(), name="payments-detail"),
+    # Administration (personnel uniquement)
+    path("admin/login", admin_views.AdminLoginView.as_view(), name="admin-login"),
+    path("admin/me", admin_views.AdminMeView.as_view(), name="admin-me"),
+    path("admin/upload", admin_views.AdminUploadView.as_view(), name="admin-upload"),
+    path("admin/<str:resource>", admin_views.AdminListView.as_view(), name="admin-list"),
+    path("admin/<str:resource>/<str:pk>", admin_views.AdminDetailView.as_view(), name="admin-detail"),
 ]

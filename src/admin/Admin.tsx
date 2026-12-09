@@ -1,22 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Award, BookOpen, Clapperboard, CreditCard, LayoutDashboard, LogOut, Menu, Moon, Settings, Sun, Tags, Users } from 'lucide-react'
-import { api, type Row, type User } from './api'
-import { resources } from './fields'
+import { ArrowLeft, BookOpen, Clapperboard, LayoutDashboard, LogOut, Menu, Moon, Settings, Sun } from 'lucide-react'
+import { api, token, type Row, type User } from './api'
 import { Detail, List } from './Catalog'
 import Dashboard from './Dashboard'
-import { Members, Payments } from './Business'
 import Preferences from './Settings'
 import { message, usePreference } from './ui'
 import './admin.css'
 
 const pages = [
   { key: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, group: 'Pilotage' },
-  { key: 'members', label: 'Abonnés', icon: Users, group: 'Pilotage', business: 'member' },
-  { key: 'payments', label: 'Paiements', icon: CreditCard, group: 'Pilotage', business: 'payment' },
-  { key: 'series', label: 'Séries', icon: Clapperboard, group: 'Contenu' },
-  { key: 'books', label: 'Livres', icon: BookOpen, group: 'Contenu' },
-  { key: 'categories', label: 'Catégories', icon: Tags, group: 'Contenu' },
-  { key: 'badges', label: 'Badges', icon: Award, group: 'Contenu' },
+  { key: 'dramas', label: 'Séries', icon: Clapperboard, group: 'Contenu' },
+  { key: 'stories', label: 'Histoires', icon: BookOpen, group: 'Contenu' },
   { key: 'settings', label: 'Paramètres', icon: Settings, group: 'Compte' },
 ]
 
@@ -36,7 +30,8 @@ export default function Admin() {
   const [motion, setMotion] = usePreference('jotaay-admin-motion', 'on')
   const look = { 'data-theme': theme, 'data-motion': motion }
 
-  useEffect(() => { api<{ user: User | null }>('session/').then(d => setUser(d.user)).catch(e => setFailure(message(e))) }, [])
+  useEffect(() => { if (!token.get()) { setUser(null); return }
+    api<{ user: User }>('me').then(d => setUser(d.user)).catch(() => { token.clear(); setUser(null) }) }, [])
   useEffect(() => { const listen = () => { setRoute(parse()); setMenu(false); window.scrollTo(0, 0) }; window.addEventListener('hashchange', listen); return () => window.removeEventListener('hashchange', listen) }, [])
   useEffect(() => { document.body.style.background = theme === 'light' ? '#f5f2ec' : '#0b0b0f' }, [theme])
 
@@ -44,20 +39,17 @@ export default function Admin() {
   if (user === undefined) return <div className="adm adm-center" {...look}><span className="adm-loader" aria-label="Chargement" /></div>
   if (!user) return <div className="adm" {...look}><Login onLogin={setUser} /></div>
 
-  const signOut = () => api('logout/', 'POST').then(() => setUser(null)).catch(e => setFailure(message(e)))
-  const can = (resource: string, action: string) => user.permissions[resource]?.includes(action) ?? false
-  const allowed = pages.filter(p => p.business ? user.business.includes(p.business) : resources[p.key] ? can(p.key, 'view') : true)
+  const signOut = () => { token.clear(); setUser(null) }
+  const allowed = pages
   const current = allowed.find(p => p.key === route.section)
-  const name = user.name || user.username
+  const name = user.name || user.email
 
   const content = () => {
     if (!current) return <p>Votre rôle ne donne pas accès à cette rubrique.</p>
-    if (route.section === 'dashboard') return <Dashboard name={name} go={go} canAdd={can('series', 'add')} />
-    if (route.section === 'members') return <Members />
-    if (route.section === 'payments') return <Payments />
-    if (route.section === 'settings') return <Preferences theme={theme} setTheme={setTheme} motion={motion} setMotion={setMotion} onProfile={full => setUser({ ...user, name: full })} />
-    if (route.id) return <Detail section={route.section} id={route.id} can={can} go={go} />
-    return <List resource={route.section} can={can} onOpen={(row: Row) => go(`${route.section}/${row.id}`)} onNew={() => go(`${route.section}/new`)} />
+    if (route.section === 'dashboard') return <Dashboard name={name} go={go} />
+    if (route.section === 'settings') return <Preferences theme={theme} setTheme={setTheme} motion={motion} setMotion={setMotion} />
+    if (route.id) return <Detail section={route.section} id={route.id} go={go} />
+    return <List resource={route.section} onOpen={(row: Row) => go(`${route.section}/${row.id}`)} onNew={() => go(`${route.section}/new`)} />
   }
 
   return <div className="adm adm-shell" {...look}>
@@ -81,18 +73,18 @@ export default function Admin() {
 }
 
 function Login({ onLogin }: { onLogin: (user: User) => void }) {
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [slides, setSlides] = useState<{ image: string; title: string }[]>([])
   const [slide, setSlide] = useState(0)
-  useEffect(() => { fetch('/api/catalog/').then(r => r.json()).then(d => setSlides(d.series.slice(0, 5).map((s: any) => ({ image: s.banner, title: s.title })))).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/v1/dramas?limit=5').then(r => r.json()).then(d => setSlides((d.items ?? d.results ?? []).slice(0, 5).map((s: any) => ({ image: s.banner, title: s.title })))).catch(() => {}) }, [])
   useEffect(() => { if (slides.length < 2) return; const timer = window.setInterval(() => setSlide(s => (s + 1) % slides.length), 5000); return () => window.clearInterval(timer) }, [slides.length])
 
   const submit = (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('')
-    api<{ user: User }>('login/', 'POST', { username, password }).then(d => onLogin(d.user)).catch(e => { setError(message(e)); setBusy(false) })
+    api<{ user: User; accessToken: string }>('login', 'POST', { email, password }).then(d => { token.set(d.accessToken); onLogin(d.user) }).catch(e => { setError(message(e)); setBusy(false) })
   }
   return <div className="adm-login-page">
     <div className="adm-slides">
@@ -102,7 +94,7 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
     <form className="adm-login" onSubmit={submit}>
       <strong className="adm-brand"><span className="adm-mark">J</span><span>JOTAAY<small>Administration</small></span></strong>
       <h2>Bon retour</h2>
-      <label>Identifiant<input autoFocus required autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} /></label>
+      <label>Adresse e-mail<input type="email" autoFocus required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} /></label>
       <label>Mot de passe<input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
       {error && <p className="adm-error" role="alert">{error}</p>}
       <button className="adm-primary" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
