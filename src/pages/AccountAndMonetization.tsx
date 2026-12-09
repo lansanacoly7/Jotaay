@@ -15,16 +15,19 @@ import {
   Play,
   ShieldCheck,
 } from 'lucide-react'
+import { EmptyPanel, ErrorPanel, LoadingPanel, SkeletonBlock } from '../components/States'
 import {
   ARTWORK,
-  coinPacks,
+  coinPacks as fallbackCoinPacks,
   dramas,
   stories,
-  subscriptionPlans,
+  subscriptionPlans as fallbackPlans,
   videoQualities,
+  type CoinPack,
   type Drama,
   type Episode,
   type Story,
+  type SubscriptionPlan,
   type VideoQuality,
 } from '../data'
 import type {
@@ -34,6 +37,7 @@ import type {
   UserPreferences,
   WatchProgress,
 } from '../types'
+import { useAuth, getUserDisplayName, getUserInitials } from '../lib/auth'
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
@@ -41,13 +45,38 @@ export function PremiumWalletPage({
   coins,
   hasPass,
   transactions,
+  packs = fallbackCoinPacks,
+  plans = fallbackPlans,
+  isAuthenticated = true,
+  isLoading = false,
+  error = null,
+  onRetry,
+  onOpenAuth,
   onStartCheckout,
 }: {
   coins: number
   hasPass: boolean
   transactions: Transaction[]
+  packs?: CoinPack[]
+  plans?: SubscriptionPlan[]
+  isAuthenticated?: boolean
+  isLoading?: boolean
+  error?: string | null
+  onRetry?: () => void
+  onOpenAuth?: (mode?: 'login' | 'register') => void
   onStartCheckout: (intent: CheckoutIntent) => void
 }) {
+  const scrollToPacks = () => {
+    document.getElementById('wallet-packs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const handleRechargeCta = () => {
+    if (!isAuthenticated) {
+      onOpenAuth?.('login')
+      return
+    }
+    scrollToPacks()
+  }
+
   return (
     <main className="page-container">
       <div className="page-header">
@@ -56,38 +85,77 @@ export function PremiumWalletPage({
           Regardez et lisez <em>sans limites.</em>
         </h1>
         <p>
-          Abonnez-vous à l’accès mensuel JOTAAY ou rechargez vos crédits via Wave et Orange Money.
+          Abonnez-vous à l’accès mensuel AUREA ou rechargez vos crédits via Wave et Orange Money.
         </p>
       </div>
 
-      <section className="wallet-hero-card">
-        <div>
-          <span className="eyebrow">MON PORTEFEUILLE</span>
-          <div className="wallet-balance-num">
-            {fmt(coins)} <span>crédits disponibles</span>
+      {!isAuthenticated ? (
+        <div className="auth-cta-panel">
+          <div>
+            <strong>Connectez-vous pour gérer votre portefeuille</strong>
+            <p>
+              Créez un compte ou connectez-vous pour recharger vos crédits, suivre vos transactions et retrouver vos
+              déblocages sur tous vos appareils.
+            </p>
           </div>
-          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-            Formule actuelle :{' '}
-            <strong style={{ color: hasPass ? 'var(--coral)' : 'var(--ivory)' }}>
-              {hasPass ? 'Membre Premium (Accès intégral)' : 'Accès libre · À l’épisode ou Abonnement'}
-            </strong>
-          </p>
+          <div className="auth-cta-actions">
+            <button className="btn btn-coral btn-sm" onClick={() => onOpenAuth?.('login')}>
+              Se connecter
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onOpenAuth?.('register')}>
+              Créer un compte
+            </button>
+          </div>
         </div>
+      ) : null}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <span className="provider-chip">
-              <i className="provider-dot wave" /> Wave
-            </span>
-            <span className="provider-chip">
-              <i className="provider-dot orange" /> Orange Money
-            </span>
+      {isLoading ? (
+        <section className="wallet-hero-card" aria-busy="true">
+          <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+            <SkeletonBlock width={140} height={12} />
+            <SkeletonBlock width={260} height={38} />
+            <SkeletonBlock width={340} height={14} />
           </div>
-          <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            Paiement sécurisé en FCFA · Sans frais supplémentaires
-          </small>
-        </div>
-      </section>
+        </section>
+      ) : error ? (
+        <section style={{ marginBottom: 34 }}>
+          <ErrorPanel
+            title="Portefeuille indisponible"
+            message={error}
+            onRetry={onRetry}
+            retryLabel="Réessayer"
+          />
+        </section>
+      ) : (
+        <section className="wallet-hero-card">
+          <div>
+            <span className="eyebrow">MON PORTEFEUILLE</span>
+            <div className="wallet-balance-num">
+              {fmt(coins)} <span>crédits disponibles</span>
+            </div>
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              Formule actuelle :{' '}
+              <strong style={{ color: hasPass ? 'var(--coral)' : 'var(--ivory)' }}>
+                {hasPass ? 'Membre Premium (Accès intégral)' : 'Accès libre · À l’épisode ou Abonnement'}
+              </strong>
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span className="provider-chip">
+                <i className="provider-dot wave" /> Wave
+              </span>
+              <span className="provider-chip">
+                <i className="provider-dot orange" /> Orange Money
+              </span>
+            </div>
+            <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              Paiement sécurisé en FCFA · Sans frais supplémentaires
+            </small>
+          </div>
+        </section>
+      )}
 
       <section style={{ marginBottom: 56 }}>
         <div className="section-head">
@@ -95,7 +163,7 @@ export function PremiumWalletPage({
         </div>
 
         <div className="plans-grid">
-          {subscriptionPlans.map((plan) => (
+          {plans.map((plan) => (
             <article key={plan.id} className={`plan-card ${plan.badge ? 'recommended' : ''}`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="eyebrow">{plan.name}</span>
@@ -137,13 +205,13 @@ export function PremiumWalletPage({
         </div>
       </section>
 
-      <section style={{ marginBottom: 56 }}>
+      <section id="wallet-packs" style={{ marginBottom: 56 }}>
         <div className="section-head">
           <h2>Recharges de crédits</h2>
         </div>
 
         <div className="packs-grid">
-          {coinPacks.map((pack) => (
+          {packs.map((pack) => (
             <article key={pack.id} className={`pack-card ${pack.popular ? 'popular' : ''}`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>{pack.label}</span>
@@ -176,49 +244,87 @@ export function PremiumWalletPage({
 
       <section>
         <div className="section-head">
-          <h2>Historique récent</h2>
+          <h2>Historique des transactions</h2>
         </div>
 
-        <div>
-          {transactions.map((tx) => (
-            <div
-              key={tx.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                padding: '15px 6px',
-                borderBottom: '1px solid var(--border)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: tx.kind === 'debit' ? 'rgba(255,255,255,0.05)' : 'var(--burgundy-soft)',
-                    color: tx.kind === 'debit' ? 'var(--text-secondary)' : 'var(--coral)',
-                  }}
-                >
-                  <Coins size={15} />
-                </span>
-                <div>
-                  <strong style={{ display: 'block', fontSize: 14 }}>{tx.title}</strong>
-                  <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {tx.detail} · {tx.date}
-                  </small>
+        {isLoading ? (
+          <div style={{ display: 'grid', gap: 10 }} aria-busy="true">
+            {[0, 1, 2].map((row) => (
+              <div key={row} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '15px 6px' }}>
+                <SkeletonBlock width={34} height={34} radius="50%" />
+                <div style={{ display: 'grid', gap: 8, flex: 1 }}>
+                  <SkeletonBlock width="38%" height={14} />
+                  <SkeletonBlock width="62%" height={11} />
                 </div>
+                <SkeletonBlock width={82} height={14} />
               </div>
-              <strong style={{ fontSize: 13.5, color: tx.kind === 'debit' ? 'var(--text-secondary)' : 'var(--ivory)' }}>
-                {tx.amountLabel}
-              </strong>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : error ? (
+          <ErrorPanel
+            title="Historique indisponible"
+            message={error}
+            onRetry={onRetry}
+            retryLabel="Réessayer"
+          />
+        ) : transactions.length === 0 ? (
+          <EmptyPanel
+            icon={<Coins size={22} />}
+            title="Aucune transaction pour le moment"
+            message={
+              isAuthenticated
+                ? 'Vos recharges et vos achats apparaîtront ici dès votre première transaction.'
+                : 'Connectez-vous pour retrouver l’historique de vos recharges et de vos achats.'
+            }
+            actions={
+              <button className="btn btn-coral btn-sm" onClick={handleRechargeCta}>
+                {isAuthenticated ? 'Recharger mon portefeuille' : 'Se connecter'}
+                <ArrowRight size={13} />
+              </button>
+            }
+          />
+        ) : (
+          <div>
+            {transactions.map((tx) => (
+              <div
+                key={tx.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '15px 6px',
+                  borderBottom: '1px solid var(--border)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: '50%',
+                      display: 'grid',
+                      placeItems: 'center',
+                      background: tx.kind === 'debit' ? 'rgba(255,255,255,0.05)' : 'var(--burgundy-soft)',
+                      color: tx.kind === 'debit' ? 'var(--text-secondary)' : 'var(--coral)',
+                    }}
+                  >
+                    <Coins size={15} />
+                  </span>
+                  <div>
+                    <strong style={{ display: 'block', fontSize: 14 }}>{tx.title}</strong>
+                    <small style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                      {tx.detail} · {tx.date}
+                    </small>
+                  </div>
+                </div>
+                <strong style={{ fontSize: 13.5, color: tx.kind === 'debit' ? 'var(--text-secondary)' : 'var(--ivory)' }}>
+                  {tx.amountLabel}
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   )
@@ -232,6 +338,11 @@ export function LibraryPage({
   unlockedIds,
   watchProgress,
   readProgress,
+  isAuthenticated = true,
+  isLoading = false,
+  error = null,
+  onRetry,
+  onOpenAuth,
   onOpenDrama,
   onWatchEpisode,
   onOpenStory,
@@ -246,6 +357,11 @@ export function LibraryPage({
   unlockedIds: string[]
   watchProgress: WatchProgress | null
   readProgress: ReadProgress | null
+  isAuthenticated?: boolean
+  isLoading?: boolean
+  error?: string | null
+  onRetry?: () => void
+  onOpenAuth?: (mode?: 'login' | 'register') => void
   onToggleSaveDrama: (id: string) => void
   onOpenDrama: (d: Drama) => void
   onWatchEpisode: (d: Drama, ep?: Episode) => void
@@ -257,12 +373,19 @@ export function LibraryPage({
   const [tab, setTab] = useState<'all' | 'dramas' | 'stories' | 'unlocked'>('all')
   const myDramas = dramas.filter((d) => savedDramas.includes(d.id))
   const myStories = stories.filter((s) => savedStories.includes(s.id))
-  const resumeDrama = (watchProgress && dramas.find((d) => d.id === watchProgress.dramaId)) || dramas[0]
-  const resumeEp = resumeDrama.episodes.find((e) => e.id === watchProgress?.episodeId) || resumeDrama.episodes[0]
-  const resumeStory = (readProgress && stories.find((s) => s.id === readProgress.storyId)) || stories[0]
-  const resumeCh = resumeStory.chapters.find((c) => c.id === readProgress?.chapterId) || resumeStory.chapters[0]
-  const watchPct = Math.round(watchProgress?.percent ?? 62)
-  const readPct = Math.round(readProgress?.percent ?? 50)
+  const resumeDrama = watchProgress ? dramas.find((d) => d.id === watchProgress.dramaId) : undefined
+  const resumeEp =
+    resumeDrama && watchProgress
+      ? resumeDrama.episodes.find((e) => e.id === watchProgress.episodeId) || resumeDrama.episodes[0]
+      : undefined
+  const resumeStory = readProgress ? stories.find((s) => s.id === readProgress.storyId) : undefined
+  const resumeCh =
+    resumeStory && readProgress
+      ? resumeStory.chapters.find((c) => c.id === readProgress.chapterId) || resumeStory.chapters[0]
+      : undefined
+  const hasResume = Boolean((resumeDrama && resumeEp) || (resumeStory && resumeCh))
+  const watchPct = Math.round(watchProgress?.percent ?? 0)
+  const readPct = Math.round(readProgress?.percent ?? 0)
 
   const combinedSaved = [
     ...(tab === 'all' || tab === 'dramas'
@@ -271,7 +394,7 @@ export function LibraryPage({
           kind: 'DRAME' as const,
           title: d.title,
           image: d.image,
-          pct: 64,
+          pct: watchProgress?.dramaId === d.id ? Math.round(watchProgress.percent) : 0,
           onClick: () => onOpenDrama(d),
         }))
       : []),
@@ -281,11 +404,22 @@ export function LibraryPage({
           kind: 'RÉCIT' as const,
           title: s.title,
           image: s.cover,
-          pct: 48,
+          pct: readProgress?.storyId === s.id ? Math.round(readProgress.percent) : 0,
           onClick: () => onOpenStory(s),
         }))
       : []),
   ]
+
+  const exploreDramas = (
+    <button className="btn btn-coral btn-sm" onClick={() => go('dramas')}>
+      Explorer les dramas <ArrowRight size={13} />
+    </button>
+  )
+  const discoverStories = (
+    <button className="btn btn-ghost btn-sm" onClick={() => go('stories')}>
+      Découvrir les histoires <ArrowRight size={13} />
+    </button>
+  )
 
   return (
     <main className="library-split-layout">
@@ -300,68 +434,127 @@ export function LibraryPage({
           </p>
         </div>
 
+        {!isAuthenticated ? (
+          <div className="auth-cta-panel">
+            <div>
+              <strong>Connectez-vous pour synchroniser votre bibliothèque</strong>
+              <p>
+                Retrouvez vos séries et histoires favorites, vos progressions et vos contenus débloqués sur tous vos
+                appareils.
+              </p>
+            </div>
+            <div className="auth-cta-actions">
+              <button className="btn btn-coral btn-sm" onClick={() => onOpenAuth?.('login')}>
+                Se connecter
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => onOpenAuth?.('register')}>
+                Créer un compte
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {error && !isLoading ? (
+          <div style={{ marginBottom: 26 }}>
+            <ErrorPanel
+              title="Bibliothèque indisponible"
+              message={error}
+              onRetry={onRetry}
+              retryLabel="Réessayer"
+            />
+          </div>
+        ) : null}
+
         <section style={{ marginBottom: 38 }}>
           <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, margin: '0 0 14px', color: 'var(--ivory)' }}>
             Reprendre
           </h2>
 
-          <div className="resume-duo-grid">
-            <button className="resume-visual-card" onClick={() => onWatchEpisode(resumeDrama, resumeEp)}>
-              <img src={resumeDrama.banner} alt={resumeDrama.title} />
-              <div className="resume-visual-content">
-                <span className="kicker" style={{ fontSize: 10 }}>
-                  VIDÉO · SÉRIE
-                </span>
-                <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--ivory)', margin: '2px 0' }}>
-                  {resumeDrama.title}
-                </strong>
-                <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 10 }}>
-                  Saison 1, Épisode {resumeEp.number}
-                </small>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div className="progress-line-row" style={{ flex: 1 }}>
-                    <span className="progress-track">
-                      <i style={{ width: `${watchPct}%` }} />
+          {isLoading ? (
+            <div className="resume-duo-grid" aria-busy="true">
+              {[0, 1].map((card) => (
+                <span
+                  key={card}
+                  className="skeleton-block"
+                  style={{ display: 'block', minHeight: 210, borderRadius: 'var(--radius)' }}
+                />
+              ))}
+            </div>
+          ) : !hasResume ? (
+            <EmptyPanel
+              icon={<Play size={22} />}
+              title="Rien à reprendre pour le moment"
+              message="Lancez un épisode ou ouvrez un chapitre : votre progression apparaîtra ici pour reprendre en un clic."
+              actions={
+                <>
+                  {exploreDramas}
+                  {discoverStories}
+                </>
+              }
+            />
+          ) : (
+            <div className="resume-duo-grid">
+              {resumeDrama && resumeEp ? (
+                <button className="resume-visual-card" onClick={() => onWatchEpisode(resumeDrama, resumeEp)}>
+                  <img src={resumeDrama.banner} alt={resumeDrama.title} />
+                  <div className="resume-visual-content">
+                    <span className="kicker" style={{ fontSize: 10 }}>
+                      VIDÉO · SÉRIE
                     </span>
-                    <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                      {watchPct} % visionné
-                    </span>
+                    <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--ivory)', margin: '2px 0' }}>
+                      {resumeDrama.title}
+                    </strong>
+                    <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 10 }}>
+                      Saison 1, Épisode {resumeEp.number}
+                    </small>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div className="progress-line-row" style={{ flex: 1 }}>
+                        <span className="progress-track">
+                          <i style={{ width: `${watchPct}%` }} />
+                        </span>
+                        <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                          {watchPct} % visionné
+                        </span>
+                      </div>
+                      <span className="btn btn-coral btn-sm" style={{ height: 32, padding: '0 12px' }}>
+                        <Play size={12} fill="currentColor" /> Continuer
+                      </span>
+                    </div>
                   </div>
-                  <span className="btn btn-coral btn-sm" style={{ height: 32, padding: '0 12px' }}>
-                    <Play size={12} fill="currentColor" /> Continuer
-                  </span>
-                </div>
-              </div>
-            </button>
+                </button>
+              ) : null}
 
-            <button className="resume-visual-card" onClick={() => onContinueReading(resumeStory, resumeCh.id)}>
-              <img src={resumeStory.banner} alt={resumeStory.title} />
-              <div className="resume-visual-content">
-                <span className="kicker" style={{ fontSize: 10 }}>
-                  ÉCRITURE · RÉCIT
-                </span>
-                <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--ivory)', margin: '2px 0' }}>
-                  {resumeStory.title}
-                </strong>
-                <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 10 }}>
-                  Chapitre {resumeCh.number} sur {resumeStory.totalChaptersLabel}
-                </small>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div className="progress-line-row" style={{ flex: 1 }}>
-                    <span className="progress-track">
-                      <i style={{ width: `${readPct}%` }} />
+              {resumeStory && resumeCh ? (
+                <button className="resume-visual-card" onClick={() => onContinueReading(resumeStory, resumeCh.id)}>
+                  <img src={resumeStory.banner} alt={resumeStory.title} />
+                  <div className="resume-visual-content">
+                    <span className="kicker" style={{ fontSize: 10 }}>
+                      ÉCRITURE · RÉCIT
                     </span>
-                    <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                      {readPct} % lu
-                    </span>
+                    <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--ivory)', margin: '2px 0' }}>
+                      {resumeStory.title}
+                    </strong>
+                    <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 10 }}>
+                      Chapitre {resumeCh.number} sur {resumeStory.totalChaptersLabel}
+                    </small>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div className="progress-line-row" style={{ flex: 1 }}>
+                        <span className="progress-track">
+                          <i style={{ width: `${readPct}%` }} />
+                        </span>
+                        <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                          {readPct} % lu
+                        </span>
+                      </div>
+                      <span className="btn btn-coral btn-sm" style={{ height: 32, padding: '0 12px' }}>
+                        <BookOpen size={12} /> Lire
+                      </span>
+                    </div>
                   </div>
-                  <span className="btn btn-coral btn-sm" style={{ height: 32, padding: '0 12px' }}>
-                    <BookOpen size={12} /> Lire
-                  </span>
-                </div>
-              </div>
-            </button>
-          </div>
+                </button>
+              ) : null}
+            </div>
+          )}
         </section>
 
         <section>
@@ -373,11 +566,11 @@ export function LibraryPage({
             {(['all', 'dramas', 'stories', 'unlocked'] as const).map((t) => (
               <button key={t} className={`chip-btn ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
                 {t === 'all'
-                  ? 'Tout'
+                  ? 'Tous'
                   : t === 'dramas'
-                    ? 'Séries vidéo'
+                    ? 'Dramas'
                     : t === 'stories'
-                      ? 'Histoires écrites'
+                      ? 'Histoires'
                       : `Débloqués (${unlockedIds.length})`}
               </button>
             ))}
@@ -416,13 +609,52 @@ export function LibraryPage({
                 )}
               </div>
             ) : (
-              <div className="settings-card" style={{ textAlign: 'center', padding: 32 }}>
-                <Bookmark size={22} style={{ color: 'var(--coral)', margin: '0 auto' }} />
-                <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-                  Aucun épisode ou chapitre premium débloqué à l’unité pour le moment.
-                </p>
-              </div>
+              <EmptyPanel
+                icon={<Bookmark size={22} />}
+                title="Aucun contenu débloqué pour l’instant"
+                message="Les épisodes et chapitres achetés à l’unité apparaîtront ici. Explorez le catalogue pour trouver votre prochaine histoire."
+                actions={
+                  <>
+                    {exploreDramas}
+                    {discoverStories}
+                  </>
+                }
+              />
             )
+          ) : isLoading ? (
+            <div className="saved-grid-4" aria-busy="true">
+              {[0, 1, 2, 3].map((tile) => (
+                <span
+                  key={tile}
+                  className="skeleton-block"
+                  style={{ display: 'block', minHeight: 230, borderRadius: 'var(--radius)' }}
+                />
+              ))}
+            </div>
+          ) : combinedSaved.length === 0 ? (
+            <EmptyPanel
+              icon={tab === 'stories' ? <BookOpen size={22} /> : <Clapperboard size={22} />}
+              title={
+                tab === 'all'
+                  ? 'Votre bibliothèque est vide'
+                  : tab === 'dramas'
+                    ? 'Aucune série sauvegardée'
+                    : 'Aucune histoire sauvegardée'
+              }
+              message={
+                tab === 'all'
+                  ? 'Ajoutez des séries et des histoires à vos favoris pour les retrouver ici, sur tous vos appareils.'
+                  : tab === 'dramas'
+                    ? 'Enregistrez une série avec le bouton « Ma liste » pour la retrouver dans cet onglet.'
+                    : 'Enregistrez une histoire pour la retrouver ici et reprendre votre lecture quand vous voulez.'
+              }
+              actions={
+                <>
+                  {tab === 'stories' ? discoverStories : exploreDramas}
+                  {tab === 'all' ? discoverStories : null}
+                </>
+              }
+            />
           ) : (
             <div className="saved-grid-4">
               {combinedSaved.map((item) => (
@@ -464,20 +696,7 @@ export function LibraryPage({
 
       {/* Screen 9 Right Account & Wallet Panel */}
       <aside className="profile-sidebar-panel">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-          <span className="avatar-circle" style={{ width: 54, height: 54 }}>
-            <img src={ARTWORK.story3} alt="Aïssatou Koné" />
-          </span>
-          <div>
-            <strong style={{ display: 'block', fontSize: 18, color: 'var(--ivory)' }}>Aïssatou Koné</strong>
-            <span className="badge-pill burgundy" style={{ marginTop: 4 }}>
-              {hasPass ? 'Premium' : 'Membre'}
-            </span>
-            <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-              {hasPass ? 'Membre Premium' : 'Accès libre JOTAAY'}
-            </small>
-          </div>
-        </div>
+        <LibrarySidebarIdentity hasPass={hasPass} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
           <Calendar size={17} style={{ color: 'var(--text-secondary)' }} />
@@ -522,7 +741,7 @@ export function LibraryPage({
             <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
           </button>
 
-          <button className="profile-menu-item" onClick={() => onNotify?.('Langue de l’interface : Français')}>
+          <button className="profile-menu-item" onClick={() => onNotify?.("Langue de l'interface : Français")}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
               <Globe size={16} style={{ color: 'var(--text-secondary)' }} /> Langue
             </span>
@@ -531,18 +750,65 @@ export function LibraryPage({
             </span>
           </button>
 
-          <button
-            className="profile-menu-item"
-            style={{ borderBottom: 0, color: 'var(--coral)', marginTop: 4 }}
-            onClick={() => onNotify?.('Session active · Aïssatou Koné')}
-          >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <LogOut size={16} /> Déconnexion
-            </span>
-          </button>
+          <AuthSidebarAction onNotify={onNotify} go={go} />
         </div>
       </aside>
     </main>
+  )
+}
+
+function LibrarySidebarIdentity({ hasPass }: { hasPass: boolean }) {
+  const { user, isAuthenticated } = useAuth()
+  const displayName = getUserDisplayName(user) || 'Invité AUREA'
+  const initials = getUserInitials(user)
+  const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+      <span className="avatar-circle" style={{ width: 54, height: 54 }}>
+        {avatarUrl ? <img src={avatarUrl} alt={displayName} /> : <span className="avatar-initials" style={{ fontSize: 16 }}>{initials}</span>}
+      </span>
+      <div>
+        <strong style={{ display: 'block', fontSize: 18, color: 'var(--ivory)' }}>{displayName}</strong>
+        <span className="badge-pill burgundy" style={{ marginTop: 4 }}>
+          {isAuthenticated ? (hasPass ? 'Premium' : 'Membre') : 'Invité'}
+        </span>
+        <small style={{ display: 'block', fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+          {isAuthenticated ? (user?.email || (hasPass ? 'Membre Premium' : 'Accès libre AUREA')) : 'Connectez-vous pour personnaliser votre espace'}
+        </small>
+      </div>
+    </div>
+  )
+}
+
+function AuthSidebarAction({ onNotify, go }: { onNotify?: (msg: string) => void; go: (path: string) => void }) {
+  const { isAuthenticated, logout } = useAuth()
+  if (!isAuthenticated) {
+    return (
+      <button
+        className="profile-menu-item"
+        style={{ borderBottom: 0, color: 'var(--coral)', marginTop: 4 }}
+        onClick={() => go('profile')}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+          <LogOut size={16} style={{ transform: 'scaleX(-1)' }} /> Se connecter
+        </span>
+      </button>
+    )
+  }
+  return (
+    <button
+      className="profile-menu-item"
+      style={{ borderBottom: 0, color: 'var(--coral)', marginTop: 4 }}
+      onClick={async () => {
+        await logout()
+        onNotify?.('Vous êtes déconnecté.')
+        go('home')
+      }}
+    >
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        <LogOut size={16} /> Déconnexion
+      </span>
+    </button>
   )
 }
 
@@ -552,7 +818,11 @@ export function ProfilePage({
   savedCount,
   unlockedCount,
   prefs,
+  walletLoading = false,
+  walletError = null,
+  onRetryWallet,
   onUpdatePrefs,
+  onOpenAuth,
   go,
 }: {
   coins: number
@@ -560,39 +830,108 @@ export function ProfilePage({
   savedCount: number
   unlockedCount: number
   prefs: UserPreferences
+  walletLoading?: boolean
+  walletError?: string | null
+  onRetryWallet?: () => void
   onUpdatePrefs: (patch: Partial<UserPreferences>) => void
+  onOpenAuth: (mode?: 'login' | 'register') => void
   go: (path: string) => void
 }) {
+  const { user, isAuthenticated, logout, isLoading } = useAuth()
+  const displayName = getUserDisplayName(user) || 'Invité AUREA'
+  const initials = getUserInitials(user)
+  const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
+  const email = user?.email || 'Connectez-vous pour synchroniser votre compte.'
+
   return (
     <main className="page-container">
       <section className="profile-hero">
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <span className="avatar-circle" style={{ width: 64, height: 64 }}>
-            <img src={ARTWORK.story3} alt="Aïssatou Koné" />
+            {avatarUrl ? <img src={avatarUrl} alt={displayName} /> : <span className="avatar-initials" style={{ fontSize: 18 }}>{initials}</span>}
           </span>
           <div>
-            <span className="eyebrow">MEMBRE JOTAAY · DAKAR</span>
-            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, margin: '6px 0 4px' }}>Aïssatou Koné</h1>
+            <span className="eyebrow">{isAuthenticated ? 'MEMBRE AUREA' : 'BIENVENUE SUR AUREA'}</span>
+            <h1 style={{ fontFamily: 'var(--serif)', fontSize: 34, margin: '6px 0 4px' }}>{displayName}</h1>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              aissatou.kone@jotaay.sn · Membre depuis 2025
+              {email}
             </p>
           </div>
         </div>
 
-        <button className="btn btn-coral" onClick={() => go('premium')}>
-          {hasPass ? 'Membre Premium Actif' : 'Passer au Premium · 3 000 FCFA'}
-        </button>
+        {isAuthenticated ? (
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className="btn btn-coral" onClick={() => go('premium')}>
+              {hasPass ? 'Membre Premium Actif' : 'Passer au Premium · 3 000 FCFA'}
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={async () => {
+                await logout()
+                go('home')
+              }}
+            >
+              <LogOut size={15} /> Se déconnecter
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className="btn btn-coral" onClick={() => onOpenAuth('login')} disabled={isLoading}>
+              Se connecter
+            </button>
+            <button className="btn btn-ghost" onClick={() => onOpenAuth('register')} disabled={isLoading}>
+              Créer un compte
+            </button>
+          </div>
+        )}
       </section>
 
+      {!isAuthenticated ? (
+        <div className="auth-cta-panel">
+          <div>
+            <strong>Votre espace personnel vous attend</strong>
+            <p>
+              Connectez-vous pour suivre votre portefeuille, retrouver votre bibliothèque et synchroniser vos
+              préférences de lecture sur tous vos appareils.
+            </p>
+          </div>
+          <div className="auth-cta-actions">
+            <button className="btn btn-coral btn-sm" onClick={() => onOpenAuth('register')}>
+              Créer un compte
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {isAuthenticated && walletError ? (
+        <div style={{ marginBottom: 26 }}>
+          <ErrorPanel
+            title="Portefeuille indisponible"
+            message={walletError}
+            onRetry={onRetryWallet}
+            retryLabel="Réessayer"
+          />
+        </div>
+      ) : null}
+
       <section className="stats-grid-3">
-        <button className="stat-tile" onClick={() => go('premium')}>
+        <button className="stat-tile" onClick={() => go('premium')} aria-busy={walletLoading}>
           <span className="eyebrow">
             <Coins size={11} /> PORTEFEUILLE
           </span>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 600, margin: '12px 0 4px' }}>
-            {fmt(coins)} <small style={{ fontSize: 13.5, color: 'var(--coral)' }}>crédits</small>
-          </div>
-          <small style={{ color: 'var(--text-muted)' }}>Recharger avec Wave ou Orange Money →</small>
+          {walletLoading ? (
+            <span style={{ display: 'grid', gap: 8, margin: '14px 0 8px' }}>
+              <SkeletonBlock width={96} height={30} />
+              <SkeletonBlock width={150} height={12} />
+            </span>
+          ) : (
+            <>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 600, margin: '12px 0 4px' }}>
+                {fmt(coins)} <small style={{ fontSize: 13.5, color: 'var(--coral)' }}>crédits</small>
+              </div>
+              <small style={{ color: 'var(--text-muted)' }}>Recharger avec Wave ou Orange Money →</small>
+            </>
+          )}
         </button>
 
         <button className="stat-tile" onClick={() => go('library')}>
@@ -643,7 +982,7 @@ export function ProfilePage({
         <div className="setting-row">
           <div>
             <strong style={{ display: 'block', fontSize: 14 }}>Enchaînement épisode suivant</strong>
-            <small style={{ color: 'var(--text-muted)' }}>Afficher la recommandation en fin d’épisode</small>
+            <small style={{ color: 'var(--text-muted)' }}>Afficher la recommandation en fin d'épisode</small>
           </div>
           <button
             className={`chip-btn ${prefs.autoPlayNext ? 'active' : ''}`}
@@ -696,6 +1035,20 @@ export function ProfilePage({
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="profile-card" style={{ marginTop: 20 }}>
+        <span className="eyebrow">JOTAAY STUDIOS</span>
+        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, margin: '6px 0 14px' }}>À propos, Assistance &amp; Réseaux</h2>
+        <div className="chip-group" style={{ flexWrap: 'wrap', gap: 10 }}>
+          <a className="chip-btn" href="#/admin">Administration</a>
+          <span className="chip-btn">Studio Dakar · Almadies</span>
+          <span className="chip-btn">Wave &amp; Orange Money</span>
+          <span className="chip-btn">care@jotaay.sn</span>
+        </div>
+        <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 14 }}>
+          © 2026 JOTAAY Studios · Dakar, Sénégal · Instagram · X · YouTube
+        </p>
       </section>
     </main>
   )

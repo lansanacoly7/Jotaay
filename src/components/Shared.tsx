@@ -11,6 +11,8 @@ import {
   Coins,
   Home,
   Library,
+  LogIn,
+  LogOut,
   Menu,
   Play,
   Search,
@@ -19,13 +21,36 @@ import {
 } from 'lucide-react'
 import { ARTWORK, type Drama, type Story } from '../data'
 import type { Page } from '../types'
+import { useAuth, getUserDisplayName, getUserInitials } from '../lib/auth'
 
-export function JotaayLogo({ className = '' }: { className?: string }) {
+export function AureaLogo({ className = '' }: { className?: string }) {
   return (
-    <svg className={`brand-svg ${className}`} width="20" height="18" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-      <path d="M11.5 2L2 22H6.4L11.5 10.6L16.6 22H21L11.5 2Z" fill="currentColor" />
-      <path d="M16.8 6.5L13.8 13.2H15.8L17.4 9.5L22.5 22H26.4L19.1 6.5H16.8Z" fill="currentColor" opacity="0.88" />
-    </svg>
+    <img
+      src="/images/jotaay-icon.png"
+      alt="JOTAAY"
+      className={`brand-icon-official ${className}`}
+      width={40}
+      height={42}
+    />
+  )
+}
+
+export function JotaaySplash({ visible }: { visible: boolean }) {
+  if (!visible) return null
+  return (
+    <div className="jotaay-splash" aria-hidden="true">
+      <img
+        src="/images/jotaay-icon.png"
+        alt="JOTAAY"
+        className="jotaay-splash-icon"
+      />
+      <span className="jotaay-splash-title">JOTAAY</span>
+      <div className="jotaay-splash-tagline">
+        <span className="jotaay-splash-line" />
+        <span>Des histoires qui nous ressemblent.</span>
+        <span className="jotaay-splash-line" />
+      </div>
+    </div>
   )
 }
 
@@ -86,6 +111,7 @@ export function Header({
   setMobileMenuOpen,
   onOpenSearch,
   onNotify,
+  onOpenAuth,
   go,
 }: {
   page: Page
@@ -97,9 +123,14 @@ export function Header({
   setMobileMenuOpen: (v: boolean) => void
   onOpenSearch: () => void
   onNotify?: (msg: string) => void
+  onOpenAuth: () => void
   go: (path: string) => void
 }) {
   const [scrolled, setScrolled] = useState(false)
+  const { user, isAuthenticated, logout } = useAuth()
+  const displayName = getUserDisplayName(user) || 'Mon compte'
+  const initials = getUserInitials(user)
+  const avatarUrl = typeof user?.avatar === 'string' ? user.avatar : null
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -116,9 +147,11 @@ export function Header({
         onClick={(e) => {
           e.preventDefault()
           go('home')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
         aria-label="Accueil JOTAAY"
       >
+        <AureaLogo />
         <span>JOTAAY</span>
       </a>
 
@@ -329,7 +362,7 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
     if (!email.trim()) return
     setSubscribed(true)
     setEmail('')
-    onNotify?.('Inscription confirmée à la lettre JOTAAY')
+    onNotify?.('Inscription confirmée à la lettre AUREA')
     window.setTimeout(() => setSubscribed(false), 3600)
   }
 
@@ -339,7 +372,7 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
         <div className="footer-top-band">
           <div>
             <div className="brand">
-              <JotaayLogo />
+              <AureaLogo />
               <span>JOTAAY</span>
             </div>
             <p className="footer-manifesto">
@@ -348,17 +381,17 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
           </div>
 
           <div className="footer-dispatch">
-            <label htmlFor="jotaay-dispatch-email">Avant-premières</label>
+            <label htmlFor="aurea-dispatch-email">Avant-premières</label>
             <p>Recevez chaque vendredi nos nouvelles séries et chapitres inédits.</p>
             <form className="footer-newsletter-bar" onSubmit={handleDispatch}>
               <input
-                id="jotaay-dispatch-email"
+                id="aurea-dispatch-email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="vous@domaine.com"
-                aria-label="Adresse e-mail pour les avant-premières JOTAAY"
+                aria-label="Adresse e-mail pour les avant-premières AUREA"
               />
               <button type="submit" aria-label="S'inscrire">
                 {subscribed ? <Check size={15} /> : <ArrowRight size={15} />}
@@ -395,9 +428,9 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
           <div className="footer-col">
             <h4>Maison</h4>
             <button onClick={() => go('profile')}>Mon profil</button>
-            <button onClick={() => onNotify?.('Studios JOTAAY · Almadies, Dakar')}>Studio Dakar</button>
+            <button onClick={() => onNotify?.('Studios AUREA · Almadies, Dakar')}>Studio Dakar</button>
             <button onClick={() => onNotify?.('Appels à projets ouverts chaque trimestre')}>Créateurs &amp; Auteurs</button>
-            <button onClick={() => onNotify?.('Service membres · care@jotaay.sn')}>Assistance membres</button>
+            <button onClick={() => onNotify?.('Service membres · care@aurea.sn')}>Assistance membres</button>
           </div>
         </div>
 
@@ -418,19 +451,19 @@ export function Footer({ go, onNotify }: { go: (path: string) => void; onNotify?
             </span>
 
             <div className="footer-socials" aria-label="Réseaux sociaux">
-              <button aria-label="Instagram" onClick={() => onNotify?.('Suivez @jotaay.studios sur Instagram')}>
+              <button aria-label="Instagram" onClick={() => onNotify?.('Suivez @aurea.studios sur Instagram')}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <rect x="2" y="2" width="20" height="20" rx="5" />
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
               </button>
-              <button aria-label="X" onClick={() => onNotify?.('Suivez @jotaaystudios sur X')}>
+              <button aria-label="X" onClick={() => onNotify?.('Suivez @aureastudios sur X')}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25h6.83l4.713 6.231 5.447-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
                 </svg>
               </button>
-              <button aria-label="YouTube" onClick={() => onNotify?.('Bandes-annonces JOTAAY sur YouTube')}>
+              <button aria-label="YouTube" onClick={() => onNotify?.('Bandes-annonces AUREA sur YouTube')}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z" />
                 </svg>

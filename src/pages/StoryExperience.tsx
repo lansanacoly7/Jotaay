@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   Bookmark,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { stories, type Chapter, type Story } from '../data'
 import type { ReadProgress, UserPreferences } from '../types'
+import { ErrorPanel, SkeletonBlock } from '../components/States'
 
 export function StoryDetailPage({
   story,
@@ -51,10 +52,10 @@ export function StoryDetailPage({
         <div
           className="story-cover-large"
           style={{
-            backgroundImage: `linear-gradient(180deg, rgba(245,237,227,0.88) 0%, rgba(245,237,227,0.72) 28%, rgba(12,10,10,0.22) 60%, rgba(12,10,10,0.78) 100%), url("${story.cover}")`,
+            backgroundImage: `linear-gradient(180deg, rgba(12,12,15,0.38) 0%, rgba(12,12,15,0.06) 38%, rgba(12,12,15,0.22) 68%, rgba(12,12,15,0.86) 100%), url("${story.cover}")`,
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#2b201f', textAlign: 'center' }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#f5efe4', textAlign: 'center', textShadow: '0 1px 6px rgba(0,0,0,0.75)' }}>
             {story.author}
           </span>
           <div
@@ -64,7 +65,8 @@ export function StoryDetailPage({
               fontSize: 30,
               lineHeight: 1.05,
               textAlign: 'center',
-              color: '#1b1414',
+              color: '#f5efe4',
+              textShadow: '0 2px 12px rgba(0,0,0,0.85)',
               marginTop: 8,
             }}
           >
@@ -74,7 +76,7 @@ export function StoryDetailPage({
             style={{
               width: 84,
               height: 2,
-              background: '#8d6815',
+              background: '#d4af37',
               margin: '10px auto 0',
             }}
           />
@@ -261,41 +263,119 @@ export function StoryDetailPage({
   )
 }
 
-export function ReaderPage({
-  story,
-  chapter,
-  unlockedIds,
-  hasPass,
-  prefs,
-  onUpdatePrefs,
-  onSaveReadProgress,
-  onRequestUnlock,
-  onSelectChapter,
-  go,
-}: {
-  story: Story
-  chapter: Chapter
+type ReaderPageProps = {
+  story?: Story | null
+  chapter?: Chapter | null
   unlockedIds: string[]
   hasPass: boolean
   prefs: UserPreferences
+  readProgress: ReadProgress | null
   onUpdatePrefs: (patch: Partial<UserPreferences>) => void
   onSaveReadProgress: (storyId: string, chapterId: string, percent: number) => void
   onRequestUnlock: (story: Story, ch: Chapter) => void
   onSelectChapter: (s: Story, ch: Chapter) => void
   go: (path: string) => void
-}) {
+}
+
+export function ReaderPage(props: ReaderPageProps) {
+  const [status, setStatus] = useState<'loading' | 'ready'>('loading')
+  const [reloadKey, setReloadKey] = useState(0)
+  const story = props.story
+  const chapter = props.chapter
+  const hasContent = Boolean(story && chapter)
+
+  useEffect(() => {
+    if (!hasContent) return
+    setStatus('loading')
+    const timer = window.setTimeout(() => setStatus('ready'), 280)
+    return () => window.clearTimeout(timer)
+  }, [hasContent, story?.id, chapter?.id, reloadKey])
+
+  if (!story || !chapter) {
+    return (
+      <main className="media-state-shell">
+        <ErrorPanel
+          title="Chapitre introuvable"
+          message="Ce chapitre n’existe pas ou a été retiré de la bibliothèque. Vérifiez le lien ou revenez à la liste des histoires."
+          onRetry={() => window.location.reload()}
+          extra={
+            <button className="btn btn-ghost btn-sm" onClick={() => props.go('stories')}>
+              <ChevronLeft size={14} /> Retour au catalogue
+            </button>
+          }
+        />
+      </main>
+    )
+  }
+
+  if (status === 'loading') {
+    return (
+      <main className="media-state-shell" role="status" aria-live="polite">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+          <SkeletonBlock width={112} height={16} />
+          <div style={{ display: 'flex', gap: 10 }}>
+            <SkeletonBlock width={54} height={26} radius={999} />
+            <SkeletonBlock width={110} height={26} radius={999} />
+            <SkeletonBlock width={132} height={26} radius={999} />
+          </div>
+        </div>
+        <div className="reader-skeleton-paper">
+          <SkeletonBlock width="48%" height={28} />
+          <SkeletonBlock width="100%" height={2} radius={0} />
+          {[96, 100, 92, 100, 88, 64].map((width, index) => (
+            <SkeletonBlock key={index} width={`${width}%`} height={13} />
+          ))}
+          <SkeletonBlock width="40%" height={13} style={{ marginTop: 10 }} />
+        </div>
+        <span className="sr-only">Chargement du chapitre…</span>
+      </main>
+    )
+  }
+
+  return <ReaderPageContent {...props} story={story} chapter={chapter} />
+}
+
+function ReaderPageContent({
+  story,
+  chapter,
+  unlockedIds,
+  hasPass,
+  prefs,
+  readProgress,
+  onUpdatePrefs,
+  onSaveReadProgress,
+  onRequestUnlock,
+  onSelectChapter,
+  go,
+}: ReaderPageProps & { story: Story; chapter: Chapter }) {
   const isUnlocked = hasPass || chapter.free || unlockedIds.includes(chapter.id)
-  const [scrollPct, setScrollPct] = useState(68)
+  const [scrollPct, setScrollPct] = useState(0)
   const [bookmarked, setBookmarked] = useState(false)
+  const readProgressRef = useRef(readProgress)
+  readProgressRef.current = readProgress
+  const restoredKeyRef = useRef('')
   const idx = story.chapters.findIndex((c) => c.id === chapter.id)
   const prev = story.chapters[idx - 1]
   const next = story.chapters[idx + 1]
 
+  // Restore the last reading position (percent) once per chapter, then let scrolling take over.
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-    setScrollPct(68)
-    onSaveReadProgress(story.id, chapter.id, 68)
-  }, [story.id, chapter.id])
+    const key = `${story.id}:${chapter.id}`
+    if (restoredKeyRef.current === key) return
+    restoredKeyRef.current = key
+    const stored = readProgressRef.current
+    const pct =
+      stored && stored.storyId === story.id && stored.chapterId === chapter.id
+        ? Math.max(0, Math.min(100, stored.percent))
+        : 0
+    setScrollPct(pct)
+    const timer = window.setTimeout(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      window.scrollTo({ top: max > 40 && pct > 0 ? (pct / 100) * max : 0 })
+    }, 80)
+    if (pct > 0) onSaveReadProgress(story.id, chapter.id, pct)
+    return () => window.clearTimeout(timer)
+  }, [story.id, chapter.id, onSaveReadProgress])
 
   useEffect(() => {
     const onScroll = () => {

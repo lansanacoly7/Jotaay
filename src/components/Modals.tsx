@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   Calendar,
   Check,
   Layers,
   LockKeyhole,
+  LogIn,
   MonitorSmartphone,
   Pause,
   Play,
   Search,
   Tv,
+  UserPlus,
   Volume2,
   VolumeX,
   Wallet,
@@ -17,12 +19,17 @@ import {
 } from 'lucide-react'
 import { dramas, stories, subscriptionPlans, type Drama, type Story } from '../data'
 import type { CheckoutIntent, PaymentProvider, UnlockTarget } from '../types'
+import { useAuth, type RegisterPayload } from '../lib/auth'
+import { getErrorMessage } from '../lib/api'
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
 
 export function UnlockModal({
   target,
   coins,
+  isAuthenticated,
+  loading = false,
+  error = null,
   onClose,
   onUnlockWithCoins,
   onOpenTopUp,
@@ -30,6 +37,9 @@ export function UnlockModal({
 }: {
   target: UnlockTarget | null
   coins: number
+  isAuthenticated: boolean
+  loading?: boolean
+  error?: string | null
   onClose: () => void
   onUnlockWithCoins: (target: UnlockTarget) => void
   onOpenTopUp: () => void
@@ -49,11 +59,12 @@ export function UnlockModal({
   const price = isEpisode ? target.episode.price : target.chapter.price
   const enoughCoins = coins >= price
   const itemHeading = isEpisode
-    ? `Épisode ${target.episode.number} : ${target.episode.title}`
+    ? `Ã‰pisode ${target.episode.number} : ${target.episode.title}`
     : `Chapitre ${target.chapter.number} : ${target.chapter.title}`
   const monthlyPlan = subscriptionPlans[0]
 
   const handleConfirm = () => {
+    if (loading) return
     if (selectedChoice === 'monthly') {
       onChooseMonthlyPass()
       return
@@ -66,14 +77,14 @@ export function UnlockModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Accès premium">
+    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="AccÃ¨s premium">
       <div className="ivory-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer">
+        <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer" disabled={loading}>
           <X size={20} />
         </button>
 
         <span className="kicker" style={{ color: '#8d6815', letterSpacing: '0.12em' }}>
-          ACCÈS PREMIUM
+          ACCÃˆS PREMIUM
         </span>
 
         <h2
@@ -89,17 +100,29 @@ export function UnlockModal({
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: '#564744' }}>
           {isEpisode
-            ? 'Cet épisode est réservé aux membres premium.'
-            : 'Ce chapitre est réservé aux membres premium.'}
+            ? "Cet Ã©pisode est rÃ©servÃ© aux membres premium."
+            : "Ce chapitre est rÃ©servÃ© aux membres premium."}
         </p>
+
+        {!isAuthenticated && (
+          <div className="auth-error" style={{ marginTop: 14 }}>
+            Connectez-vous pour dÃ©bloquer ce contenu et utiliser votre portefeuille.
+          </div>
+        )}
+
+        {error && (
+          <div className="auth-error" role="alert" style={{ marginTop: 14 }}>
+            {error}
+          </div>
+        )}
 
         <div className="ivory-wallet-box">
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 500 }}>
             <Wallet size={18} style={{ color: '#8d6815' }} />
             Votre portefeuille
           </span>
-          <strong style={{ color: '#8d6815', fontSize: 16 }}>
-            {coins} crédits
+          <strong style={{ color: enoughCoins ? '#8d6815' : '#a23b2f', fontSize: 16 }}>
+            {coins} crÃ©dits
           </strong>
         </div>
 
@@ -107,19 +130,20 @@ export function UnlockModal({
           type="button"
           className={`ivory-option-burgundy ${selectedChoice === 'single' ? 'is-selected' : ''}`}
           onClick={() => setSelectedChoice('single')}
+          disabled={loading}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15.5, fontWeight: 700 }}>
             <Play size={15} fill="currentColor" />
             <span>
               {enoughCoins
-                ? `Débloquer ${isEpisode ? 'cet épisode' : 'ce chapitre'} · ${price} crédits`
-                : `Recharger mes crédits (${price} requis)`}
+                ? `DÃ©bloquer ${isEpisode ? 'cet Ã©pisode' : 'ce chapitre'} Â· ${price} crÃ©dits`
+                : `Solde insuffisant (${coins} / ${price} crÃ©dits)`}
             </span>
           </div>
           <small style={{ display: 'block', marginTop: 4, opacity: 0.9, fontSize: 12.5 }}>
             {enoughCoins
-              ? `Accédez immédiatement à ${isEpisode ? `l’épisode ${target.episode.number}` : `au chapitre ${target.chapter.number}`}.`
-              : `Votre solde actuel est de ${coins} crédits. Rechargez avec Wave ou Orange Money.`}
+              ? `AccÃ©dez immÃ©diatement ${isEpisode ? `Ã  l'Ã©pisode ${target.episode.number}` : `au chapitre ${target.chapter.number}`}.`
+              : `Il vous manque ${Math.max(0, price - coins)} crÃ©dits. Rechargez via Wave ou Orange Money, puis le dÃ©blocage reprendra automatiquement.`}
           </small>
         </button>
 
@@ -127,24 +151,25 @@ export function UnlockModal({
           type="button"
           className={`ivory-option-coral ${selectedChoice === 'monthly' ? 'is-selected' : ''}`}
           onClick={() => setSelectedChoice('monthly')}
+          disabled={loading}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15.5, fontWeight: 700 }}>
             <Calendar size={16} />
-            <span>Accès mensuel · {fmt(monthlyPlan.price)} FCFA</span>
+            <span>AccÃ¨s mensuel Â· {fmt(monthlyPlan.price)} FCFA</span>
           </div>
           <small style={{ display: 'block', marginTop: 4, opacity: 0.95, fontSize: 12.5 }}>
-            Profitez de tous les épisodes de la série et de nos autres drames, sans limite pendant 1 mois.
+            Profitez de tous les Ã©pisodes de la sÃ©rie et de nos autres drames, sans limite pendant 1 mois.
           </small>
         </button>
 
         <div className="ivory-perks">
           <div>
             <Tv size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
-            <div>Accès à plus de séries et drames</div>
+            <div>AccÃ¨s Ã  plus de sÃ©ries et drames</div>
           </div>
           <div>
             <Layers size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
-            <div>De nouveaux épisodes régulièrement</div>
+            <div>De nouveaux Ã©pisodes rÃ©guliÃ¨rement</div>
           </div>
           <div>
             <MonitorSmartphone size={16} style={{ color: '#8d6815', marginBottom: 4 }} />
@@ -157,13 +182,16 @@ export function UnlockModal({
           className="btn btn-burgundy"
           style={{ width: '100%', height: 48, borderRadius: 'var(--radius-sm)', fontSize: 15 }}
           onClick={handleConfirm}
+          disabled={loading}
         >
           <Check size={16} />
-          {selectedChoice === 'monthly'
-            ? 'Confirmer l’accès mensuel'
-            : enoughCoins
-              ? 'Confirmer mon choix'
-              : 'Recharger mon portefeuille'}
+          {loading
+            ? 'DÃ©blocage en coursâ€¦'
+            : selectedChoice === 'monthly'
+              ? "Choisir l'accÃ¨s mensuel"
+              : enoughCoins
+                ? 'Confirmer le dÃ©blocage'
+                : 'Recharger mon portefeuille'}
         </button>
       </div>
     </div>
@@ -173,20 +201,20 @@ export function UnlockModal({
 export function CheckoutModal({
   intent,
   onClose,
-  onComplete,
+  onConfirm,
 }: {
   intent: CheckoutIntent | null
   onClose: () => void
-  onComplete: (intent: CheckoutIntent, provider: PaymentProvider, phone: string) => void
+  onConfirm: (intent: CheckoutIntent, provider: PaymentProvider, phone: string) => Promise<void> | void
 }) {
   const [provider, setProvider] = useState<PaymentProvider>('wave')
   const [phoneDigits, setPhoneDigits] = useState('77 123 45 67')
   const [processing, setProcessing] = useState(false)
-  const [done, setDone] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     setProcessing(false)
-    setDone(false)
+    setError(null)
   }, [intent])
 
   if (!intent) return null
@@ -196,30 +224,31 @@ export function CheckoutModal({
     intent.kind === 'pack' ? 'Recharger votre portefeuille' : 'Finaliser votre abonnement'
   const itemTitle =
     intent.kind === 'pack'
-      ? `${intent.pack.coins} crédits JOTAAY`
+      ? `${intent.pack.coins} crÃ©dits JOTAAY`
       : intent.plan.name
   const itemSub =
     intent.kind === 'pack'
-      ? `${intent.pack.label}${intent.pack.bonus ? ` · ${intent.pack.bonus}` : ''}`
-      : 'Streaming illimité · Séries et fictions'
+      ? `${intent.pack.label}${intent.pack.bonus ? ` Â· ${intent.pack.bonus}` : ''}`
+      : 'Streaming illimitÃ© Â· SÃ©ries et fictions'
 
-  const handleConfirm = () => {
-    if (!phoneDigits.trim()) return
+  const handleConfirm = async () => {
+    if (!phoneDigits.trim() || processing) return
+    setError(null)
     setProcessing(true)
-    window.setTimeout(() => {
+    try {
+      await onConfirm(intent, provider, `+221 ${phoneDigits.trim()}`)
+    } catch (err) {
+      setError(getErrorMessage(err, 'Le paiement a Ã©chouÃ©. Veuillez rÃ©essayer.'))
+    } finally {
       setProcessing(false)
-      setDone(true)
-      window.setTimeout(() => {
-        onComplete(intent, provider, `+221 ${phoneDigits.trim()}`)
-      }, 650)
-    }, 850)
+    }
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Paiement Mobile Money">
+    <div className="modal-backdrop" onClick={processing ? undefined : onClose} role="dialog" aria-modal="true" aria-label="Paiement Mobile Money">
       <div className="checkout-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="checkout-modal-head">
-          <button type="button" className="checkout-back-btn" onClick={onClose}>
+          <button type="button" className="checkout-back-btn" onClick={onClose} disabled={processing}>
             <ArrowLeft size={16} /> Retour
           </button>
           <span className="brand" style={{ fontSize: 16 }}>
@@ -236,14 +265,12 @@ export function CheckoutModal({
             <span>Compte</span>
           </div>
           <div className="step-node">
-            <span className={`step-circle ${done ? 'done' : 'current'}`}>
-              {done ? <Check size={14} /> : '2'}
-            </span>
+            <span className="step-circle current">2</span>
             <span style={{ color: 'var(--ivory)' }}>Paiement</span>
           </div>
           <div className="step-node">
-            <span className={`step-circle ${done ? 'current' : ''}`}>3</span>
-            <span style={{ color: done ? 'var(--ivory)' : undefined }}>Confirmation</span>
+            <span className="step-circle">3</span>
+            <span>Confirmation</span>
           </div>
         </div>
 
@@ -251,8 +278,10 @@ export function CheckoutModal({
           {heading}
         </h2>
         <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          Accédez aux meilleures séries, drames et fictions ouest-africaines sur JOTAAY.
+          AccÃ©dez aux meilleures sÃ©ries, drames et fictions ouest-africaines sur JOTAAY.
         </p>
+
+        {error && <div className="auth-error" role="alert" style={{ marginTop: 14 }}>{error}</div>}
 
         <div className="ivory-summary-box">
           <div>
@@ -270,6 +299,7 @@ export function CheckoutModal({
           type="button"
           className={`payment-method-card ${provider === 'wave' ? 'selected' : ''}`}
           onClick={() => setProvider('wave')}
+          disabled={processing}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="wave-badge">wave</span>
@@ -282,6 +312,7 @@ export function CheckoutModal({
           type="button"
           className={`payment-method-card ${provider === 'orange' ? 'selected' : ''}`}
           onClick={() => setProvider('orange')}
+          disabled={processing}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="om-badge">
@@ -298,7 +329,7 @@ export function CheckoutModal({
           htmlFor="checkout-phone-input"
           style={{ display: 'block', fontSize: 13.5, fontWeight: 600, marginTop: 18 }}
         >
-          Numéro de téléphone (Sénégal)
+          NumÃ©ro de tÃ©lÃ©phone (SÃ©nÃ©gal)
         </label>
         <div className="phone-ivory-group">
           <span style={{ fontWeight: 700, paddingRight: 12, borderRight: '1px solid rgba(27,20,20,0.18)' }}>
@@ -310,14 +341,15 @@ export function CheckoutModal({
             value={phoneDigits}
             onChange={(e) => setPhoneDigits(e.target.value)}
             placeholder="77 123 45 67"
+            disabled={processing}
           />
         </div>
 
         <div className="security-banner-burgundy">
           <LockKeyhole size={17} style={{ color: 'var(--coral)', flexShrink: 0 }} />
           <span>
-            Vous allez autoriser un paiement sécurisé via {provider === 'wave' ? 'Wave' : 'Orange Money'}. Aucun
-            montant supplémentaire ne sera prélevé.
+            Vous allez autoriser un paiement sÃ©curisÃ© via {provider === 'wave' ? 'Wave' : 'Orange Money'}. Aucun
+            montant supplÃ©mentaire ne sera prÃ©levÃ©.
           </span>
         </div>
 
@@ -330,7 +362,7 @@ export function CheckoutModal({
             fontSize: 16,
           }}
         >
-          <span style={{ color: 'var(--text-secondary)' }}>Total à payer</span>
+          <span style={{ color: 'var(--text-secondary)' }}>Total Ã  payer</span>
           <strong style={{ fontSize: 20, color: 'var(--ivory)' }}>{fmt(amount)} FCFA</strong>
         </div>
 
@@ -338,22 +370,18 @@ export function CheckoutModal({
           type="button"
           className="btn btn-coral"
           style={{ width: '100%', height: 48, borderRadius: 'var(--radius-sm)', fontSize: 15 }}
-          disabled={processing || done || !phoneDigits.trim()}
+          disabled={processing || !phoneDigits.trim()}
           onClick={handleConfirm}
         >
-          {done ? (
-            <>
-              <Check size={16} /> Paiement confirmé
-            </>
-          ) : processing ? (
-            <>Autorisation {provider === 'wave' ? 'Wave' : 'Orange Money'} en cours…</>
+          {processing ? (
+            <>Autorisation {provider === 'wave' ? 'Wave' : 'Orange Money'} en coursâ€¦</>
           ) : (
             'Confirmer le paiement'
           )}
         </button>
 
-        <button type="button" className="checkout-cancel-link" onClick={onClose}>
-          Annuler ou obtenir de l’aide
+        <button type="button" className="checkout-cancel-link" onClick={onClose} disabled={processing}>
+          Annuler ou obtenir de l'aide
         </button>
       </div>
     </div>
@@ -400,7 +428,7 @@ export function TrailerModal({
 
           <div className="player-hud-top">
             <span className="badge-pill burgundy">
-              BANDE-ANNONCE · {drama.trailerDuration}
+              BANDE-ANNONCE Â· {drama.trailerDuration}
             </span>
             <button className="icon-btn" style={{ background: 'rgba(12,10,10,0.72)' }} onClick={onClose} aria-label="Fermer">
               <X size={16} />
@@ -415,7 +443,7 @@ export function TrailerModal({
             {playing ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" style={{ marginLeft: 3 }} />}
           </button>
 
-          <div className="player-subtitle">« {drama.trailerTagline} »</div>
+          <div className="player-subtitle">Â« {drama.trailerTagline} Â»</div>
 
           <div className="player-controls-bar" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <div
@@ -436,11 +464,11 @@ export function TrailerModal({
                   {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </button>
                 <span className="player-time">
-                  {drama.title} · Bande-annonce
+                  {drama.title} Â· Bande-annonce
                 </span>
               </div>
               <button className="btn btn-coral btn-sm" onClick={() => onWatchEpisodeOne(drama)}>
-                <Play size={12} fill="currentColor" /> Regarder l’épisode 1
+                <Play size={12} fill="currentColor" /> Regarder lâ€™Ã©pisode 1
               </button>
             </div>
           </div>
@@ -487,7 +515,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher une série, une histoire, un acteur…"
+            placeholder="Rechercher une sÃ©rie, une histoire, un acteurâ€¦"
           />
           <button className="icon-btn" onClick={onClose} aria-label="Fermer la recherche">
             <X size={16} />
@@ -501,7 +529,7 @@ export function SearchModal({
               className={`chip-btn ${scope === tab ? 'active' : ''}`}
               onClick={() => setScope(tab)}
             >
-              {tab === 'all' ? 'Tout' : tab === 'dramas' ? 'Séries' : 'Histoires'}
+              {tab === 'all' ? 'Tout' : tab === 'dramas' ? 'SÃ©ries' : 'Histoires'}
             </button>
           ))}
         </div>
@@ -510,7 +538,7 @@ export function SearchModal({
           {scope !== 'stories' && matchedDramas.length > 0 && (
             <div style={{ marginBottom: 18 }}>
               <span className="kicker" style={{ marginBottom: 10 }}>
-                SÉRIES ({matchedDramas.length})
+                SÃ‰RIES ({matchedDramas.length})
               </span>
               {matchedDramas.slice(0, 5).map((d) => (
                 <button
@@ -527,10 +555,10 @@ export function SearchModal({
                       {d.title}
                     </strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      {d.genre} · {d.episodes.length} épisodes · {d.country}
+                      {d.genre} Â· {d.episodes.length} Ã©pisodes Â· {d.country}
                     </small>
                   </div>
-                  <span className="badge-pill outline">Série</span>
+                  <span className="badge-pill outline">SÃ©rie</span>
                 </button>
               ))}
             </div>
@@ -554,7 +582,7 @@ export function SearchModal({
                   <div style={{ flex: 1 }}>
                     <strong style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 16 }}>{s.title}</strong>
                     <small style={{ color: 'var(--text-muted)' }}>
-                      par {s.author} · {s.totalChaptersLabel} chapitres
+                      par {s.author} Â· {s.totalChaptersLabel} chapitres
                     </small>
                   </div>
                   <span className="badge-pill outline">Histoire</span>
@@ -565,7 +593,7 @@ export function SearchModal({
 
           {matchedDramas.length === 0 && matchedStories.length === 0 && (
             <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '26px 0' }}>
-              Aucun résultat pour « {query} ».
+              Aucun rÃ©sultat pour Â« {query} Â».
             </p>
           )}
         </div>
@@ -573,3 +601,296 @@ export function SearchModal({
     </div>
   )
 }
+
+type AuthMode = 'login' | 'register'
+
+export function AuthModal({
+  open,
+  initialMode = 'login',
+  onClose,
+  onSuccess,
+}: {
+  open: boolean
+  initialMode?: AuthMode
+  onClose: () => void
+  onSuccess?: (mode: AuthMode) => void
+}) {
+  const { login, register, clearAuthError } = useAuth()
+  const [mode, setMode] = useState<AuthMode>(initialMode)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Login fields
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+
+  // Register fields
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [registerEmail, setRegisterEmail] = useState('')
+  const [registerPassword, setRegisterPassword] = useState('')
+  const [registerPasswordConfirm, setRegisterPasswordConfirm] = useState('')
+
+  // Reset mode when opened with a different initialMode
+  const [prevOpen, setPrevOpen] = useState(open)
+  const [prevInitial, setPrevInitial] = useState(initialMode)
+  if (open !== prevOpen || initialMode !== prevInitial) {
+    setPrevOpen(open)
+    setPrevInitial(initialMode)
+    if (open) {
+      setMode(initialMode)
+      setError(null)
+      setLoading(false)
+      clearAuthError()
+    }
+  }
+
+  if (!open) return null
+
+  const switchMode = (next: AuthMode) => {
+    setMode(next)
+    setError(null)
+    clearAuthError()
+  }
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      await login(loginEmail.trim(), loginPassword)
+      setLoginPassword('')
+      onSuccess?.('login')
+      onClose()
+    } catch (err) {
+      setError(getErrorMessage(err, 'Impossible de vous connecter. VÃ©rifiez vos identifiants.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRegister = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (registerPassword.length < 8) {
+      setError('Le mot de passe doit contenir au moins 8 caractÃ¨res.')
+      return
+    }
+    if (registerPassword !== registerPasswordConfirm) {
+      setError('Les mots de passe ne correspondent pas.')
+      return
+    }
+    setLoading(true)
+    try {
+            const payload: RegisterPayload = {
+        email: registerEmail.trim(),
+        password: registerPassword,
+        fullName: `${firstName} `.trim() || undefined,
+      }
+      await register(payload)
+      setRegisterPassword('')
+      setRegisterPasswordConfirm('')
+      onSuccess?.('register')
+      onClose()
+    } catch (err) {
+      setError(getErrorMessage(err, "Impossible de crÃ©er le compte. VÃ©rifiez les informations saisies."))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={loading ? undefined : onClose} role="dialog" aria-modal="true" aria-label="Connexion Ã  AUREA">
+      <div className="ivory-modal auth-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="ivory-modal-close" onClick={onClose} aria-label="Fermer" disabled={loading}>
+          <X size={20} />
+        </button>
+
+        <span className="kicker" style={{ color: '#8d6815', letterSpacing: '0.12em' }}>
+          ESPACE MEMBRE
+        </span>
+        <h2
+          style={{
+            fontFamily: 'var(--serif)',
+            fontSize: 29,
+            lineHeight: 1.15,
+            margin: '8px 0 6px',
+            color: 'var(--ivory-ink)',
+          }}
+        >
+          {mode === 'login' ? 'Bon retour sur AUREA' : 'CrÃ©er votre compte'}
+        </h2>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#564744' }}>
+          {mode === 'login'
+            ? 'Connectez-vous pour retrouver vos sÃ©ries, vos histoires et votre portefeuille.'
+            : 'Rejoignez AUREA pour sauvegarder vos titres et profiter du premium.'}
+        </p>
+
+        <div className="auth-tabs" role="tablist" aria-label="Authentification">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={`auth-tab ${mode === 'login' ? 'active' : ''}`}
+            onClick={() => switchMode('login')}
+            disabled={loading}
+          >
+            Connexion
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={`auth-tab ${mode === 'register' ? 'active' : ''}`}
+            onClick={() => switchMode('register')}
+            disabled={loading}
+          >
+            CrÃ©er un compte
+          </button>
+        </div>
+
+        {error && <div className="auth-error" role="alert">{error}</div>}
+
+        {mode === 'login' ? (
+          <form className="auth-form" onSubmit={handleLogin}>
+            <div className="auth-field">
+              <label htmlFor="auth-login-email">Adresse e-mail</label>
+              <input
+                id="auth-login-email"
+                className="auth-input"
+                type="email"
+                autoComplete="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="vous@domaine.com"
+                disabled={loading}
+              />
+            </div>
+            <div className="auth-field">
+              <label htmlFor="auth-login-password">Mot de passe</label>
+              <input
+                id="auth-login-password"
+                className="auth-input"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Votre mot de passe"
+                disabled={loading}
+              />
+            </div>
+            <button type="submit" className="btn btn-burgundy auth-submit" disabled={loading}>
+              <LogIn size={16} />
+              {loading ? 'Connexion en coursâ€¦' : 'Se connecter'}
+            </button>
+          </form>
+        ) : (
+          <form className="auth-form" onSubmit={handleRegister}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="auth-field">
+                <label htmlFor="auth-reg-first">PrÃ©nom</label>
+                <input
+                  id="auth-reg-first"
+                  className="auth-input"
+                  type="text"
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="AÃ¯ssatou"
+                  disabled={loading}
+                />
+              </div>
+              <div className="auth-field">
+                <label htmlFor="auth-reg-last">Nom</label>
+                <input
+                  id="auth-reg-last"
+                  className="auth-input"
+                  type="text"
+                  autoComplete="family-name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="KonÃ©"
+                  disabled={loading}
+                />
+              </div>
+            </div>
+            <div className="auth-field">
+              <label htmlFor="auth-reg-email">Adresse e-mail</label>
+              <input
+                id="auth-reg-email"
+                className="auth-input"
+                type="email"
+                autoComplete="email"
+                required
+                value={registerEmail}
+                onChange={(e) => setRegisterEmail(e.target.value)}
+                placeholder="vous@domaine.com"
+                disabled={loading}
+              />
+            </div>
+            <div className="auth-field">
+              <label htmlFor="auth-reg-password">Mot de passe</label>
+              <input
+                id="auth-reg-password"
+                className="auth-input"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={registerPassword}
+                onChange={(e) => setRegisterPassword(e.target.value)}
+                placeholder="Au moins 8 caractÃ¨res"
+                disabled={loading}
+              />
+            </div>
+            <div className="auth-field">
+              <label htmlFor="auth-reg-password-confirm">Confirmer le mot de passe</label>
+              <input
+                id="auth-reg-password-confirm"
+                className="auth-input"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={registerPasswordConfirm}
+                onChange={(e) => setRegisterPasswordConfirm(e.target.value)}
+                placeholder="RÃ©pÃ©tez le mot de passe"
+                disabled={loading}
+              />
+            </div>
+            <button type="submit" className="btn btn-burgundy auth-submit" disabled={loading}>
+              <UserPlus size={16} />
+              {loading ? 'CrÃ©ation du compteâ€¦' : 'CrÃ©er mon compte'}
+            </button>
+          </form>
+        )}
+
+        <p className="auth-switch">
+          {mode === 'login' ? (
+            <>
+              Pas encore de compte ?{' '}
+              <button type="button" onClick={() => switchMode('register')} disabled={loading}>
+                CrÃ©er un compte
+              </button>
+            </>
+          ) : (
+            <>
+              DÃ©jÃ  membre ?{' '}
+              <button type="button" onClick={() => switchMode('login')} disabled={loading}>
+                Se connecter
+              </button>
+            </>
+          )}
+        </p>
+
+        <p className="auth-note">
+          Vos donnÃ©es sont utilisÃ©es uniquement pour votre compte AUREA.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+

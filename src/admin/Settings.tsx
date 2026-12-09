@@ -3,58 +3,42 @@ import { Moon, Sun } from 'lucide-react'
 import { api } from './api'
 import { Loading, message } from './ui'
 
-type Profile = { username: string; first_name: string; last_name: string; email: string; role: string }
+type Profile = { id?:string; fullName?:string; email: string; phone?:string; city?:string; avatarUrl?:string; isStaff?:boolean }
 type Notice = { ok: boolean; text: string } | null
 type Props = { theme: string; setTheme: (v: string) => void; motion: string; setMotion: (v: string) => void; onProfile: (name: string) => void }
 
-const Say = ({ notice }: { notice: Notice }) => notice && <span role="status" className={notice.ok ? 'adm-ok' : 'adm-error'}>{notice.text}</span>
-const empty = { current: '', new: '', confirm: '' }
+const Say = ({ notice }: { notice: Notice }) => notice ? <span role="status" className={notice.ok ? 'adm-ok' : 'adm-error'}>{notice.text}</span> : null
 
-export default function Preferences({ theme, setTheme, motion, setMotion, onProfile }: Props) {
+export default function Preferences({ theme, setTheme, motion: _motion, setMotion: _setMotion, onProfile }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [saved, setSaved] = useState<Notice>(null)
-  const [passwords, setPasswords] = useState(empty)
-  const [changed, setChanged] = useState<Notice>(null)
   const [failure, setFailure] = useState('')
-  useEffect(() => { api<Profile>('profile/').then(setProfile).catch(e => setFailure(message(e))) }, [])
-  if (!profile) return <Loading error={failure} />
+  useEffect(() => { api<Profile>('me').then(setProfile).catch(e => setFailure(message(e))) }, [])
+  if (failure) return <Loading error={failure} />
+  if (!profile) return <Loading />
 
   const saveProfile = (event: FormEvent) => {
     event.preventDefault()
-    api<Profile>('profile/', 'POST', profile)
-      .then(p => { setProfile(p); setSaved({ ok: true, text: 'Profil enregistré.' }); onProfile(`${p.first_name} ${p.last_name}`.trim()) })
+    api<Profile>('me', 'PATCH', { fullName: profile.fullName, phone: profile.phone, city: profile.city, avatarUrl: profile.avatarUrl })
+      .then(p => { setProfile(p); setSaved({ ok: true, text: 'Profil enregistré.' }); onProfile(p.fullName || p.email) })
       .catch(e => setSaved({ ok: false, text: message(e) }))
   }
-  const savePassword = (event: FormEvent) => {
-    event.preventDefault()
-    if (passwords.new !== passwords.confirm) { setChanged({ ok: false, text: 'Les deux nouveaux mots de passe sont différents.' }); return }
-    api('password/', 'POST', passwords)
-      .then(() => { setPasswords(empty); setChanged({ ok: true, text: 'Mot de passe modifié.' }) })
-      .catch(e => setChanged({ ok: false, text: message(e) }))
-  }
-  const profileInput = (name: 'first_name' | 'last_name' | 'email', label: string, type = 'text') =>
-    <label>{label}<input type={type} maxLength={150} value={profile[name]} onChange={e => setProfile({ ...profile, [name]: e.target.value })} /></label>
-  const passwordInput = (name: keyof typeof empty, label: string) =>
-    <label>{label}<input type="password" required autoComplete={name === 'current' ? 'current-password' : 'new-password'} value={passwords[name]} onChange={e => setPasswords({ ...passwords, [name]: e.target.value })} /></label>
 
-  return <div className="adm-grid-2 even">
+  return <div className="adm-panels">
     <form className="adm-card adm-panel adm-stack" onSubmit={saveProfile}>
       <h3>Mon profil</h3>
-      <p className="adm-muted">Identifiant : <b>{profile.username}</b> · Rôle : <b>{profile.role}</b></p>
-      {profileInput('first_name', 'Prénom')}{profileInput('last_name', 'Nom')}{profileInput('email', 'Adresse e-mail', 'email')}
-      <div className="adm-form-foot"><button className="adm-primary">Enregistrer</button><Say notice={saved} /></div>
-    </form>
-    <form className="adm-card adm-panel adm-stack" onSubmit={savePassword}>
-      <h3>Mot de passe</h3>
-      <p className="adm-muted">8 caractères minimum, ni trop courant ni entièrement numérique.</p>
-      {passwordInput('current', 'Mot de passe actuel')}{passwordInput('new', 'Nouveau mot de passe')}{passwordInput('confirm', 'Confirmer le nouveau mot de passe')}
-      <div className="adm-form-foot"><button className="adm-primary">Modifier</button><Say notice={changed} /></div>
+      <p className="adm-muted">Connecté : <b>{profile.email}</b>{profile.isStaff ? ' · Admin' : ''}</p>
+      <label style={{display:'grid',gap:6}}><span>Nom complet</span><input value={profile.fullName || ''} onChange={e => setProfile({ ...profile, fullName: e.target.value })} /></label>
+      <label style={{display:'grid',gap:6}}><span>Email</span><input type="email" value={profile.email || ''} disabled /></label>
+      <label style={{display:'grid',gap:6}}><span>Téléphone</span><input value={profile.phone || ''} onChange={e => setProfile({ ...profile, phone: e.target.value })} /></label>
+      <label style={{display:'grid',gap:6}}><span>Ville</span><input value={profile.city || ''} onChange={e => setProfile({ ...profile, city: e.target.value })} /></label>
+      <div className="adm-form-actions"><button className="adm-primary">Enregistrer</button><Say notice={saved} /></div>
     </form>
     <section className="adm-card adm-panel adm-stack">
       <h3>Apparence</h3>
       <div className="adm-themes">{([['dark', 'Mode sombre', Moon], ['light', 'Mode clair', Sun]] as const).map(([key, label, Icon]) =>
-        <button key={key} type="button" aria-pressed={theme === key} className={`${key} ${theme === key ? 'active' : ''}`} onClick={() => setTheme(key)}><i /><span><Icon size={15} /> {label}</span></button>)}</div>
-      <label className="adm-switch"><input type="checkbox" checked={motion === 'on'} onChange={e => setMotion(e.target.checked ? 'on' : 'off')} /> Animations</label>
+        <button key={key} type="button" aria-pressed={theme === key} className={`${key} ${theme === key ? 'active' : ''}`} onClick={() => setTheme(key)}><span><Icon size={15} /> {label}</span></button>)}</div>
+      <p className="adm-muted">Le changement de mot de passe se fait depuis le compte (API auth).</p>
     </section>
   </div>
 }

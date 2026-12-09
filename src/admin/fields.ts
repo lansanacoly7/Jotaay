@@ -5,57 +5,82 @@ export type Field = {
   initial?: string | number | boolean; required?: boolean; accept?: string; help?: string; wide?: boolean
 }
 
-const status: Field = { name: 'status', label: 'Statut', type: 'select', initial: 'draft', required: true, options: [['draft', 'Brouillon'], ['scheduled', 'Programmé'], ['published', 'Publié']] }
-const publishAt: Field = { name: 'publish_at', label: 'Mise en ligne (si programmé)', type: 'datetime-local', help: 'Heure de Dakar.' }
-const image = (name: string, label: string): Field[] => [
-  { name, label: `${label} (fichier)`, type: 'file', accept: 'image/*' },
-  { name: `${name}_url`, label: `${label} (lien)`, type: 'url', help: 'Utilisé si aucun fichier n’est envoyé.' },
-]
-const work = (kind: 'series' | 'book'): Field[] => [
+const status: Field = { name: 'status', label: 'Statut', type: 'select', initial: 'published', required: true, options: [['draft', 'Brouillon'], ['published', 'Publié']] }
+
+const drama: Field[] = [
   { name: 'title', label: 'Titre', required: true },
-  { name: 'code', label: 'Identifiant', required: true, help: 'Adresse de la page. À ne plus changer après publication.' },
-  { name: 'genre', label: 'Genre affiché', required: true },
-  { name: 'category', label: 'Catégorie', type: 'select', source: 'categories', filter: row => row.kind === kind, required: true },
-  { name: 'synopsis', label: 'Synopsis', type: 'textarea', required: true, wide: true },
-  { name: 'badge', label: 'Badge', type: 'select', source: 'badges' },
-  { name: 'exclusive', label: 'Exclusivité JOTAAY', type: 'checkbox' },
-  status, publishAt,
-]
-const part: Field[] = [
-  { name: 'number', label: 'Numéro', type: 'number', required: true },
-  { name: 'title', label: 'Titre', required: true },
-  { name: 'is_free', label: 'Gratuit', type: 'checkbox' },
-  { name: 'price', label: 'Prix en pièces', type: 'number', initial: 0, required: true, help: '0 si gratuit.' },
-  status, publishAt,
+  { name: 'id', label: 'Identifiant (slug)', help: "Ex: le-poids-des-heritages. Laisser vide pour générer." },
+  { name: 'subtitle', label: 'Sous-titre', initial: 'JOTAAY ORIGINAL' },
+  { name: 'genre', label: 'Genre', required: true },
+  { name: 'category', label: 'Catégorie', required: true },
+  { name: 'country', label: 'Pays', initial: 'Sénégal' },
+  { name: 'year', label: 'Année', type: 'number', initial: 2026 },
+  { name: 'rating', label: 'Note', initial: '4,8' },
+  { name: 'qualityBadge', label: 'Badge qualité', initial: 'HD' },
+  { name: 'director', label: 'Réalisateur' },
+  { name: 'cast', label: 'Casting (séparé par des virgules)' },
+  { name: 'synopsis', label: 'Description', type: 'textarea', required: true, wide: true },
+  { name: 'trailerDuration', label: 'Durée bande-annonce', initial: '1:45' },
+  { name: 'trailerTagline', label: 'Accroche bande-annonce' },
+  { name: 'trailerUrl', label: 'URL bande-annonce (mp4)', type: 'url' },
+  { name: 'image', label: 'Affiche (URL)', type: 'url', required: true },
+  { name: 'banner', label: 'Bannière (URL)', type: 'url', required: true },
+  { name: 'badge', label: 'Badge', type: 'select', options: [['', '- Aucun -'], ['Original', 'Original'], ['Nouveau', 'Nouveau']] },
+  { name: 'exclusive', label: 'Exclusif', type: 'checkbox' },
+  status,
 ]
 
-export type Resource = {
-  title: string; one: string; fields: Field[]; columns: string[]
-  child?: { resource: string; parent: string }
-}
+const story: Field[] = [
+  { name: 'title', label: 'Titre', required: true },
+  { name: 'id', label: 'Identifiant (slug)', help: 'Laisser vide pour générer.' },
+  { name: 'author', label: 'Auteur', required: true },
+  { name: 'genre', label: 'Genre', required: true },
+  { name: 'category', label: 'Catégorie', required: true },
+  { name: 'synopsis', label: 'Description', type: 'textarea', required: true, wide: true },
+  { name: 'cover', label: 'Couverture (URL)', type: 'url', required: true },
+  { name: 'banner', label: 'Bannière (URL)', type: 'url', required: true },
+  { name: 'rating', label: 'Note', initial: '4,8' },
+  { name: 'reads', label: 'Lectures', initial: '0' },
+  { name: 'accent', label: 'Couleur accent', initial: '#d4af37' },
+  { name: 'badge', label: 'Badge', type: 'select', options: [['', '- Aucun -'], ['Original', 'Original'], ['Nouveau', 'Nouveau'], ['Feuilleton', 'Feuilleton']] },
+  { name: 'exclusive', label: 'Exclusif', type: 'checkbox' },
+  status,
+]
 
-export const resources: Record<string, Resource> = {
-  series: {
-    title: 'Séries', one: 'une série', columns: ['title', 'category', 'status'], child: { resource: 'episodes', parent: 'series' },
-    fields: [...work('series'), { name: 'year', label: 'Année', type: 'number', initial: new Date().getFullYear(), required: true }, ...image('poster', 'Affiche'), ...image('banner', 'Bannière')],
-  },
-  books: {
-    title: 'Livres', one: 'un livre', columns: ['title', 'author', 'status'], child: { resource: 'chapters', parent: 'book' },
-    fields: [...work('book'), { name: 'author', label: 'Auteur', required: true }, { name: 'series', label: 'Série liée', type: 'select', source: 'series' }, { name: 'color', label: 'Couleur de couverture', type: 'color', initial: '#7a5a2e', required: true }, ...image('cover', 'Couverture'), ...image('banner', 'Bannière')],
-  },
+export const resources: Record<string, { label: string; one: string; endpoint: string; fields: Field[]; columns: string[] }> = {
+  series: { label: 'Séries', one: 'une série', endpoint: 'admin/dramas', columns: ['title', 'category', 'genre', 'status'], fields: drama },
+  books: { label: 'Histoires', one: 'une histoire', endpoint: 'admin/stories', columns: ['title', 'author', 'category', 'status'], fields: story },
   episodes: {
-    title: 'Épisodes', one: 'un épisode', columns: ['number', 'title', 'price', 'status'],
-    fields: [...part, { name: 'duration', label: 'Durée en secondes', type: 'number', initial: 0, required: true }, { name: 'video', label: 'Vidéo (MP4, MOV, WebM)', type: 'file', accept: '.mp4,.mov,.webm' }, ...image('thumbnail', 'Vignette')],
+    label: 'Épisodes', one: 'un épisode', endpoint: 'admin/episodes', columns: ['title', 'dramaId', 'number', 'status'],
+    fields: [
+      { name: 'dramaId', label: 'Série', type: 'select', source: 'admin/dramas', required: true },
+      { name: 'title', label: 'Titre', required: true },
+      { name: 'number', label: 'Numéro', type: 'number', required: true },
+      { name: 'seasonNumber', label: 'Saison', type: 'number', initial: 1 },
+      { name: 'synopsis', label: 'Résumé', type: 'textarea', wide: true },
+      { name: 'duration', label: 'Durée (affichée)', initial: '10 min' },
+      { name: 'durationMinutes', label: 'Minutes', type: 'number', initial: 10 },
+      { name: 'durationSeconds', label: 'Secondes', type: 'number', initial: 600 },
+      { name: 'free', label: 'Gratuit', type: 'checkbox', initial: true },
+      { name: 'price', label: 'Prix (crédits)', type: 'number', initial: 0 },
+      { name: 'image', label: 'Image (URL)', type: 'url', required: true },
+      { name: 'streamUrl', label: 'URL vidéo (mp4)', type: 'url' },
+      { name: 'previewCue', label: 'Accroche preview' },
+      status,
+    ],
   },
   chapters: {
-    title: 'Chapitres', one: 'un chapitre', columns: ['number', 'title', 'price', 'status'],
-    fields: [...part, { name: 'minutes', label: 'Minutes de lecture', type: 'number', initial: 1, required: true }, { name: 'content', label: 'Texte', type: 'textarea', required: true, wide: true, help: 'Séparez les paragraphes par une ligne vide.' }],
+    label: 'Chapitres', one: 'un chapitre', endpoint: 'admin/chapters', columns: ['title', 'storyId', 'number', 'status'],
+    fields: [
+      { name: 'storyId', label: 'Histoire', type: 'select', source: 'admin/stories', required: true },
+      { name: 'title', label: 'Titre', required: true },
+      { name: 'number', label: 'Numéro', type: 'number', required: true },
+      { name: 'previewLine', label: 'Accroche', type: 'textarea', wide: true },
+      { name: 'content', label: 'Contenu (un paragraphe par ligne vide)', type: 'textarea', wide: true },
+      { name: 'minutes', label: 'Minutes de lecture', type: 'number', initial: 10 },
+      { name: 'free', label: 'Gratuit', type: 'checkbox', initial: true },
+      { name: 'price', label: 'Prix (crédits)', type: 'number', initial: 0 },
+      status,
+    ],
   },
-  categories: {
-    title: 'Catégories', one: 'une catégorie', columns: ['name', 'kind', 'position'],
-    fields: [{ name: 'name', label: 'Nom', required: true }, { name: 'kind', label: 'Type', type: 'select', required: true, initial: 'series', options: [['series', 'Séries'], ['book', 'Livres']] }, { name: 'position', label: 'Ordre', type: 'number', initial: 0, required: true }],
-  },
-  badges: { title: 'Badges', one: 'un badge', columns: ['name'], fields: [{ name: 'name', label: 'Nom', required: true }] },
 }
-
-export const sections = ['series', 'books', 'categories', 'badges']

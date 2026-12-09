@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { api } from './api'
 
 export const message = (error: unknown) => error instanceof Error ? error.message : 'Une erreur est survenue.'
 export const money = (value: number) => `${new Intl.NumberFormat('fr-FR').format(Math.round(value))} FCFA`
-export const day = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Dakar' })
+export const day = (iso: string, options?: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleDateString('fr-FR', options ?? { day: 'numeric', month: 'short', timeZone: 'Africa/Dakar' })
 
 export function usePreference(key: string, fallback: string) {
   const [value, setValue] = useState(() => localStorage.getItem(key) ?? fallback)
